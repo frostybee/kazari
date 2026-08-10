@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://frostybee.github.io/kazari/"><strong>Documentation</strong></a> ·
+  <a href="https://frostybee.github.io/kazari/docs/styling/theme-gallery/">Theme gallery</a> ·
   <a href="https://frostybee.github.io/kazari/docs/cli/hugo-integration/">Hugo guide</a> ·
   <a href="https://frostybee.github.io/kazari/examples/hugo/">Live example</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·

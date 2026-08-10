@@ -19,7 +19,7 @@ engine := kazari.New(
 )
 ```
 
-Default: `"github-light"` and `"github-dark"`.
+Default: `"github-light"` and `"github-dark"`. Browse all 65 bundled themes in the [Theme Gallery](/docs/styling/theme-gallery/).
 
 The Nuri adapter accepts Shiki-compatible theme names. The Chroma adapter requires a style map to translate Kazari theme names to Chroma style names. See [Chroma Adapter](/integrations/chroma-adapter/) for details.
 

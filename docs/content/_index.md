@@ -4,6 +4,9 @@ description: "Framed, syntax-highlighted HTML code blocks for Go. Frames, marker
 ---
 
 :::card-grid
+:::link-card[Theme Gallery](href="/docs/styling/theme-gallery" icon="swatchbook" description="Browse all 65 bundled syntax highlighting themes side by side.")
+:::
+
 :::link-card[Getting Started](href="/docs/getting-started" icon="rocket" description="Install Kazari and render a code block in under five minutes.")
 :::
 
