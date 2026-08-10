@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
   padding: var(--kz-toolbar-padding);
   background: var(--kz-toolbar-bg);
   border-bottom: 1px solid var(--kz-toolbar-border);
@@ -11,6 +12,12 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+}
+/* The title side shrinks and ellipsizes; the button side keeps its
+   buttons whole. */
+.kazari-block .kz-toolbar-right {
+  flex-shrink: 0;
 }
 .kazari-block .kz-lang {
   font-size: var(--kz-lang-font-size);
@@ -33,4 +40,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .kazari-block .kz-toolbar {
+    padding-inline: 0.5rem;
+  }
+  .kazari-block .kz-toolbar-left,
+  .kazari-block .kz-toolbar-right {
+    gap: 0.25rem;
+  }
+  .kazari-block .kz-terminal-actions {
+    gap: 0.25rem;
+  }
 }

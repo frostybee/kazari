@@ -1,6 +1,7 @@
 .kazari-block {
   position: relative;
   margin: 1rem 0;
+  min-width: 0;
 }
 .kazari-block pre {
   margin: 0;

@@ -1,5 +1,6 @@
 .kazari-block .frame {
   position: relative;
+  min-width: 0;
   border-radius: var(--kz-radius);
   box-shadow: var(--kz-shadow);
   border: var(--kz-border);
