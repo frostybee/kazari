@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-08-09
+
+### Fixed
+
+- **Toolbar overflow on narrow viewports.** Code block toolbars could extend beyond the block boundary on small screens. The toolbar now stays contained within the code block at all viewport widths.
+
 ## [1.2.0] - 2026-08-06
 
 ### Added

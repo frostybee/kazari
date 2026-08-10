@@ -9,6 +9,14 @@ Every released version of Kazari and what changed in it. Entries follow [Keep a 
 
 The canonical copy lives in [`CHANGELOG.md`](https://github.com/frostybee/kazari/blob/main/CHANGELOG.md) at the repository root. Downloadable archives and release notes are on the [GitHub releases page](https://github.com/frostybee/kazari/releases).
 
+## v1.2.1
+
+Released 2026-08-09.
+
+### Fixed
+
+- **Toolbar overflow on narrow viewports.** Code block toolbars could extend beyond the block boundary on small screens. The toolbar now stays contained within the code block at all viewport widths.
+
 ## v1.2.0
 
 Released 2026-08-06.
