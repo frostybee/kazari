@@ -84,11 +84,12 @@ The `add=` and `rem=` aliases work identically to `ins=` and `del=`.
 
 ## Labeled ranges
 
-Add a label to any marker by placing a quoted string before the colon inside the braces. The label appears as a pill badge on the first line of each range.
+Add a label to any marker by placing a quoted string before the colon inside the braces. The label appears as a pill badge over the start of the first line in each range. Begin a labeled range on a blank line so the badge has that line to itself and does not cover code.
 
 ````
-```go showLineNumbers {"Config":2-4} ins={"Added":7-9}
+```go showLineNumbers {"Config":2-5} ins={"Added":6-11}
 func NewServer(opts ...Option) *Server {
+
     cfg := defaultConfig()
     cfg.apply(opts)
     cfg.validate()
@@ -102,8 +103,9 @@ func NewServer(opts ...Option) *Server {
 ```
 ````
 
-```go showLineNumbers {"Config":2-4} ins={"Added":7-9}
+```go showLineNumbers {"Config":2-5} ins={"Added":6-11}
 func NewServer(opts ...Option) *Server {
+
     cfg := defaultConfig()
     cfg.apply(opts)
     cfg.validate()
@@ -116,7 +118,7 @@ func NewServer(opts ...Option) *Server {
 }
 ```
 
-→ Lines 2-4 have a "Config" badge, lines 7-9 have an "Added" badge with insertion styling.
+→ The "Config" badge sits on blank line 2, above the three configuration calls. The "Added" badge sits on blank line 6, above the `return` statement, with insertion styling.
 
 Both double and single quotes work for labels. On labeled `ins`/`del` lines, the label badge replaces the `+`/`-` diff indicator.
 
