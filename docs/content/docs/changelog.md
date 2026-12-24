@@ -9,6 +9,14 @@ Every released version of Kazari and what changed in it. Entries follow [Keep a 
 
 The canonical copy lives in [`CHANGELOG.md`](https://github.com/frostybee/kazari/blob/main/CHANGELOG.md) at the repository root. Downloadable archives and release notes are on the [GitHub releases page](https://github.com/frostybee/kazari/releases).
 
+## v1.2.2
+
+Released 2026-12-24.
+
+### Changed
+
+- **Nuri v1.2.0:** Kazari now requires Nuri v1.2.0 instead of v1.0.1. With the Nuri highlighter, code blocks get the token output fixes and the refreshed grammars and themes of Nuri 1.1.0 and 1.2.0, so colors change for some grammars, and the first block in a language renders faster. A project that already requires a newer Nuri sees no change.
+
 ## v1.2.1
 
 Released 2026-08-09.

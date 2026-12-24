@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-24
+
+### Changed
+
+- **Nuri v1.2.0:** Kazari now requires Nuri v1.2.0 instead of v1.0.1. With the Nuri highlighter, code blocks get the token output fixes and the refreshed grammars and themes of Nuri 1.1.0 and 1.2.0, so colors change for some grammars, and the first block in a language renders faster. A project that already requires a newer Nuri sees no change.
+
 ## [1.2.1] - 2026-08-09
 
 ### Fixed
@@ -102,7 +108,9 @@ The changelog is maintained by hand. To cut a release:
 4. Tag the release: `git tag -a vX.Y.Z -m "vX.Y.Z"` and push it with `git push origin vX.Y.Z`.
 5. Publish the GitHub release with the notes from this file: `gh release create vX.Y.Z --notes-file <section>`.
 
-[Unreleased]: https://github.com/frostybee/kazari/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/frostybee/kazari/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/frostybee/kazari/compare/v1.2.1...v1.2.2
+[1.2.1]: https://github.com/frostybee/kazari/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/frostybee/kazari/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/frostybee/kazari/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/frostybee/kazari/compare/v1.0.0...v1.0.1
