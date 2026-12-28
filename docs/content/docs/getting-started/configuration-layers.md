@@ -237,6 +237,7 @@ Engine-level features are set once during construction and apply uniformly. They
 | Fullscreen button | `WithFullscreenButton` |
 | Wrap toggle button | `WithWrapButton` |
 | Theme toggle | `WithThemeToggle` |
+| Toolbar button visibility | `WithToolbarButtons` |
 | Language badge | `WithLanguageBadge` |
 | Frame detection | `WithFrameDetection` |
 | File name extraction | `WithFileNameExtraction` |

@@ -66,6 +66,7 @@ type Options struct {
     Title           string
     Theme           string
     Frame           *Frame
+    TitleBar        *TitleBarMode
     LineNumbers     *bool
     StartLineNumber *int
     Wrap            *bool
@@ -216,6 +217,29 @@ const (
     LangIconNone    LangIconMode = iota // text label only
     LangIconOnly                        // icon replaces text
     LangIconAndText                     // icon shown before text label
+)
+```
+
+### `TitleBarMode`
+
+```go
+type TitleBarMode int
+
+const (
+    TitleBarAlways TitleBarMode = iota // every framed block
+    TitleBarAuto                       // only blocks with a title and terminal frames (default)
+    TitleBarNever                      // no framed block
+)
+```
+
+### `ToolbarButtonsMode`
+
+```go
+type ToolbarButtonsMode int
+
+const (
+    ToolbarButtonsAlways ToolbarButtonsMode = iota // every button, all the time
+    ToolbarButtonsHover                            // copy always; the others on hover or keyboard focus (default)
 )
 ```
 
@@ -399,6 +423,8 @@ The top-level struct deserialized from `kazari.config.yaml` or `kazari.config.js
 | `Locale` | `*string` | `locale` |
 | `TerminalDotStyle` | `*string` | `terminalDotStyle` |
 | `LanguageIconMode` | `*string` | `languageIconMode` |
+| `TitleBar` | `*string` | `titleBar` |
+| `ToolbarButtons` | `*string` | `toolbarButtons` |
 | `Defaults` | `*BlockDefaultsFileConfig` | `defaults` |
 | `LanguageDefaults` | `map[string]*BlockDefaultsFileConfig` | `languageDefaults` |
 | `Collapsible` | `*CollapsibleFileConfig` | `collapsible` |

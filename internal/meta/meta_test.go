@@ -487,3 +487,22 @@ func TestParse_RegexEscapedSlash(t *testing.T) {
 		t.Errorf("Text = %q, want %q", result.InlineMarkers[0].Text, `/path/`)
 	}
 }
+
+func TestParse_TitleBar(t *testing.T) {
+	tests := map[string]int{
+		"go titleBar=always":  config.TitleBarAlways,
+		"go titleBar=auto":    config.TitleBarAuto,
+		`go titleBar="never"`: config.TitleBarNever,
+	}
+	for input, want := range tests {
+		got := Parse(input).BlockOptions.TitleBar
+		if got == nil || *got != want {
+			t.Errorf("Parse(%q) title bar = %v, want %d", input, got, want)
+		}
+	}
+	for _, input := range []string{"go", "go titleBar=sometimes"} {
+		if got := Parse(input).BlockOptions.TitleBar; got != nil {
+			t.Errorf("Parse(%q) should keep the engine setting, got %d", input, *got)
+		}
+	}
+}

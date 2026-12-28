@@ -96,6 +96,25 @@ const (
 	LangIconAndText                     // icon shown before text label
 )
 
+// TitleBarMode controls when a framed block draws its title bar. Without the
+// bar, the language label, title, terminal dots, and buttons stay in place on
+// the code background.
+type TitleBarMode int
+
+const (
+	TitleBarAlways TitleBarMode = iota // every framed block
+	TitleBarAuto                       // only blocks with a title and terminal frames (default)
+	TitleBarNever                      // no framed block
+)
+
+// ToolbarButtonsMode controls when the toolbar buttons are visible.
+type ToolbarButtonsMode int
+
+const (
+	ToolbarButtonsAlways ToolbarButtonsMode = iota // every button, all the time
+	ToolbarButtonsHover                            // copy always; the others on hover or keyboard focus (default)
+)
+
 // Range represents an inclusive 1-based line range.
 type Range struct {
 	Start int
@@ -132,6 +151,7 @@ type Options struct {
 	Title           string
 	Theme           string
 	Frame           *Frame // nil = use default
+	TitleBar        *TitleBarMode // nil = use engine default
 	LineNumbers     *bool  // nil = use default
 	StartLineNumber *int   // nil = use default (1)
 	Wrap            *bool  // nil = use default

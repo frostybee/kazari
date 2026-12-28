@@ -82,11 +82,11 @@ For the CSS mechanism that switches between light and dark token colors, see [Du
 
 The `RenderBlock` function (`internal/render/render.go`) assembles the final HTML from the merged token lines and the resolved block configuration.
 
-**Wrapper.** Every block is wrapped in `<div class="kazari-block">`. Optional classes include `kz-themed` (when per-block theme override is active) and `kz-collapsed` (when threshold collapse is active). The `not-content` class is always present. Data attributes include `data-lines` (line count) and `data-kz-id` (block identifier for theme toggle state).
+**Wrapper.** Every block is wrapped in `<div class="kazari-block">`. Optional classes include `kz-themed` (when per-block theme override is active) `kz-collapsed` (when threshold collapse is active), and `kz-hover-buttons` (when `toolbarButtons` is `hover`, the default). The `not-content` class is always present. Data attributes include `data-lines` (line count) and `data-kz-id` (block identifier for theme toggle state).
 
 **Frame dispatch.** Three frame types produce different HTML structures. For `FrameCode`, Kazari renders a `<figure class="frame">` containing a toolbar (language badge, title, action buttons), then the `<pre><code>` block. For `FrameTerminal`, Kazari renders a `<figure class="frame is-terminal">` containing a terminal header with window dots (colored or minimal), title, and inline action buttons, then the `<pre><code>` block. For `FrameNone`, the `<pre><code>` block is rendered directly with no surrounding chrome.
 
-The toolbar is built in two halves: a left section (language badge, file icon, title) and a right section (copy, wrap, theme toggle, font controls, fullscreen buttons). Each button is only emitted when its corresponding config flag is enabled.
+The toolbar is built in two halves: a left section (language badge, file icon, title) and a right section (action buttons). By default the wrap, theme toggle, font, and fullscreen controls sit in a `kz-toolbar-more` group that appears on hover, followed by the copy button. With `toolbarButtons: always`, the copy button comes first and there is no group. Each button is only emitted when its corresponding config flag is enabled. A frame that hides its title bar gets the `kz-no-bar` class.
 
 **Post-render callbacks.** After `RenderBlock` returns the assembled HTML string, any callbacks registered via [`WithPostRender`](/plugins/post-render-callbacks/) run in registration order. Each callback receives the HTML string and a `BlockInfo` struct, and returns a (possibly modified) string. This is the final step before the result is returned to the caller.
 

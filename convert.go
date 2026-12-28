@@ -62,6 +62,10 @@ func mapOptionsToBlockOpts(opts Options) *config.BlockOptions {
 		f := int(*opts.Frame)
 		bo.Frame = &f
 	}
+	if opts.TitleBar != nil {
+		tb := int(*opts.TitleBar)
+		bo.TitleBar = &tb
+	}
 	if opts.LineNumbers != nil {
 		bo.LineNumbers = opts.LineNumbers
 	}

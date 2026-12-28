@@ -108,6 +108,21 @@ func Parse(meta string) *ParseResult {
 			}
 			result.BlockOptions.Frame = &f
 
+		case strings.HasPrefix(tok, "titleBar="):
+			// An unrecognized value keeps the engine setting.
+			var tb int
+			switch unquote(strings.TrimPrefix(tok, "titleBar=")) {
+			case "always":
+				tb = config.TitleBarAlways
+			case "auto":
+				tb = config.TitleBarAuto
+			case "never":
+				tb = config.TitleBarNever
+			default:
+				continue
+			}
+			result.BlockOptions.TitleBar = &tb
+
 		case strings.HasPrefix(tok, "startLineNumber="):
 			val := strings.TrimPrefix(tok, "startLineNumber=")
 			if n, err := strconv.Atoi(val); err == nil {

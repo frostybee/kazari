@@ -43,6 +43,7 @@ The hook recognizes the keys below and translates each into the format `kazari p
 | Key | Example | Effect |
 |---|---|---|
 | `title` | `title="main.go"` | Frame title |
+| `titlebar` | `titlebar="never"` | Title bar mode: `always`, `auto`, or `never` |
 | `mark` | `mark="3-5,9"` | Marked line ranges, comma separated |
 | `mark` (labeled) | `mark="'Setup':3-5"` | A labeled range. Use single quotes, since the value is already inside double quotes |
 | `ins` / `del` | `ins="6-7"` `del="9"` | Inserted or deleted line ranges |

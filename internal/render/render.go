@@ -21,6 +21,9 @@ func RenderBlock(lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.
 	if resolved.CollapseThreshold && (resolved.CollapseConfig == nil || resolved.CollapseConfig.DefaultCollapsed) {
 		wrapperClass += " kz-collapsed"
 	}
+	if cfg.ToolbarButtons == config.ToolbarButtonsHover {
+		wrapperClass += " kz-hover-buttons"
+	}
 	wrapperClass += " not-content"
 	attrs := fmt.Sprintf(" class=\"%s\"", wrapperClass)
 	if cfg.DataLineCount {
@@ -44,6 +47,19 @@ func RenderBlock(lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.
 	return sb.String()
 }
 
+// showsTitleBar reports whether a framed block draws its title bar. In auto
+// mode the bar appears only where it carries a title or terminal dots.
+func showsTitleBar(resolved *config.ResolvedBlock) bool {
+	switch resolved.TitleBar {
+	case config.TitleBarNever:
+		return false
+	case config.TitleBarAuto:
+		return resolved.Title != "" || resolved.Frame == config.FrameTerminal
+	default:
+		return true
+	}
+}
+
 func renderFramedBlock(sb *strings.Builder, lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config, dualTheme bool) {
 	if resolved.Frame == config.FrameTerminal {
 		renderTerminalFrame(sb, lines, resolved, cfg, dualTheme)
@@ -53,6 +69,9 @@ func renderFramedBlock(sb *strings.Builder, lines []TokenLine, resolved *config.
 	classes := "frame"
 	if resolved.Title != "" {
 		classes += " has-title"
+	}
+	if !showsTitleBar(resolved) {
+		classes += " kz-no-bar"
 	}
 	sb.WriteString(fmt.Sprintf("<figure class=\"%s\" data-lang=\"%s\">", classes, html.EscapeString(resolved.Lang)))
 
@@ -77,6 +96,9 @@ func renderTerminalFrame(sb *strings.Builder, lines []TokenLine, resolved *confi
 	if resolved.Title != "" {
 		classes += " has-title"
 	}
+	if !showsTitleBar(resolved) {
+		classes += " kz-no-bar"
+	}
 	sb.WriteString(fmt.Sprintf("<figure class=\"%s\" data-lang=\"%s\">", classes, html.EscapeString(resolved.Lang)))
 
 	if cfg.TerminalDotStyle == config.DotsMinimal {
@@ -92,7 +114,7 @@ func renderTerminalFrame(sb *strings.Builder, lines []TokenLine, resolved *confi
 	}
 	if cfg.CopyButton || cfg.WrapButton || cfg.FullscreenButton || (cfg.ThemeToggle && cfg.DarkTheme != "") {
 		sb.WriteString("<div class=\"kz-terminal-actions\">")
-		renderActionButtons(sb, resolved, cfg)
+		renderButtons(sb, resolved, cfg, false)
 		sb.WriteString("</div>")
 	}
 	sb.WriteString("</div>")

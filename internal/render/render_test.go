@@ -605,6 +605,7 @@ func TestEncodeForDataCode(t *testing.T) {
 
 func TestRenderBlock_ThemeOverrideWrapper(t *testing.T) {
 	cfg := defaultCfg()
+	cfg.ToolbarButtons = config.ToolbarButtonsAlways
 	r := resolved()
 	r.ThemeOverrideStyle = "--kz-ovl-editor-bg:#282a36;--kz-ovl-editor-fg:#f8f8f2"
 	lines := []TokenLine{simpleLine("hello", "#aaa")}
@@ -621,6 +622,7 @@ func TestRenderBlock_ThemeOverrideWrapper(t *testing.T) {
 
 func TestRenderBlock_ThemeOverrideWrapper_ComposesWithDataLinesAndCollapse(t *testing.T) {
 	cfg := defaultCfg()
+	cfg.ToolbarButtons = config.ToolbarButtonsAlways
 	cfg.DataLineCount = true
 	r := resolved()
 	r.ThemeOverrideStyle = "--kz-ovl-editor-bg:#282a36"
@@ -658,6 +660,7 @@ func TestRenderBlock_NoThemeOverride_NoThemedClass(t *testing.T) {
 
 func TestRenderBlock_NotContentClass_AlwaysPresent(t *testing.T) {
 	cfg := defaultCfg()
+	cfg.ToolbarButtons = config.ToolbarButtonsAlways
 	r := resolved()
 	lines := []TokenLine{simpleLine("hello", "#aaa")}
 
@@ -670,6 +673,7 @@ func TestRenderBlock_NotContentClass_AlwaysPresent(t *testing.T) {
 
 func TestRenderBlock_NotContentClass_ComposesWithOtherClasses(t *testing.T) {
 	cfg := defaultCfg()
+	cfg.ToolbarButtons = config.ToolbarButtonsAlways
 	r := resolved()
 	r.ThemeOverrideStyle = "--kz-ovl-editor-bg:#282a36"
 	r.CollapseThreshold = true
@@ -825,5 +829,134 @@ func TestBlockID_Deterministic(t *testing.T) {
 	c := blockID("different code")
 	if a == c {
 		t.Error("blockID should differ for different content")
+	}
+}
+
+// --- Title bar and hover buttons ---
+
+func TestRenderBlock_TitleBar(t *testing.T) {
+	tests := []struct {
+		name     string
+		mode     int
+		frame    int
+		title    string
+		wantsBar bool
+	}{
+		{"always without title", config.TitleBarAlways, config.FrameCode, "", true},
+		{"auto without title", config.TitleBarAuto, config.FrameCode, "", false},
+		{"auto with title", config.TitleBarAuto, config.FrameCode, "main.go", true},
+		{"auto terminal without title", config.TitleBarAuto, config.FrameTerminal, "", true},
+		{"never with title", config.TitleBarNever, config.FrameCode, "main.go", false},
+		{"never terminal", config.TitleBarNever, config.FrameTerminal, "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := resolved()
+			r.TitleBar, r.Frame, r.Title = tt.mode, tt.frame, tt.title
+			out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg())
+			if got := !strings.Contains(out, "kz-no-bar"); got != tt.wantsBar {
+				t.Errorf("title bar shown = %v, want %v", got, tt.wantsBar)
+			}
+			if tt.title != "" && !strings.Contains(out, `<span class="kz-title">main.go</span>`) {
+				t.Error("the title should stay when the bar is hidden")
+			}
+			if tt.frame == config.FrameTerminal && !strings.Contains(out, "kz-terminal-dots") {
+				t.Error("the terminal dots should stay when the bar is hidden")
+			}
+		})
+	}
+}
+
+func TestRenderBlock_TitleBar_FrameNone(t *testing.T) {
+	r := resolved()
+	r.Frame = config.FrameNone
+	r.TitleBar = config.TitleBarNever
+	out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg())
+	if strings.Contains(out, "kz-no-bar") || strings.Contains(out, "kz-toolbar") {
+		t.Error("frame none should ignore the title bar setting")
+	}
+}
+
+func TestRenderBlock_ToolbarFloat(t *testing.T) {
+	lines := []TokenLine{simpleLine("hello", "#aaa")}
+	r := resolved()
+	r.TitleBar = config.TitleBarAuto
+	if strings.Contains(RenderBlock(lines, r, defaultCfg()), "kz-toolbar-float") {
+		t.Error("a block with a language label should keep its label row")
+	}
+	r.Lang = ""
+	if !strings.Contains(RenderBlock(lines, r, defaultCfg()), "kz-toolbar-float") {
+		t.Error("a block without a label or title should float its buttons")
+	}
+	r.TitleBar = config.TitleBarAlways
+	if strings.Contains(RenderBlock(lines, r, defaultCfg()), "kz-toolbar-float") {
+		t.Error("buttons should not float while the title bar is shown")
+	}
+}
+
+func TestRenderBlock_HoverButtons(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.ToolbarButtons = config.ToolbarButtonsHover
+	for _, frame := range []int{config.FrameCode, config.FrameTerminal} {
+		r := resolved()
+		r.Frame = frame
+		r.CollapseThreshold = frame == config.FrameCode
+		out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+
+		if !strings.Contains(out, "kz-hover-buttons") {
+			t.Error("missing hover class on the wrapper")
+		}
+		_, more, found := strings.Cut(out, `<div class="kz-toolbar-more">`)
+		if !found {
+			t.Fatal("missing group for the hidden buttons")
+		}
+		wrap, fullscreen := strings.Index(more, "kz-wrap-btn"), strings.Index(more, "kz-fs-btn")
+		copyButton := strings.Index(more, "kz-copy-btn")
+		if wrap < 0 || fullscreen < wrap || copyButton < fullscreen {
+			t.Error("copy should follow the group that holds the other buttons")
+		}
+		if r.CollapseThreshold {
+			if toggle := strings.Index(more, "kz-collapse-toggle"); toggle < 0 || toggle > copyButton {
+				t.Error("the collapse toggle should join the hidden buttons")
+			}
+		}
+	}
+}
+
+func TestRenderBlock_HoverButtons_CopyOnly(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.ToolbarButtons = config.ToolbarButtonsHover
+	cfg.WrapButton, cfg.FullscreenButton = false, false
+	out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, resolved(), cfg)
+	if strings.Contains(out, "kz-toolbar-more") {
+		t.Error("no group is needed when copy is the only button")
+	}
+	if !strings.Contains(out, "kz-copy-btn") {
+		t.Error("missing copy button")
+	}
+}
+
+func TestRenderBlock_ClassicToolbar(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.TitleBar = config.TitleBarAlways
+	cfg.ToolbarButtons = config.ToolbarButtonsAlways
+	for _, tt := range []struct {
+		frame     int
+		container string
+	}{
+		{config.FrameCode, "kz-toolbar-right"},
+		{config.FrameTerminal, "kz-terminal-actions"},
+	} {
+		frame := tt.frame
+		r := cfg.Resolve("go", &config.BlockOptions{Frame: &frame})
+		out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+		for _, unwanted := range []string{"kz-no-bar", "kz-toolbar-float", "kz-hover-buttons", "kz-toolbar-more"} {
+			if strings.Contains(out, unwanted) {
+				t.Errorf("classic output should not contain %q", unwanted)
+			}
+		}
+		if !strings.Contains(out, `<div class="`+tt.container+`"><button class="kz-copy-btn"`) {
+			t.Errorf("copy should come first in %s", tt.container)
+		}
 	}
 }

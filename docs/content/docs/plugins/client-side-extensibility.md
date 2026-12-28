@@ -37,11 +37,12 @@ Every code block follows this hierarchy:
       │   │   ├─ .kz-file-icon       File icon (if enabled)
       │   │   └─ .kz-title           File title
       │   └─ .kz-toolbar-right       Action buttons
-      │       ├─ .kz-copy-btn        Copy button
-      │       ├─ .kz-wrap-btn        Wrap toggle
-      │       ├─ .kz-font-controls   Font +/- (visible in fullscreen only)
-      │       ├─ .kz-fs-btn          Fullscreen toggle
-      │       └─ .kz-collapse-toggle Collapse toggle (if threshold enabled)
+      │       ├─ .kz-toolbar-more    Buttons shown on hover
+      │       │   ├─ .kz-wrap-btn        Wrap toggle
+      │       │   ├─ .kz-font-controls   Font +/- (visible in fullscreen only)
+      │       │   ├─ .kz-fs-btn          Fullscreen toggle
+      │       │   └─ .kz-collapse-toggle Collapse toggle (if threshold enabled)
+      │       └─ .kz-copy-btn        Copy button
       │
       ├─ .kz-fs-hint                 "Press Esc to exit" hint
       │
@@ -51,6 +52,8 @@ Every code block follows this hierarchy:
                   ├─ .kz-gutter > .kz-ln   Line number
                   └─ .kz-code           Line content (token spans)
 ```
+
+By default the root also has the `kz-hover-buttons` class. With `toolbarButtons: always`, that class and `.kz-toolbar-more` are absent, and `.kz-copy-btn` comes first in the button container, followed by the other buttons. When a block hides its title bar, `.frame` has the `kz-no-bar` class.
 
 Terminal frames use `.kz-terminal-header` instead of `.kz-toolbar`, with `.kz-terminal-actions` for buttons.
 
@@ -206,15 +209,15 @@ document.addEventListener('click', function(e) {
 
 ## Adding a custom toolbar button
 
-Inject a button into the toolbar after Kazari renders:
+Inject a button into the toolbar after Kazari renders. Adding it to `.kz-toolbar-more` shows and hides it with the other buttons. The fallback covers `toolbarButtons: always`, where that element is absent:
 
 ```javascript
 document.querySelectorAll('.kazari-block .kz-toolbar-right').forEach(function(toolbar) {
   var btn = document.createElement('button');
-  btn.className = 'kz-copy-btn'; // reuse existing button styling
+  btn.className = 'kz-copy-btn my-download-btn'; // reuse existing button styling
   btn.setAttribute('title', 'Download code');
   btn.innerHTML = '<svg>...</svg>';
-  toolbar.appendChild(btn);
+  (toolbar.querySelector('.kz-toolbar-more') || toolbar).appendChild(btn);
 });
 ```
 
@@ -225,7 +228,7 @@ document.addEventListener('click', function(e) {
   var btn = e.target.closest('.kazari-block .my-download-btn');
   if (!btn) return;
   var block = btn.closest('.kazari-block');
-  var copyBtn = block.querySelector('.kz-copy-btn');
+  var copyBtn = block.querySelector('.kz-copy-btn[data-code]');
   var code = copyBtn.getAttribute('data-code').replace(/\x7f/g, '\n');
   var blob = new Blob([code], { type: 'text/plain' });
   var a = document.createElement('a');

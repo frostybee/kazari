@@ -36,6 +36,19 @@ const (
 	DotsMinimal = 1
 )
 
+// Title bar mode constants matching the public TitleBarMode enum.
+const (
+	TitleBarAlways = 0
+	TitleBarAuto   = 1
+	TitleBarNever  = 2
+)
+
+// Toolbar buttons mode constants matching the public ToolbarButtonsMode enum.
+const (
+	ToolbarButtonsAlways = 0
+	ToolbarButtonsHover  = 1
+)
+
 // Language icon mode constants matching the public LangIconMode enum.
 const (
 	LangIconNone    = 0
@@ -255,6 +268,8 @@ type Config struct {
 	UIStringOverrides          map[string]string
 	UIStrings                  *locale.UIStrings
 	LangIconMode               int
+	TitleBar                   int // TitleBarAlways, TitleBarAuto, TitleBarNever
+	ToolbarButtons             int // ToolbarButtonsAlways or ToolbarButtonsHover
 	Links                      bool
 	FileIcons                  bool
 	FileIconResolver           func(string) string
@@ -298,6 +313,8 @@ func DefaultConfig() *Config {
 		CascadeLayer:     "kazari",
 		LanguageAliases:  nil,
 		TerminalDotStyle:         DotsColored,
+		TitleBar:                 TitleBarAuto,
+		ToolbarButtons:           ToolbarButtonsHover,
 		TerminalCommentStripping: true,
 		MermaidPassThrough:       true,
 		DataLineCount:            true,
@@ -313,6 +330,7 @@ type BlockOptions struct {
 	Title           string
 	Theme           string
 	Frame           *int  // nil = use default
+	TitleBar        *int  // nil = use engine default
 	LineNumbers     *bool // nil = use default
 	StartLineNumber *int  // nil = use default (1)
 	Wrap            *bool // nil = use default
@@ -330,6 +348,7 @@ type ResolvedBlock struct {
 	Theme           string
 	DiffLang        string
 	Frame           int
+	TitleBar        int
 	LineNumbers     bool
 	StartLineNumber int
 	Wrap            bool
@@ -365,6 +384,7 @@ func (c *Config) Resolve(lang string, blockOpts *BlockOptions) *ResolvedBlock {
 	resolved := &ResolvedBlock{
 		Lang:            lang,
 		Frame:           c.Defaults.Frame,
+		TitleBar:        c.TitleBar,
 		LineNumbers:     c.Defaults.LineNumbers,
 		StartLineNumber: 1,
 		Wrap:            c.Defaults.Wrap,
@@ -406,6 +426,9 @@ func (c *Config) Resolve(lang string, blockOpts *BlockOptions) *ResolvedBlock {
 		}
 		if blockOpts.Frame != nil {
 			resolved.Frame = *blockOpts.Frame
+		}
+		if blockOpts.TitleBar != nil {
+			resolved.TitleBar = *blockOpts.TitleBar
 		}
 		if blockOpts.LineNumbers != nil {
 			resolved.LineNumbers = *blockOpts.LineNumbers

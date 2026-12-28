@@ -120,6 +120,22 @@ func FileConfigToOptions(fc *FileConfig) ([]Option, error) {
 		opts = append(opts, WithLanguageIconMode(mode))
 	}
 
+	if fc.TitleBar != nil {
+		mode, err := parseTitleBarStr(*fc.TitleBar)
+		if err != nil {
+			return nil, err
+		}
+		opts = append(opts, WithTitleBar(mode))
+	}
+
+	if fc.ToolbarButtons != nil {
+		mode, err := parseToolbarButtonsStr(*fc.ToolbarButtons)
+		if err != nil {
+			return nil, err
+		}
+		opts = append(opts, WithToolbarButtons(mode))
+	}
+
 	if fc.Defaults != nil {
 		d := fc.Defaults
 		opts = append(opts, func(b *engineBuilder) {

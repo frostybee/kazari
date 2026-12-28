@@ -70,6 +70,19 @@ func handle(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
+## Hiding the title bar
+
+A block with a title draws a bar behind it, and a plain block does not.
+`titlebar="never"` removes the bar from a titled block too. The language,
+the title, and the buttons stay in place on the code background. Use
+`titlebar="always"` to add the bar to a plain block.
+
+```go {title="server.go" titlebar="never"}
+func main() {
+	http.ListenAndServe(":8080", nil)
+}
+```
+
 ## Terminal frames
 
 Shell languages get a terminal frame automatically, with no attribute

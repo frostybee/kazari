@@ -39,6 +39,7 @@ Functional options configure the engine via `kazari.New()`, applied left to righ
 | `WithFullscreenButton(bool)` | `true` | `fullscreenButton` | Fullscreen expand button with font size controls |
 | `WithWrapButton(bool)` | `true` | `wrapButton` | Word wrap toggle button |
 | `WithThemeToggle(bool)` | `false` | `themeToggleButton` | Per-block light/dark theme toggle |
+| `WithToolbarButtons(ToolbarButtonsMode)` | `ToolbarButtonsHover` | `toolbarButtons` | Button visibility: `ToolbarButtonsAlways` or `ToolbarButtonsHover` |
 
 ## Frames and titles
 
@@ -46,6 +47,7 @@ Functional options configure the engine via `kazari.New()`, applied left to righ
 |--------|---------|----------|-------------|
 | `WithFrameDetection(bool)` | `true` | `frameDetection` | Auto-detect frame type from language and content |
 | `WithFileNameExtraction(bool)` | `true` | `fileNameExtraction` | Extract title from first-line filename comment |
+| `WithTitleBar(TitleBarMode)` | `TitleBarAuto` | `titleBar` | Title bar visibility: `TitleBarAlways`, `TitleBarAuto`, or `TitleBarNever` |
 | `WithTerminalDotStyle(TerminalDotStyle)` | `DotsColored` | `terminalDotStyle` | Terminal frame window dots: `DotsColored` or `DotsMinimal` |
 | `WithTerminalCommentStripping(bool)` | `true` | `terminalCommentStripping` | Strip shell comments from copy text in terminal frames |
 | `WithLanguageBadge(bool)` | `true` | `languageBadge` | Language name badge in the toolbar |

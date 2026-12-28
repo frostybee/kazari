@@ -806,6 +806,40 @@ func TestValidation_InvalidLangIconMode(t *testing.T) {
 	}
 }
 
+func TestValidation_InvalidTitleBar(t *testing.T) {
+	s := "sometimes"
+	fc := &FileConfig{TitleBar: &s}
+	if err := validateFileConfig(fc); err == nil {
+		t.Error("invalid titleBar should fail validation")
+	}
+}
+
+func TestValidation_InvalidToolbarButtons(t *testing.T) {
+	s := "never"
+	fc := &FileConfig{ToolbarButtons: &s}
+	if err := validateFileConfig(fc); err == nil {
+		t.Error("invalid toolbarButtons should fail validation")
+	}
+}
+
+func TestFileConfigToOptions_TitleBarAndToolbarButtons(t *testing.T) {
+	fc, err := ParseConfig([]byte("titleBar: never\ntoolbarButtons: always\n"), "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts, err := FileConfigToOptions(fc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	engine := New(opts...)
+	if engine.cfg.TitleBar != int(TitleBarNever) {
+		t.Errorf("TitleBar = %d, want %d", engine.cfg.TitleBar, TitleBarNever)
+	}
+	if engine.cfg.ToolbarButtons != int(ToolbarButtonsAlways) {
+		t.Errorf("ToolbarButtons = %d, want %d", engine.cfg.ToolbarButtons, ToolbarButtonsAlways)
+	}
+}
+
 func TestValidation_InvalidDarkModeKind(t *testing.T) {
 	fc := &FileConfig{DarkMode: &DarkModeFileConfig{Kind: "invalid", Selector: ".dark"}}
 	if err := validateFileConfig(fc); err == nil {

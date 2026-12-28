@@ -29,10 +29,15 @@ const themeToggleLightSVG = `<svg class="kz-theme-toggle-light-icon" aria-hidden
 const themeToggleDarkSVG = `<svg class="kz-theme-toggle-dark-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
 
 func renderToolbar(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
-	sb.WriteString("<div class=\"kz-toolbar\">")
+	showLang := cfg.LanguageBadge && resolved.Lang != ""
+	toolbarClass := "kz-toolbar"
+	if !showsTitleBar(resolved) && !showLang && resolved.Title == "" {
+		toolbarClass += " kz-toolbar-float"
+	}
+	sb.WriteString(fmt.Sprintf("<div class=\"%s\">", toolbarClass))
 
 	sb.WriteString("<div class=\"kz-toolbar-left\">")
-	if cfg.LanguageBadge && resolved.Lang != "" {
+	if showLang {
 		renderLangBadge(sb, resolved.Lang, cfg)
 	}
 	if resolved.Title != "" {
@@ -51,35 +56,39 @@ func renderToolbar(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *con
 	sb.WriteString("</div>")
 
 	sb.WriteString("<div class=\"kz-toolbar-right\">")
-	renderActionButtons(sb, resolved, cfg)
-	if resolved.CollapseThreshold {
-		initiallyCollapsed := resolved.CollapseConfig == nil || resolved.CollapseConfig.DefaultCollapsed
-		expanded := "false"
-		tooltipText := cfg.UIStrings.ExpandButtonText
-		if !initiallyCollapsed {
-			expanded = "true"
-			tooltipText = cfg.UIStrings.CollapseButtonText
-		}
-		sb.WriteString(fmt.Sprintf(
-			"<button class=\"kz-collapse-toggle\" aria-expanded=\"%s\" aria-label=\"%s\" data-tooltip=\"%s\" data-expand=\"%s\" data-collapse=\"%s\">",
-			expanded,
-			html.EscapeString(tooltipText),
-			html.EscapeString(tooltipText),
-			html.EscapeString(cfg.UIStrings.ExpandButtonText),
-			html.EscapeString(cfg.UIStrings.CollapseButtonText),
-		))
-		sb.WriteString(chevronSVG)
-		sb.WriteString("</button>")
-	}
+	renderButtons(sb, resolved, cfg, true)
 	sb.WriteString("</div>")
 
 	sb.WriteString("</div>")
 }
 
-func renderActionButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
+// renderButtons writes the action buttons of an editor toolbar or a terminal
+// header. Copy comes first by default. In hover mode it comes last, so it holds
+// the corner while the buttons beside it are hidden.
+func renderButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config, withCollapseToggle bool) {
+	var more strings.Builder
+	renderSecondaryButtons(&more, resolved, cfg)
+	if withCollapseToggle && resolved.CollapseThreshold {
+		renderCollapseToggle(&more, resolved, cfg)
+	}
+
+	if cfg.ToolbarButtons == config.ToolbarButtonsHover {
+		if more.Len() > 0 {
+			sb.WriteString("<div class=\"kz-toolbar-more\">" + more.String() + "</div>")
+		}
+		if cfg.CopyButton {
+			renderCopyButton(sb, resolved.RawCode, cfg)
+		}
+		return
+	}
+
 	if cfg.CopyButton {
 		renderCopyButton(sb, resolved.RawCode, cfg)
 	}
+	sb.WriteString(more.String())
+}
+
+func renderSecondaryButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
 	if cfg.WrapButton {
 		renderWrapButton(sb, resolved, cfg)
 	}
@@ -90,6 +99,26 @@ func renderActionButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cf
 		renderFontControls(sb, cfg)
 		renderFullscreenButton(sb, cfg)
 	}
+}
+
+func renderCollapseToggle(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
+	initiallyCollapsed := resolved.CollapseConfig == nil || resolved.CollapseConfig.DefaultCollapsed
+	expanded := "false"
+	tooltipText := cfg.UIStrings.ExpandButtonText
+	if !initiallyCollapsed {
+		expanded = "true"
+		tooltipText = cfg.UIStrings.CollapseButtonText
+	}
+	sb.WriteString(fmt.Sprintf(
+		"<button class=\"kz-collapse-toggle\" aria-expanded=\"%s\" aria-label=\"%s\" data-tooltip=\"%s\" data-expand=\"%s\" data-collapse=\"%s\">",
+		expanded,
+		html.EscapeString(tooltipText),
+		html.EscapeString(tooltipText),
+		html.EscapeString(cfg.UIStrings.ExpandButtonText),
+		html.EscapeString(cfg.UIStrings.CollapseButtonText),
+	))
+	sb.WriteString(chevronSVG)
+	sb.WriteString("</button>")
 }
 
 func renderCopyButton(sb *strings.Builder, rawCode string, cfg *config.Config) {

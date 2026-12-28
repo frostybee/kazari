@@ -39,6 +39,8 @@ type FileConfig struct {
 	Locale                   *string                           `yaml:"locale" json:"locale"`
 	TerminalDotStyle         *string                           `yaml:"terminalDotStyle" json:"terminalDotStyle"`
 	LanguageIconMode         *string                           `yaml:"languageIconMode" json:"languageIconMode"`
+	TitleBar                 *string                           `yaml:"titleBar" json:"titleBar"`
+	ToolbarButtons           *string                           `yaml:"toolbarButtons" json:"toolbarButtons"`
 	Defaults                 *BlockDefaultsFileConfig          `yaml:"defaults" json:"defaults"`
 	LanguageDefaults         map[string]BlockDefaultsFileConfig `yaml:"languageDefaults" json:"languageDefaults"`
 	Collapsible              *CollapsibleFileConfig            `yaml:"collapsible" json:"collapsible"`
@@ -150,6 +152,30 @@ func parseLangIconModeStr(s string) (LangIconMode, error) {
 	}
 }
 
+func parseTitleBarStr(s string) (TitleBarMode, error) {
+	switch s {
+	case "always":
+		return TitleBarAlways, nil
+	case "auto":
+		return TitleBarAuto, nil
+	case "never":
+		return TitleBarNever, nil
+	default:
+		return 0, fmt.Errorf("kazari: invalid titleBar %q, must be one of: always, auto, never", s)
+	}
+}
+
+func parseToolbarButtonsStr(s string) (ToolbarButtonsMode, error) {
+	switch s {
+	case "always":
+		return ToolbarButtonsAlways, nil
+	case "hover":
+		return ToolbarButtonsHover, nil
+	default:
+		return 0, fmt.Errorf("kazari: invalid toolbarButtons %q, must be one of: always, hover", s)
+	}
+}
+
 func parseDarkModeConfig(fc *DarkModeFileConfig) (DarkMode, error) {
 	switch fc.Kind {
 	case "selector":
@@ -187,6 +213,14 @@ func validateFileConfig(fc *FileConfig) error {
 
 	if fc.LanguageIconMode != nil {
 		v.Field("languageIconMode").Value(*fc.LanguageIconMode).OneOf("none", "iconOnly", "iconAndText")
+	}
+
+	if fc.TitleBar != nil {
+		v.Field("titleBar").Value(*fc.TitleBar).OneOf("always", "auto", "never")
+	}
+
+	if fc.ToolbarButtons != nil {
+		v.Field("toolbarButtons").Value(*fc.ToolbarButtons).OneOf("always", "hover")
 	}
 
 	if fc.Defaults != nil {

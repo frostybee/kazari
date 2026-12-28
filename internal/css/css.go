@@ -59,6 +59,9 @@ func Generate(cfg *config.Config, light, dark theme.ThemeColors) string {
 
 	sb.WriteString(readCSS("frame.css"))
 	sb.WriteString(readCSS("toolbar.css"))
+	// Always included, never gated on cfg.TitleBar: a meta string titleBar=
+	// token can hide the bar of one block on any engine.
+	sb.WriteString(readCSS("no-bar.css"))
 	sb.WriteString(readCSS("tooltip.css"))
 	if cfg.FileIcons {
 		sb.WriteString(readCSS("file-icons.css"))
@@ -98,6 +101,10 @@ func Generate(cfg *config.Config, light, dark theme.ThemeColors) string {
 	if cfg.OutputPanel {
 		sb.WriteString(readCSS("output.css"))
 	}
+
+	// Always included, like the bar rules above. Every rule is keyed to a class
+	// that only hover engines emit, so pages that mix engines stay styled.
+	sb.WriteString(readCSS("hover-buttons.css"))
 
 	return finalizeCSS(sb.String(), cfg)
 }

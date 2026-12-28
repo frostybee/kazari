@@ -132,6 +132,8 @@ cascadeLayer: "kazari"
 themeCSSRoot: ":root"
 terminalDotStyle: "colored"
 languageIconMode: "none"
+titleBar: "auto"
+toolbarButtons: "hover"
 locale: "en-US"
 ```
 
@@ -143,6 +145,8 @@ locale: "en-US"
 | `themeCSSRoot` | `string` | `":root"` | CSS selector for emitting theme variables |
 | `terminalDotStyle` | `string` | `"colored"` | Terminal frame dot style: `colored` or `minimal` |
 | `languageIconMode` | `string` | `"none"` | Language icon display mode: `none`, `iconOnly`, or `iconAndText` |
+| `titleBar` | `string` | `"auto"` | Title bar visibility: `always`, `auto`, or `never` |
+| `toolbarButtons` | `string` | `"hover"` | Toolbar button visibility: `always` or `hover` |
 | `locale` | `string` | `"en-US"` | Locale for UI strings (copy button labels, etc.) |
 
 ## Block defaults
@@ -436,6 +440,8 @@ minContrast: 5.5
 cascadeLayer: "kazari"
 terminalDotStyle: "colored"
 languageIconMode: "none"
+titleBar: "auto"
+toolbarButtons: "hover"
 locale: "en-US"
 
 styleOverrides:

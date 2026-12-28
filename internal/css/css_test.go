@@ -242,3 +242,13 @@ func TestGenerateThemeOnly_NoStructural(t *testing.T) {
 		t.Error("ThemeOnly should not contain layout CSS")
 	}
 }
+
+func TestGenerate_ToolbarModesAlwaysIncluded(t *testing.T) {
+	light, dark := colors()
+	out := Generate(defaultCfg(), light, dark)
+	for _, want := range []string{".kz-no-bar", ".kz-hover-buttons", ".kz-toolbar-more"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("CSS should always contain %q", want)
+		}
+	}
+}

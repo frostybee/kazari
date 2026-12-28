@@ -90,6 +90,7 @@ var exampleDescriptions = map[string]string{
 	"terminal-auto":         "Automatically presents shell languages in a terminal-style frame instead of an editor frame.",
 	"terminal-title":        "Adds a descriptive session or command label to the terminal title bar.",
 	"terminal-minimal":      "Uses a compact engine-level dot style for a quieter terminal title bar.",
+	"classic-toolbar":       "Draws the title bar on every framed block and keeps every button visible, with copy first.",
 	"no-frame":              "Removes the surrounding window chrome while preserving syntax highlighting and code structure.",
 	"line-numbers":          "Adds a numbered gutter so readers can reference specific lines precisely.",
 	"line-numbers-start":    "Continues numbering from the source file's original location when showing an excerpt.",
@@ -188,6 +189,10 @@ func main() {
 }`
 
 	dotsEngine := b.engine(kazari.WithTerminalDotStyle(kazari.DotsMinimal))
+	classicEngine := b.engine(
+		kazari.WithTitleBar(kazari.TitleBarAlways),
+		kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways),
+	)
 	frameNone := kazari.FrameNone
 
 	frames := Category{
@@ -253,6 +258,23 @@ func main() {
 	kazari.WithTerminalDotStyle(kazari.DotsMinimal),
 )
 html, err := engine.Render(code, kazari.Options{Lang: "bash", Title: "Minimal dots"})`)},
+			},
+			{
+				ID:          "classic-toolbar",
+				Title:       "Classic Toolbar (always visible)",
+				NavTitle:    "Classic toolbar",
+				Description: "Both options are configured at engine level.",
+				HTML: joinHTML(
+					b.render(classicEngine, noFrameCode, kazari.Options{Lang: "go"}),
+					b.render(classicEngine, goCode, kazari.Options{Lang: "go", Title: "main.go"}),
+					b.render(classicEngine, bashCode, kazari.Options{Lang: "bash"}),
+				),
+				Recipes: []Recipe{recipe("Go", `engine := kazari.New(
+	kazari.WithHighlighter(highlighter),
+	kazari.WithTitleBar(kazari.TitleBarAlways),
+	kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways),
+)
+html, err := engine.Render(code, kazari.Options{Lang: "go"})`)},
 			},
 			{
 				ID:       "no-frame",

@@ -103,7 +103,7 @@ func TestRender_DualTheme(t *testing.T) {
 		t.Fatalf("Render() error: %v", err)
 	}
 
-	if !strings.Contains(html, `class="kazari-block not-content"`) {
+	if !strings.Contains(html, `class="kazari-block kz-hover-buttons not-content"`) {
 		t.Error("missing kazari-block wrapper")
 	}
 	if !strings.Contains(html, "--sl:#cf222e") {
@@ -356,7 +356,7 @@ func TestRender_TerminalFrame(t *testing.T) {
 		themeInfo:   ThemeInfo{FG: "#000", BG: "#fff"},
 	}
 
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithToolbarButtons(ToolbarButtonsAlways))
 	html, err := engine.Render("echo hi", Options{Lang: "bash"})
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
@@ -4521,5 +4521,84 @@ func TestRender_Links_CSS_ExcludedWhenDisabled(t *testing.T) {
 	css := engine.CSS()
 	if strings.Contains(css, ".kz-link") {
 		t.Errorf("CSS should not include .kz-link rules when links disabled")
+	}
+}
+
+// --- Title bar setting ---
+
+func TestRender_TitleBarOverride(t *testing.T) {
+	hl := &mockHighlighter{lightTokens: [][]Token{{{Content: "x", Color: "#000"}}}}
+	engine := newTestEngine(hl, WithTitleBar(TitleBarAuto))
+
+	for meta, wantsBar := range map[string]bool{
+		"go":                                false,
+		`go title="main.go"`:                true,
+		"go titleBar=always":                true,
+		`go title="main.go" titleBar=never`: false,
+	} {
+		html, err := engine.RenderWithMeta("x", meta)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := !strings.Contains(html, "kz-no-bar"); got != wantsBar {
+			t.Errorf("%s: title bar shown = %v, want %v", meta, got, wantsBar)
+		}
+	}
+
+	always := TitleBarAlways
+	html, err := engine.Render("x", Options{Lang: "go", TitleBar: &always})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(html, "kz-no-bar") {
+		t.Error("Options.TitleBar should override the engine setting")
+	}
+}
+
+func TestRender_ToolbarDefaults(t *testing.T) {
+	hl := &mockHighlighter{lightTokens: [][]Token{{{Content: "x", Color: "#000"}}}}
+	quiet := []string{"kz-no-bar", "kz-hover-buttons", "kz-toolbar-more"}
+
+	render := func(opts ...Option) string {
+		t.Helper()
+		html, err := newTestEngine(hl, opts...).RenderWithMeta("x", "go")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return html
+	}
+
+	emptyConfig, err := FileConfigToOptions(&FileConfig{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, html := range map[string]string{"no options": render(), "empty config file": render(emptyConfig...)} {
+		for _, want := range quiet {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s: output should contain %q", name, want)
+			}
+		}
+	}
+
+	fc, err := ParseConfig([]byte("titleBar: always\ntoolbarButtons: always\n"), "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	classicConfig, err := FileConfigToOptions(fc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, html := range map[string]string{
+		"options":     render(WithTitleBar(TitleBarAlways), WithToolbarButtons(ToolbarButtonsAlways)),
+		"config file": render(classicConfig...),
+	} {
+		for _, unwanted := range quiet {
+			if strings.Contains(html, unwanted) {
+				t.Errorf("%s: output should not contain %q", name, unwanted)
+			}
+		}
+		if !strings.Contains(html, `<div class="kz-toolbar-right"><button class="kz-copy-btn"`) {
+			t.Errorf("%s: copy should come first", name)
+		}
 	}
 }

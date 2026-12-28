@@ -24,6 +24,7 @@ A Go code block with a `main.go` title tab, lines 3-5 highlighted, and line numb
 | *language* | First bare word sets the language | `go`, `typescript`, `bash` |
 | `title="..."` | Title shown in the frame title bar | `title="main.go"` |
 | `frame=` | Frame type: `code`, `terminal`, `none`, `auto` | `frame=terminal` |
+| `titleBar=` | Title bar visibility: `always`, `auto`, `never` | `titleBar=never` |
 | `theme="..."` | Override the theme for this block | `theme="dracula"` |
 | `showLineNumbers` | Enable line numbers | `showLineNumbers` |
 | `showLineNumbers=false` | Disable line numbers (overrides engine default) | `showLineNumbers=false` |

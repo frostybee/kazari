@@ -94,6 +94,17 @@ func WithLanguageIconMode(mode LangIconMode) Option {
 	return func(b *engineBuilder) { b.cfg.LangIconMode = int(mode) }
 }
 
+// WithTitleBar sets when framed blocks draw their title bar. A block can
+// override it with titleBar= in its meta string.
+func WithTitleBar(mode TitleBarMode) Option {
+	return func(b *engineBuilder) { b.cfg.TitleBar = int(mode) }
+}
+
+// WithToolbarButtons sets when the toolbar buttons are visible.
+func WithToolbarButtons(mode ToolbarButtonsMode) Option {
+	return func(b *engineBuilder) { b.cfg.ToolbarButtons = int(mode) }
+}
+
 func WithLinks(enabled bool) Option {
 	return func(b *engineBuilder) { b.cfg.Links = enabled }
 }

@@ -45,6 +45,12 @@ func TestDefaultConfig(t *testing.T) {
 		if cfg.TerminalDotStyle != DotsColored {
 			t.Errorf("TerminalDotStyle = %d, want DotsColored(%d)", cfg.TerminalDotStyle, DotsColored)
 		}
+		if cfg.TitleBar != TitleBarAuto {
+			t.Errorf("TitleBar = %d, want TitleBarAuto(%d)", cfg.TitleBar, TitleBarAuto)
+		}
+		if cfg.ToolbarButtons != ToolbarButtonsHover {
+			t.Errorf("ToolbarButtons = %d, want ToolbarButtonsHover(%d)", cfg.ToolbarButtons, ToolbarButtonsHover)
+		}
 		if cfg.DarkMode.Kind != DarkModeSelectorKind {
 			t.Errorf("DarkMode.Kind = %d, want DarkModeSelectorKind", cfg.DarkMode.Kind)
 		}

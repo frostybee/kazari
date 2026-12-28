@@ -6,7 +6,7 @@ sidebar:
   order: 2
 ---
 
-The toolbar sits in the frame's title bar and holds action buttons for interacting with the code block. Five components are available: copy button, fullscreen button, wrap toggle, theme toggle, and language badge.
+The toolbar sits at the top of the frame and holds action buttons for interacting with the code block. By default only the copy button is visible, and the others appear on hover or keyboard focus. Five components are available: copy button, fullscreen button, wrap toggle, theme toggle, and language badge.
 
 All toolbar buttons are engine-level options set via `kazari.New()`. There are no meta string toggles for individual buttons.
 
@@ -26,7 +26,7 @@ After a successful copy, a checkmark icon and "Copied!" tooltip appear for 2 sec
 
 For terminal frames, `WithTerminalCommentStripping(true)` (the default) excludes lines starting with `#` from the copied text, so the reader can paste commands directly. See [Terminal Comment Stripping](/features/terminal-comment-stripping/) for details.
 
-On frameless blocks (`frame=none`), the copy button floats in the top-right corner, visible on hover and keyboard focus. On touch devices, it is always visible. It is hidden in print.
+On frameless blocks (`frame=none`), the copy button floats in the top-right corner, and is always visible by default. With `toolbarButtons: always`, it appears on hover and keyboard focus, and is always visible on touch devices. It is hidden in print.
 
 ## Fullscreen button
 
@@ -114,6 +114,29 @@ Display names follow proper casing for known languages: `javascript` renders as 
 
 Language icons (shown alongside or instead of the text label) are configured with `WithLanguageIconMode()`. See the [Icons](/features/icons/) page for details.
 
+## Button visibility
+
+The toolbar stays quiet on pages with many code blocks. Only the copy button is visible, in the top-right corner. The other buttons appear beside it when the pointer is over the block or when keyboard focus is inside it.
+
+To show every button at all times, set the mode to `always`:
+
+```go
+kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways)
+```
+
+```yaml
+toolbarButtons: always
+```
+
+| Value | Constant | Behavior |
+|---|---|---|
+| `always` | `kazari.ToolbarButtonsAlways` | Every button is visible, with copy first |
+| `hover` | `kazari.ToolbarButtonsHover` | Copy is visible; the others appear on hover or keyboard focus (default) |
+
+Hidden buttons keep their space, so nothing moves when they appear. Touch devices show every button, because they have no hover state. Fullscreen also shows every button.
+
+The mode applies to the whole engine and has no meta string option. It works with every title bar setting. To control the bar behind the buttons, see [Title bar visibility](/features/frames-and-titles/#title-bar-visibility).
+
 ## Collapse chevron
 
 When collapsible sections are configured via `WithCollapsible`, a chevron button appears in the toolbar for blocks that exceed the line threshold. It syncs with the bottom expand/collapse bar.
@@ -132,6 +155,7 @@ Terminal frames share the same action buttons (copy, wrap, theme toggle, fullscr
 | `WithFullscreenButton(bool)` | `true` | Show or hide the fullscreen button (includes font controls) |
 | `WithWrapButton(bool)` | `true` | Show or hide the wrap toggle button |
 | `WithThemeToggle(bool)` | `false` | Show or hide the per-block theme toggle |
+| `WithToolbarButtons(mode)` | `ToolbarButtonsHover` | Show only copy until hover, or every button at all times |
 | `WithLanguageBadge(bool)` | `true` | Show or hide the language label |
 | `WithTerminalCommentStripping(bool)` | `true` | Strip `#` lines from copied text in terminal frames |
 
@@ -142,6 +166,7 @@ copyButton: true
 fullscreenButton: true
 wrapButton: true
 themeToggleButton: false
+toolbarButtons: hover
 languageBadge: true
 terminalCommentStripping: true
 ```

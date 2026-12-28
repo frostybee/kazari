@@ -6,13 +6,13 @@ sidebar:
   order: 1
 ---
 
-Frames wrap a code block in editor or terminal chrome, adding a title bar with a language badge and toolbar buttons. Four frame types are available: `code` (editor), `terminal` (shell window), `none` (bare block), and `auto` (detect from language, the default).
+Frames wrap a code block in editor or terminal chrome, adding a language badge, toolbar buttons, and a title bar on blocks that need one. Four frame types are available: `code` (editor), `terminal` (shell window), `none` (bare block), and `auto` (detect from language, the default).
 
 ## Frame types
 
 ### Editor frame
 
-The default frame for most languages. It renders a title bar with an optional file tab, a language badge, and toolbar buttons.
+The default frame for most languages. It renders a language badge and toolbar buttons. A block with a title also gets a title bar behind them.
 
 Set an explicit title with `title=`:
 
@@ -30,7 +30,7 @@ func main() {
 }
 ```
 
-→ An editor frame with a `main.go` file tab, language badge, and toolbar buttons.
+→ An editor frame with a title bar that holds the language badge, the `main.go` title, and the toolbar buttons.
 
 ### Terminal frame
 
@@ -70,7 +70,7 @@ Matching is case-insensitive.
 
 ### No frame
 
-Remove the frame entirely with `frame="none"`. No title bar, no toolbar. Only the copy button remains, floating in the top-right corner on hover.
+Remove the frame entirely with `frame="none"`. No title bar, no toolbar. Only the copy button remains, floating in the top-right corner.
 
 ````
 ```go frame="none"
@@ -181,6 +181,42 @@ echo "script file, not a terminal session"
 
 → Despite being `bash`, this block gets an editor frame because the shebang indicates a script file, not a terminal session.
 
+### Title bar visibility
+
+The title bar is the strip behind the language badge, title, and buttons. By default it appears only where it carries a title or terminal dots. Choose when framed blocks draw it:
+
+| Value | Constant | Bar appears on |
+|---|---|---|
+| `always` | `kazari.TitleBarAlways` | Every framed block |
+| `auto` | `kazari.TitleBarAuto` | Blocks with a title, and terminal frames (default) |
+| `never` | `kazari.TitleBarNever` | No block |
+
+```go
+kazari.WithTitleBar(kazari.TitleBarAlways)
+```
+
+```yaml
+titleBar: always
+```
+
+Override the engine setting for one block with `titleBar=` in the meta string:
+
+````
+```go title="main.go" titleBar=never
+fmt.Println("title without a bar")
+```
+````
+
+```go title="main.go" titleBar=never
+fmt.Println("title without a bar")
+```
+
+→ The badge, title, and buttons stay in place on the code background, with no strip or divider behind them.
+
+Hiding the bar is lighter than `frame="none"`, which also removes the badge, title, terminal dots, border, and every button except copy. `frame="none"` takes priority over `titleBar`.
+
+With the default [`toolbarButtons: hover`](/features/toolbar/#button-visibility), a plain block shows only its language badge and the copy button. Set both options to `always` for a full title bar and every button on each framed block.
+
 ### Pipeline order
 
 File name extraction runs before frame auto-detection. A bash block with a filename comment (like `# deploy.sh`) first gets its title extracted, then the file indicator check assigns an editor frame instead of a terminal frame.
@@ -208,6 +244,8 @@ Both CSS rule sets are always included in the generated stylesheet regardless of
 |---|---|---|---|
 | `frame=` | Meta string | `"auto"` | Set to `"code"`, `"terminal"`, `"none"`, or `"auto"` |
 | `title=` | Meta string | none | Title shown in the title bar |
+| `titleBar=` | Meta string | engine setting | Set to `"always"`, `"auto"`, or `"never"` |
+| `WithTitleBar(mode)` | Go API | `TitleBarAuto` | When framed blocks draw the title bar |
 | `WithFrameDetection(bool)` | Go API | `true` | Enable or disable language-based auto-detection |
 | `WithFileNameExtraction(bool)` | Go API | `true` | Extract title from code comments |
 | `WithTerminalDotStyle(style)` | Go API | `DotsColored` | Terminal dot appearance |
@@ -257,6 +295,9 @@ See the [CSS Variables](/reference/css-variables/) reference for the complete li
 
 ## Edge cases
 
+- When the bar is hidden and a block has neither a language badge nor a title, the buttons float over the top-right corner of the code. They can cover the end of a long first line.
+- A title extracted from a file name comment counts as a title for `titleBar: auto`.
+- An unrecognized `titleBar=` value is ignored, and the engine setting applies.
 - An explicit `frame=` in the meta string always wins, even if it contradicts the language.
 - The `ansi` language auto-detects as a terminal frame.
 - Mermaid blocks (`lang="mermaid"`) bypass framing entirely and render as a bare `<pre class="mermaid">`.

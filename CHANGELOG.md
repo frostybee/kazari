@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Title bar visibility:** `titleBar` in the config file, or `WithTitleBar`, sets when framed blocks draw the bar behind the language badge, title, and buttons: `auto` (default) for only titled blocks and terminal frames, `always`, or `never`. A block overrides it with `titleBar=` in its meta string, `Options.TitleBar`, or `titlebar` in a Hugo fence. The badge, title, terminal dots, and buttons stay when the bar is hidden.
+- **Toolbar button visibility:** `toolbarButtons` in the config file, or `WithToolbarButtons`, sets when the buttons are visible: `hover` (default) keeps the copy button visible in the top-right corner and shows the other buttons when the block is hovered or has keyboard focus, and `always` shows every button. Touch devices and fullscreen always show every button.
+
+### Changed
+
+- **Quieter code blocks by default:** Existing sites look different after upgrading. Editor blocks without a title no longer draw a title bar; titled blocks and terminal frames keep theirs. The copy button moves to the far right and stays visible, on frameless blocks too. The other buttons appear on hover or keyboard focus, and are always visible on touch devices. To restore the previous look, set `titleBar: always` and `toolbarButtons: always` in the config file, or pass `WithTitleBar(TitleBarAlways)` and `WithToolbarButtons(ToolbarButtonsAlways)`. Check any custom CSS or JavaScript that relies on the button order, on the buttons being direct children of `.kz-toolbar-right` or `.kz-terminal-actions`, or on the bar being drawn.
+
 ## [1.2.2] - 2026-12-24
 
 ### Changed
