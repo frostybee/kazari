@@ -112,7 +112,7 @@ func renderTerminalFrame(sb *strings.Builder, lines []TokenLine, resolved *confi
 	} else {
 		sb.WriteString(fmt.Sprintf("<span class=\"sr-only\">%s</span>", html.EscapeString(cfg.UIStrings.TerminalWindowLabel)))
 	}
-	if cfg.CopyButton || cfg.WrapButton || cfg.FullscreenButton || (cfg.ThemeToggle && cfg.DarkTheme != "") {
+	if cfg.CopyButton || cfg.WrapButton || showsLineNumbersButton(resolved, cfg) || cfg.FullscreenButton || (cfg.ThemeToggle && cfg.DarkTheme != "") {
 		sb.WriteString("<div class=\"kz-terminal-actions\">")
 		renderButtons(sb, resolved, cfg, false)
 		sb.WriteString("</div>")

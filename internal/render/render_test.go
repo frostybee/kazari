@@ -960,3 +960,97 @@ func TestRenderBlock_ClassicToolbar(t *testing.T) {
 		}
 	}
 }
+
+// --- Line numbers button ---
+
+func TestRenderBlock_LineNumbersButton(t *testing.T) {
+	tests := []struct {
+		name        string
+		enabled     bool
+		lineNumbers bool
+		frame       int
+		wantsButton bool
+	}{
+		{"editor", true, true, config.FrameCode, true},
+		{"terminal", true, true, config.FrameTerminal, true},
+		{"option off", false, true, config.FrameCode, false},
+		{"option off in terminal", false, true, config.FrameTerminal, false},
+		{"block without numbers", true, false, config.FrameCode, false},
+		{"terminal without numbers", true, false, config.FrameTerminal, false},
+		{"frame none", true, true, config.FrameNone, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := defaultCfg()
+			cfg.LineNumbersButton = tt.enabled
+			r := resolved()
+			r.LineNumbers, r.Frame = tt.lineNumbers, tt.frame
+			out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+			if got := strings.Contains(out, "kz-ln-btn"); got != tt.wantsButton {
+				t.Errorf("button rendered = %v, want %v", got, tt.wantsButton)
+			}
+		})
+	}
+}
+
+func TestRenderBlock_LineNumbersButton_Markup(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.LineNumbersButton = true
+	cfg.UIStrings = locale.Resolve("en-US", map[string]string{"lineNumbers.show": `Show "all"`})
+	r := resolved()
+	r.LineNumbers = true
+	out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+
+	want := `<button class="kz-ln-btn" aria-label="Hide line numbers" data-tooltip="Hide line numbers" data-hide="Hide line numbers" data-show="Show &#34;all&#34;">` + lineNumbersSVG + `</button>`
+	if !strings.Contains(out, want) {
+		t.Errorf("missing button markup %q in %s", want, out)
+	}
+	if strings.Contains(out, "kz-hide-ln") {
+		t.Error("line numbers should start visible")
+	}
+}
+
+func TestRenderBlock_LineNumbersButton_Position(t *testing.T) {
+	for _, mode := range []int{config.ToolbarButtonsHover, config.ToolbarButtonsAlways} {
+		for _, frame := range []int{config.FrameCode, config.FrameTerminal} {
+			cfg := defaultCfg()
+			cfg.LineNumbersButton = true
+			cfg.ToolbarButtons = mode
+			r := resolved()
+			r.LineNumbers, r.Frame = true, frame
+			out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+
+			if !strings.Contains(out, wrapOffSVG+`</button><button class="kz-ln-btn"`) {
+				t.Errorf("mode %d, frame %d: button should directly follow the wrap button", mode, frame)
+			}
+			if mode != config.ToolbarButtonsHover {
+				continue
+			}
+			more := strings.Index(out, `<div class="kz-toolbar-more">`)
+			button, copyButton := strings.Index(out, "kz-ln-btn"), strings.Index(out, "kz-copy-btn")
+			if more < 0 || button < more || copyButton < button {
+				t.Errorf("frame %d: button should sit in the hover group, before copy", frame)
+			}
+		}
+	}
+}
+
+func TestRenderBlock_LineNumbersButton_OnlyTerminalButton(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.CopyButton, cfg.WrapButton, cfg.FullscreenButton = false, false, false
+	cfg.LineNumbersButton = true
+	r := resolved()
+	r.Frame = config.FrameTerminal
+	lines := []TokenLine{simpleLine("hello", "#aaa")}
+
+	r.LineNumbers = true
+	out := RenderBlock(lines, r, cfg)
+	if !strings.Contains(out, `<div class="kz-terminal-actions"><div class="kz-toolbar-more"><button class="kz-ln-btn"`) {
+		t.Error("the terminal header should hold the button when no other button is enabled")
+	}
+
+	r.LineNumbers = false
+	if strings.Contains(RenderBlock(lines, r, cfg), "kz-terminal-actions") {
+		t.Error("a terminal without any button should not have an actions container")
+	}
+}

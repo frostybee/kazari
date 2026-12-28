@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Title bar visibility:** `titleBar` in the config file, or `WithTitleBar`, sets when framed blocks draw the bar behind the language badge, title, and buttons: `auto` (default) for only titled blocks and terminal frames, `always`, or `never`. A block overrides it with `titleBar=` in its meta string, `Options.TitleBar`, or `titlebar` in a Hugo fence. The badge, title, terminal dots, and buttons stay when the bar is hidden.
 - **Toolbar button visibility:** `toolbarButtons` in the config file, or `WithToolbarButtons`, sets when the buttons are visible: `hover` (default) keeps the copy button visible in the top-right corner and shows the other buttons when the block is hovered or has keyboard focus, and `always` shows every button. Touch devices and fullscreen always show every button.
+- **Line numbers button:** `lineNumbersButton: true` in the config file, or `WithLineNumbersButton(true)`, adds a toolbar button that lets readers hide and show the line numbers of a block. It appears on editor and terminal frames that have line numbers, and is off by default. Its labels are translated for the bundled locales; override them with the `lineNumbers.hide` and `lineNumbers.show` UI string keys.
 
 ### Changed
 

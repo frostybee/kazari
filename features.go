@@ -18,6 +18,13 @@ func WithWrapButton(enabled bool) Option {
 	return func(b *engineBuilder) { b.cfg.WrapButton = enabled }
 }
 
+// WithLineNumbersButton adds a toolbar button that lets readers hide and show
+// the line numbers of a block. Only framed blocks rendered with line numbers
+// get the button. Off by default.
+func WithLineNumbersButton(enabled bool) Option {
+	return func(b *engineBuilder) { b.cfg.LineNumbersButton = enabled }
+}
+
 func WithThemeToggle(enabled bool) Option {
 	return func(b *engineBuilder) { b.cfg.ThemeToggle = enabled }
 }

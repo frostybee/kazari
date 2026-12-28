@@ -32,6 +32,9 @@ func FileConfigToOptions(fc *FileConfig) ([]Option, error) {
 	if fc.WrapButton != nil {
 		opts = append(opts, WithWrapButton(*fc.WrapButton))
 	}
+	if fc.LineNumbersButton != nil {
+		opts = append(opts, WithLineNumbersButton(*fc.LineNumbersButton))
+	}
 	if fc.ThemeToggleButton != nil {
 		opts = append(opts, WithThemeToggle(*fc.ThemeToggleButton))
 	}

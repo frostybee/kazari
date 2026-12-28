@@ -60,8 +60,8 @@ func TestBuildCatalogParityAndCompleteness(t *testing.T) {
 	if len(nuri.Page.Categories) != 11 {
 		t.Fatalf("category count = %d, want 11", len(nuri.Page.Categories))
 	}
-	if len(nuriIDs) != 56 {
-		t.Fatalf("example count = %d, want 56", len(nuriIDs))
+	if len(nuriIDs) != 57 {
+		t.Fatalf("example count = %d, want 57", len(nuriIDs))
 	}
 
 	seen := make(map[string]bool, len(nuriIDs))
@@ -118,12 +118,12 @@ func TestBuildUsesExternalAssetsAndBackendLinks(t *testing.T) {
 		t.Error("HTML loads showcase.js as a module, which breaks direct file:// use")
 	}
 
-	for _, expected := range []string{".kazari-block", ".showcase-filters", ".recipe-disclosure", ".nav-category.is-active", ".dark .clear-filters", ".clear-filters:focus-visible"} {
+	for _, expected := range []string{".kazari-block", ".kz-ln-btn", ".kz-hide-ln", ".showcase-filters", ".recipe-disclosure", ".nav-category.is-active", ".dark .clear-filters", ".clear-filters:focus-visible"} {
 		if !strings.Contains(output.CSS, expected) {
 			t.Errorf("CSS missing %q", expected)
 		}
 	}
-	for _, expected := range []string{"kz-copy-btn", "example-search", "data-copy-link", "data-recipe-tab", "setCopiedState", "updateScrollSpy", "aria-current"} {
+	for _, expected := range []string{"kz-copy-btn", "kz-ln-btn", "example-search", "data-copy-link", "data-recipe-tab", "setCopiedState", "updateScrollSpy", "aria-current"} {
 		if !strings.Contains(output.JS, expected) {
 			t.Errorf("JS missing %q", expected)
 		}

@@ -13,6 +13,8 @@ type UIStrings struct {
 	FullscreenHint        string
 	WrapEnableLabel       string
 	WrapDisableLabel      string
+	LineNumbersHideLabel  string
+	LineNumbersShowLabel  string
 	ExpandButtonText      string
 	CollapseButtonText    string
 	ExpandedAnnouncement  string
@@ -38,6 +40,8 @@ var locales = map[string]UIStrings{
 		FullscreenHint:        "Press Esc to exit fullscreen",
 		WrapEnableLabel:       "Enable word wrap",
 		WrapDisableLabel:      "Disable word wrap",
+		LineNumbersHideLabel:  "Hide line numbers",
+		LineNumbersShowLabel:  "Show line numbers",
 		ExpandButtonText:      "Show more",
 		CollapseButtonText:    "Show less",
 		ExpandedAnnouncement:  "Code block expanded",
@@ -61,6 +65,8 @@ var locales = map[string]UIStrings{
 		FullscreenHint:        "Appuyez sur Échap pour quitter",
 		WrapEnableLabel:       "Activer le retour à la ligne",
 		WrapDisableLabel:      "Désactiver le retour à la ligne",
+		LineNumbersHideLabel:  "Masquer les numéros de ligne",
+		LineNumbersShowLabel:  "Afficher les numéros de ligne",
 		ExpandButtonText:      "Afficher plus",
 		CollapseButtonText:    "Afficher moins",
 		ExpandedAnnouncement:  "Bloc de code déplié",
@@ -84,6 +90,8 @@ var locales = map[string]UIStrings{
 		FullscreenHint:        "Escで全画面を終了",
 		WrapEnableLabel:       "折り返しを有効にする",
 		WrapDisableLabel:      "折り返しを無効にする",
+		LineNumbersHideLabel:  "行番号を非表示",
+		LineNumbersShowLabel:  "行番号を表示",
 		ExpandButtonText:      "もっと見る",
 		CollapseButtonText:    "閉じる",
 		ExpandedAnnouncement:  "コードブロックを展開しました",
@@ -134,6 +142,10 @@ func applyOverride(s *UIStrings, key, val string) {
 		s.WrapEnableLabel = val
 	case "wrap.disable":
 		s.WrapDisableLabel = val
+	case "lineNumbers.hide":
+		s.LineNumbersHideLabel = val
+	case "lineNumbers.show":
+		s.LineNumbersShowLabel = val
 	case "collapse.expand":
 		s.ExpandButtonText = val
 	case "collapse.collapse":

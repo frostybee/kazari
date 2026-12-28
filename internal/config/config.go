@@ -236,6 +236,7 @@ type Config struct {
 	CopyButton         bool
 	FullscreenButton   bool
 	WrapButton         bool
+	LineNumbersButton  bool
 	ThemeToggle        bool
 	FrameDetection     bool
 	FileNameExtraction bool

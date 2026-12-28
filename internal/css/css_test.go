@@ -252,3 +252,20 @@ func TestGenerate_ToolbarModesAlwaysIncluded(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerate_LineNumbersButtonConditional(t *testing.T) {
+	light, dark := colors()
+	cfg := defaultCfg()
+	out := Generate(cfg, light, dark)
+	if strings.Contains(out, ".kz-ln-btn") || strings.Contains(out, ".kz-hide-ln") {
+		t.Error("line numbers button CSS should be excluded by default")
+	}
+
+	cfg.LineNumbersButton = true
+	out = Generate(cfg, light, dark)
+	for _, want := range []string{".kazari-block .kz-ln-btn", ".kazari-block.kz-hide-ln .kz-gutter"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("CSS should contain %q when LineNumbersButton is true", want)
+		}
+	}
+}

@@ -78,6 +78,20 @@ The gutter auto-sizes based on the digit count of the highest line number. For 1
 
 The minus sign counts as one character for negative start numbers. No JavaScript is involved; the width is computed at render time.
 
+## Let readers hide line numbers
+
+Add a toolbar button that hides and shows the line numbers of a block:
+
+```go
+kazari.WithLineNumbersButton(true)
+```
+
+```yaml
+lineNumbersButton: true
+```
+
+The button is off by default. It appears only on framed blocks that have line numbers, and it does not turn line numbers on for other blocks. See [Line numbers button](/features/toolbar/#line-numbers-button) for its full behavior.
+
 ## Per-language defaults
 
 Set line numbers on by default for specific languages with `WithLanguageDefaults`:
@@ -122,8 +136,9 @@ func main() {
 | `startLineNumber=N` | Meta string | `1` | Starting line number (any integer) |
 | `WithLineNumbers(bool)` | Go API | `false` | Engine-wide default |
 | `WithLanguageDefaults(...)` | Go API | none | Per-language defaults |
+| `WithLineNumbersButton(bool)` | Go API | `false` | Toolbar button that hides and shows the numbers |
 
-Config file keys: `lineNumbers` (engine-wide), `defaults.lineNumbers`, `languageDefaults.<lang>.lineNumbers`.
+Config file keys: `lineNumbers` (engine-wide), `defaults.lineNumbers`, `languageDefaults.<lang>.lineNumbers`, `lineNumbersButton`.
 
 ## CSS variables
 

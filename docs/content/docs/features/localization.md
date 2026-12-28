@@ -81,6 +81,8 @@ All available keys and their `en-US` defaults:
 | `fullscreen.hint` | Press Esc to exit fullscreen | Reserved (not yet rendered) |
 | `wrap.enable` | Enable word wrap | Wrap button tooltip when wrap is off |
 | `wrap.disable` | Disable word wrap | Wrap button tooltip when wrap is on |
+| `lineNumbers.hide` | Hide line numbers | Line numbers button tooltip and aria-label when the numbers are visible |
+| `lineNumbers.show` | Show line numbers | Line numbers button tooltip and aria-label when the numbers are hidden |
 | `collapse.expand` | Show more | Expand button tooltip and visible text |
 | `collapse.collapse` | Show less | Collapse button tooltip and visible text |
 | `collapse.expanded` | Code block expanded | Screen reader announcement on expand |

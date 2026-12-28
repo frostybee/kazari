@@ -150,3 +150,21 @@ func TestFormatCollapsedLines_French(t *testing.T) {
 		t.Errorf("french plural = %q, want %q", result, "3 lignes masquées")
 	}
 }
+
+func TestResolve_LineNumbersLabels(t *testing.T) {
+	for loc, want := range map[string][2]string{
+		"en-US": {"Hide line numbers", "Show line numbers"},
+		"fr-FR": {"Masquer les numéros de ligne", "Afficher les numéros de ligne"},
+		"ja-JP": {"行番号を非表示", "行番号を表示"},
+	} {
+		s := Resolve(loc, nil)
+		if got := [2]string{s.LineNumbersHideLabel, s.LineNumbersShowLabel}; got != want {
+			t.Errorf("%s: labels = %q, want %q", loc, got, want)
+		}
+	}
+
+	s := Resolve("fr-FR", map[string]string{"lineNumbers.hide": "Off", "lineNumbers.show": "On"})
+	if s.LineNumbersHideLabel != "Off" || s.LineNumbersShowLabel != "On" {
+		t.Errorf("overridden labels = %q, %q", s.LineNumbersHideLabel, s.LineNumbersShowLabel)
+	}
+}

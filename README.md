@@ -39,7 +39,7 @@ Nuri and Chroma give you colored tokens, but not a finished code block. Kazari b
 - Automatic frame detection: shell languages get terminal frames
 - Title bars with file icons and language badges, drawn on titled blocks and terminals by default, or on every block, or never
 - File name extraction from code comments (`// config.go` becomes the title)
-- Copy-to-clipboard, word wrap toggle, fullscreen with font size controls
+- Copy-to-clipboard, word wrap toggle, optional line numbers toggle, fullscreen with font size controls
 - Quiet toolbar: copy stays visible and the other buttons appear on hover or keyboard focus, with an option to show every button all the time
 - Per-block theme toggle (light/dark independent of the page theme)
 
@@ -204,6 +204,7 @@ engine := kazari.New(
     kazari.WithFullscreenButton(true),
     kazari.WithWrapButton(true),
     kazari.WithLineNumbers(true),
+    kazari.WithLineNumbersButton(true),
     kazari.WithCollapsible(kazari.CollapsibleConfig{
         LineThreshold:    15,
         PreviewLines:     5,

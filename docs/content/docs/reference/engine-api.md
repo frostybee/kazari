@@ -72,7 +72,7 @@ The primary engine emits full structural + theme CSS. The secondary engine contr
 func (e *Engine) JS() string
 ```
 
-Returns the JavaScript module for interactive features: copy button, fullscreen, wrap toggle, collapsible sections, theme toggle, and code group tabs. Inject once per page before `</body>`. The returned string includes only the scripts for features enabled in the engine configuration. Returns an empty string if no interactive features are enabled.
+Returns the JavaScript module for interactive features: copy button, fullscreen, wrap toggle, line numbers button, collapsible sections, theme toggle, and code group tabs. Inject once per page before `</body>`. The returned string includes only the scripts for features enabled in the engine configuration. Returns an empty string if no interactive features are enabled.
 
 ### `engine.Assets`
 

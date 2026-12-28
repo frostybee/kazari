@@ -17,6 +17,7 @@ type FileConfig struct {
 	CopyButton               *bool                             `yaml:"copyButton" json:"copyButton"`
 	FullscreenButton         *bool                             `yaml:"fullscreenButton" json:"fullscreenButton"`
 	WrapButton               *bool                             `yaml:"wrapButton" json:"wrapButton"`
+	LineNumbersButton        *bool                             `yaml:"lineNumbersButton" json:"lineNumbersButton"`
 	ThemeToggleButton        *bool                             `yaml:"themeToggleButton" json:"themeToggleButton"`
 	LineNumbers              *bool                             `yaml:"lineNumbers" json:"lineNumbers"`
 	FrameDetection           *bool                             `yaml:"frameDetection" json:"frameDetection"`

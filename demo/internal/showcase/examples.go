@@ -94,6 +94,7 @@ var exampleDescriptions = map[string]string{
 	"no-frame":              "Removes the surrounding window chrome while preserving syntax highlighting and code structure.",
 	"line-numbers":          "Adds a numbered gutter so readers can reference specific lines precisely.",
 	"line-numbers-start":    "Continues numbering from the source file's original location when showing an excerpt.",
+	"line-numbers-button":   "Adds a toolbar button that lets readers hide the line numbers and bring them back.",
 	"word-wrap":             "Wraps long lines within the block while preserving indentation for readable continuations.",
 	"word-wrap-no-preserve": "Wrapped continuations start at the left edge instead of aligning with the original indentation.",
 	"word-wrap-hanging":     "Adds a fixed hanging indent to wrapped continuations so new logical lines are easy to spot.",
@@ -309,6 +310,7 @@ func main() {
 	name := strings.Join(args, " ")
 	fmt.Printf("Hello, %s!\n", name)
 }`
+	lineNumbersButtonEngine := b.engine(kazari.WithLineNumbersButton(true))
 	lineStartCode := "\tresult := evaluate(strings.Join(args, \" \"))\n\tfmt.Printf(\"= %v\\n\", result)\n}"
 	wrapCode := `func configure(opts *Options) {
 	opts.Logger = log.New(os.Stdout, "[kazari] a deliberately long prefix string that forces this line to wrap inside the demo container", log.LstdFlags|log.Lshortfile|log.Lmicroseconds)
@@ -332,6 +334,17 @@ html, err := engine.Render(code, kazari.Options{
 	Lang: "go", Title: "main.go", LineNumbers: &enabled,
 })`),
 				},
+			},
+			{
+				ID:       "line-numbers-button",
+				Title:    "Line Numbers Button",
+				NavTitle: "Numbers button",
+				HTML:     b.render(lineNumbersButtonEngine, lineCode, kazari.Options{Lang: "go", Title: "main.go", LineNumbers: &lineNumbers}),
+				Recipes: []Recipe{recipe("Go", `engine := kazari.New(
+	kazari.WithHighlighter(highlighter),
+	kazari.WithLineNumbersButton(true),
+)
+html, err := engine.RenderWithMeta(code, `+"`"+`go title="main.go" showLineNumbers`+"`"+`)`)},
 			},
 			{
 				ID:       "line-numbers-start",
@@ -1176,8 +1189,15 @@ darkSVG, _ := highlighter.CodeToSVG(ctx, code, nuri.CodeToSVGOptions{
 
 	todoBadgeCSS := `.kz-todo-badge,.kz-fixme-badge{display:inline-block;font-size:0.7em;font-weight:700;font-family:var(--kz-ui-font-family,system-ui,sans-serif);padding:0.1em 0.45em;border-radius:3px;margin-left:0.5em;vertical-align:middle;line-height:1.4}.kz-todo-badge{background:rgba(234,179,8,0.2);color:#b45309}.kz-fixme-badge{background:rgba(239,68,68,0.2);color:#dc2626}`
 
+	styleEngine := b.engine(
+		kazari.WithLinks(true),
+		kazari.WithOutputPanel(true),
+		kazari.WithLineNumbersButton(true),
+	)
+	styleEngine.EnableCodeGroups()
+
 	css := strings.Join([]string{
-		collapseEngine.CSS(),
+		styleEngine.CSS(),
 		dotsEngine.ThemeCSS(),
 		customizerEngine.ThemeCSS(),
 		tintedEngine.ThemeCSS(),
@@ -1286,6 +1306,7 @@ engine := kazari.New(
 		kazari.WithCollapsible(kazari.CollapsibleConfig{LineThreshold: 1}),
 		kazari.WithThemeToggle(true),
 		kazari.WithOutputPanel(true),
+		kazari.WithLineNumbersButton(true),
 	)
 	jsEngine.EnableCodeGroups()
 	jsOut := jsEngine.JS()

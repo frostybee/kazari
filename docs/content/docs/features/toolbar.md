@@ -1,12 +1,12 @@
 ---
 title: "Toolbar"
-description: "Copy, fullscreen, wrap toggle, and theme toggle buttons."
+description: "Copy, fullscreen, wrap toggle, line numbers, and theme toggle buttons."
 tags: [client-side-js, accessibility]
 sidebar:
   order: 2
 ---
 
-The toolbar sits at the top of the frame and holds action buttons for interacting with the code block. By default only the copy button is visible, and the others appear on hover or keyboard focus. Five components are available: copy button, fullscreen button, wrap toggle, theme toggle, and language badge.
+The toolbar sits at the top of the frame and holds action buttons for interacting with the code block. By default only the copy button is visible, and the others appear on hover or keyboard focus. Six components are available: copy button, fullscreen button, wrap toggle, line numbers button, theme toggle, and language badge.
 
 All toolbar buttons are engine-level options set via `kazari.New()`. There are no meta string toggles for individual buttons.
 
@@ -61,6 +61,24 @@ wrapButton: false
 ```
 
 The button updates `aria-pressed` to reflect the current state. The initial state matches the `wrap` meta option or engine default. Toggling does not persist across page loads. Wrap layout options (`preserveIndent`, `hangingIndent`) are documented on the [Word Wrap](/features/word-wrap/) page.
+
+## Line numbers button
+
+Hides and shows the line numbers of a block at runtime. Disabled by default.
+
+```go
+kazari.WithLineNumbersButton(true)
+```
+
+```yaml
+lineNumbersButton: true
+```
+
+The button appears after the wrap toggle, in editor and terminal frames. Only blocks rendered with [line numbers](/features/line-numbers/) get it; `frame=none` blocks never do.
+
+Line numbers start visible. Hiding them also removes the gutter divider and moves the code to the left. In a code group, only the current tab's block changes. The choice carries over into and out of fullscreen, and a page reload shows the numbers again.
+
+The button label changes between "Hide line numbers" and "Show line numbers". To replace these texts, see [Localization](/features/localization/).
 
 ## Theme toggle button
 
@@ -145,7 +163,7 @@ The chevron is only rendered in editor frames. Terminal frames show only the bot
 
 ## Terminal frames
 
-Terminal frames share the same action buttons (copy, wrap, theme toggle, fullscreen) but display them differently. The buttons appear in a `kz-terminal-actions` container on the right side of the header. Terminal frames do not show the language badge, file icons, or the collapse chevron.
+Terminal frames share the same action buttons (copy, wrap, line numbers, theme toggle, fullscreen) but display them differently. The buttons appear in a `kz-terminal-actions` container on the right side of the header. Terminal frames do not show the language badge, file icons, or the collapse chevron.
 
 ## Configuration
 
@@ -154,6 +172,7 @@ Terminal frames share the same action buttons (copy, wrap, theme toggle, fullscr
 | `WithCopyButton(bool)` | `true` | Show or hide the copy button |
 | `WithFullscreenButton(bool)` | `true` | Show or hide the fullscreen button (includes font controls) |
 | `WithWrapButton(bool)` | `true` | Show or hide the wrap toggle button |
+| `WithLineNumbersButton(bool)` | `false` | Show or hide the line numbers button on blocks with line numbers |
 | `WithThemeToggle(bool)` | `false` | Show or hide the per-block theme toggle |
 | `WithToolbarButtons(mode)` | `ToolbarButtonsHover` | Show only copy until hover, or every button at all times |
 | `WithLanguageBadge(bool)` | `true` | Show or hide the language label |
@@ -165,6 +184,7 @@ Config file equivalents:
 copyButton: true
 fullscreenButton: true
 wrapButton: true
+lineNumbersButton: false
 themeToggleButton: false
 toolbarButtons: hover
 languageBadge: true

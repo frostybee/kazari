@@ -401,6 +401,7 @@ The top-level struct deserialized from `kazari.config.yaml` or `kazari.config.js
 | `CopyButton` | `*bool` | `copyButton` |
 | `FullscreenButton` | `*bool` | `fullscreenButton` |
 | `WrapButton` | `*bool` | `wrapButton` |
+| `LineNumbersButton` | `*bool` | `lineNumbersButton` |
 | `ThemeToggleButton` | `*bool` | `themeToggleButton` |
 | `LineNumbers` | `*bool` | `lineNumbers` |
 | `FrameDetection` | `*bool` | `frameDetection` |

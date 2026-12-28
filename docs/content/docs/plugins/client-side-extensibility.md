@@ -39,6 +39,7 @@ Every code block follows this hierarchy:
       │   └─ .kz-toolbar-right       Action buttons
       │       ├─ .kz-toolbar-more    Buttons shown on hover
       │       │   ├─ .kz-wrap-btn        Wrap toggle
+      │       │   ├─ .kz-ln-btn          Line numbers toggle (if enabled)
       │       │   ├─ .kz-font-controls   Font +/- (visible in fullscreen only)
       │       │   ├─ .kz-fs-btn          Fullscreen toggle
       │       │   └─ .kz-collapse-toggle Collapse toggle (if threshold enabled)
@@ -109,6 +110,14 @@ var isCollapsed = block.classList.contains('kz-collapsed');
 ```javascript
 var pre = block.querySelector('pre');
 var isWrapped = pre.classList.contains('wrap');
+```
+
+### Are the line numbers hidden?
+
+The [line numbers button](/features/toolbar/#line-numbers-button) adds the `kz-hide-ln` class to the block:
+
+```javascript
+var numbersHidden = block.classList.contains('kz-hide-ln');
 ```
 
 ### Is the block in fullscreen?
@@ -249,6 +258,8 @@ document.addEventListener('click', function(e) {
 | `.kz-copy-btn` | `data-copied` | Success message text |
 | `.kz-wrap-btn` | `data-enable` | "Enable word wrap" label |
 | `.kz-wrap-btn` | `data-disable` | "Disable word wrap" label |
+| `.kz-ln-btn` | `data-hide` | "Hide line numbers" label |
+| `.kz-ln-btn` | `data-show` | "Show line numbers" label |
 | `.kz-collapse-btn` | `data-expand` | Expand button text |
 | `.kz-collapse-btn` | `data-collapse` | Collapse button text |
 | `.kz-collapse-btn` | `data-expanded-msg` | Screen reader announcement |

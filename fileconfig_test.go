@@ -983,3 +983,27 @@ func TestValidation_MinContrastAtMax(t *testing.T) {
 		t.Errorf("minContrast=21 should pass: %v", err)
 	}
 }
+
+func TestFileConfigToOptions_LineNumbersButton(t *testing.T) {
+	for _, tt := range []struct {
+		format, content string
+		want            bool
+	}{
+		{"yaml", "lineNumbersButton: true\n", true},
+		{"yaml", "lineNumbersButton: false\n", false},
+		{"yaml", "copyButton: true\n", false},
+		{"json", `{"lineNumbersButton": true}`, true},
+	} {
+		fc, err := ParseConfig([]byte(tt.content), tt.format)
+		if err != nil {
+			t.Fatal(err)
+		}
+		opts, err := FileConfigToOptions(fc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := New(opts...).cfg.LineNumbersButton; got != tt.want {
+			t.Errorf("%s %q: LineNumbersButton = %v, want %v", tt.format, tt.content, got, tt.want)
+		}
+	}
+}

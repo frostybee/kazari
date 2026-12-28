@@ -86,6 +86,9 @@ func Generate(cfg *config.Config, light, dark theme.ThemeColors) string {
 	if cfg.WrapButton {
 		sb.WriteString(readCSS("wrap.css"))
 	}
+	if cfg.LineNumbersButton {
+		sb.WriteString(readCSS("line-numbers-button.css"))
+	}
 	// Always included, never gated on cfg.Collapsible: a meta string
 	// collapse={ranges} token renders kz-section markup on any engine,
 	// with or without WithCollapsible. The collapsible JS stays gated

@@ -85,6 +85,7 @@ All feature toggles are optional booleans. Omitted fields keep the engine defaul
 copyButton: true
 fullscreenButton: true
 wrapButton: true
+lineNumbersButton: false
 themeToggleButton: false
 lineNumbers: false
 frameDetection: true
@@ -107,6 +108,7 @@ minify: true
 | `copyButton` | `true` | `WithCopyButton` |
 | `fullscreenButton` | `true` | `WithFullscreenButton` |
 | `wrapButton` | `true` | `WithWrapButton` |
+| `lineNumbersButton` | `false` | `WithLineNumbersButton` |
 | `themeToggleButton` | `false` | `WithThemeToggle` |
 | `lineNumbers` | `false` | `WithLineNumbers` |
 | `frameDetection` | `true` | `WithFrameDetection` |

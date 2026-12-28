@@ -24,6 +24,8 @@ const wrapSVG = `<svg class="kz-wrap-icon" aria-hidden="true" fill="none" stroke
 
 const wrapOffSVG = `<svg class="kz-wrap-off-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/></svg>`
 
+const lineNumbersSVG = `<svg class="kz-ln-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>`
+
 const themeToggleLightSVG = `<svg class="kz-theme-toggle-light-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`
 
 const themeToggleDarkSVG = `<svg class="kz-theme-toggle-dark-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
@@ -92,6 +94,9 @@ func renderSecondaryButtons(sb *strings.Builder, resolved *config.ResolvedBlock,
 	if cfg.WrapButton {
 		renderWrapButton(sb, resolved, cfg)
 	}
+	if showsLineNumbersButton(resolved, cfg) {
+		renderLineNumbersButton(sb, cfg)
+	}
 	if cfg.ThemeToggle && cfg.DarkTheme != "" {
 		renderThemeToggleButton(sb, cfg)
 	}
@@ -152,6 +157,25 @@ func renderWrapButton(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *
 	))
 	sb.WriteString(wrapSVG)
 	sb.WriteString(wrapOffSVG)
+	sb.WriteString("</button>")
+}
+
+// showsLineNumbersButton reports whether a framed block gets the button that
+// hides its line numbers. A block without numbers has nothing to hide.
+func showsLineNumbersButton(resolved *config.ResolvedBlock, cfg *config.Config) bool {
+	return cfg.LineNumbersButton && resolved.LineNumbers
+}
+
+// renderLineNumbersButton leaves out aria-pressed because the label itself
+// changes with the state.
+func renderLineNumbersButton(sb *strings.Builder, cfg *config.Config) {
+	hideLabel := html.EscapeString(cfg.UIStrings.LineNumbersHideLabel)
+	showLabel := html.EscapeString(cfg.UIStrings.LineNumbersShowLabel)
+	sb.WriteString(fmt.Sprintf(
+		"<button class=\"kz-ln-btn\" aria-label=\"%s\" data-tooltip=\"%s\" data-hide=\"%s\" data-show=\"%s\">",
+		hideLabel, hideLabel, hideLabel, showLabel,
+	))
+	sb.WriteString(lineNumbersSVG)
 	sb.WriteString("</button>")
 }
 

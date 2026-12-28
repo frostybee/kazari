@@ -82,3 +82,18 @@ func TestGenerate_NothingEnabled(t *testing.T) {
 		t.Errorf("expected empty output when no JS features enabled, got %d bytes", len(out))
 	}
 }
+
+func TestGenerate_LineNumbersButtonConditional(t *testing.T) {
+	cfg := defaultCfg()
+	if strings.Contains(Generate(cfg), "kz-ln-btn") {
+		t.Error("line numbers button JS should be excluded by default")
+	}
+
+	cfg.LineNumbersButton = true
+	out := Generate(cfg)
+	for _, want := range []string{"kz-ln-btn", "kz-hide-ln", "data-show", "data-hide"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("JS should contain %q when LineNumbersButton is true", want)
+		}
+	}
+}
