@@ -5,6 +5,7 @@ package kazari
 import (
 	"fmt"
 	"html"
+	"math"
 	"strings"
 	"sync"
 
@@ -237,7 +238,7 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 
 	var rendered string
 	if resolved.Lang == "ansi" {
-		link.ShiftForStripped(resolved.Links, code, ansi.VisibleLen)
+		link.ShiftForStripped(resolved.Links, code, ansi.VisibleOffsets)
 		lines := ansi.Parse(code)
 		rendered = render.RenderBlock(lines, resolved, e.cfg)
 	} else {
@@ -501,11 +502,23 @@ func (e *Engine) resolveCollapse(code string, resolved *config.ResolvedBlock, sp
 	resolved.CollapseConfig = e.cfg.Collapsible
 }
 
-// shiftLineRanges returns a copy of ranges with offset added to every line.
+// shiftLineRanges returns a copy of ranges with offset added to every line. A
+// range can end at any number, such as the largest integer for "to the end".
 func shiftLineRanges(ranges []config.LineRange, offset int) []config.LineRange {
 	shifted := make([]config.LineRange, len(ranges))
 	for i, r := range ranges {
-		shifted[i] = config.LineRange{Start: r.Start + offset, End: r.End + offset}
+		shifted[i] = config.LineRange{Start: shiftLine(r.Start, offset), End: shiftLine(r.End, offset)}
 	}
 	return shifted
+}
+
+// shiftLine adds offset to a line number and stops at the limits of int.
+func shiftLine(line, offset int) int {
+	switch {
+	case offset > 0 && line > math.MaxInt-offset:
+		return math.MaxInt
+	case offset < 0 && line < math.MinInt-offset:
+		return math.MinInt
+	}
+	return line + offset
 }

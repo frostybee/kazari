@@ -343,6 +343,10 @@ type BlockOptions struct {
 	OutputLabel     string // empty = use locale default
 }
 
+// maxStartLineNumber is the highest start line number, and the lowest one with
+// a minus sign. It leaves room to count the lines of a block without overflow.
+const maxStartLineNumber = 1_000_000_000
+
 // ResolvedBlock is the final merged config for rendering a single code block.
 type ResolvedBlock struct {
 	Lang            string
@@ -437,7 +441,7 @@ func (c *Config) Resolve(lang string, blockOpts *BlockOptions) *ResolvedBlock {
 			resolved.LineNumbers = *blockOpts.LineNumbers
 		}
 		if blockOpts.StartLineNumber != nil {
-			resolved.StartLineNumber = *blockOpts.StartLineNumber
+			resolved.StartLineNumber = min(max(*blockOpts.StartLineNumber, -maxStartLineNumber), maxStartLineNumber)
 		}
 		if blockOpts.Wrap != nil {
 			resolved.Wrap = *blockOpts.Wrap

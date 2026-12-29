@@ -65,11 +65,29 @@ func ShiftForPrefix(links [][]config.LinkAnnotation, before, after string) {
 }
 
 // ShiftForStripped moves link offsets to match lines that lost invisible
-// characters. visibleLen returns the length that is left of a text.
-func ShiftForStripped(links [][]config.LinkAnnotation, code string, visibleLen func(string) int) {
-	forEachLinkedLine(links, code, func(line string, l *config.LinkAnnotation) {
-		l.Start, l.End = visibleLen(line[:l.Start]), visibleLen(line[:l.End])
-	})
+// characters. visibleOffsets returns the new offset for each offset in a line,
+// in ascending order. Links without any visible text are dropped.
+func ShiftForStripped(links [][]config.LinkAnnotation, code string, visibleOffsets func(string) []int) {
+	for i, line := range strings.Split(code, "\n") {
+		if i >= len(links) {
+			return
+		}
+		if len(links[i]) == 0 {
+			continue
+		}
+		offsets := visibleOffsets(line)
+		var visible []config.LinkAnnotation
+		for _, l := range links[i] {
+			if l.End > len(line) {
+				continue
+			}
+			l.Start, l.End = offsets[l.Start], offsets[l.End]
+			if l.Start < l.End {
+				visible = append(visible, l)
+			}
+		}
+		links[i] = visible
+	}
 }
 
 // MoveBack returns the links moved n characters toward the line start.

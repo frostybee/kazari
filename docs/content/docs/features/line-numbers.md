@@ -133,7 +133,7 @@ func main() {
 |---|---|---|---|
 | `showLineNumbers` | Meta string | off | Enable line numbers for this block |
 | `showLineNumbers=false` | Meta string | n/a | Disable line numbers for this block |
-| `startLineNumber=N` | Meta string | `1` | Starting line number (any integer) |
+| `startLineNumber=N` | Meta string | `1` | Starting line number, from -1000000000 to 1000000000. Numbers outside that range use the nearest limit |
 | `WithLineNumbers(bool)` | Go API | `false` | Engine-wide default |
 | `WithLanguageDefaults(...)` | Go API | none | Per-language defaults |
 | `WithLineNumbersButton(bool)` | Go API | `false` | Toolbar button that hides and shows the numbers |

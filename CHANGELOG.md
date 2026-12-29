@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Links across color codes in `ansi` blocks:** With links turned on, an `@[text](url)` link that starts or ends inside an escape sequence such as `\x1b[31m` no longer stops the program with a panic. The link covers the visible part of its text. If no part is visible, the link is left out.
+- **Huge `startLineNumber` values:** A value near the largest integer no longer makes rendering run forever. Start line numbers are now limited to the range from -1000000000 to 1000000000, and a number outside it uses the nearest limit.
+- **Huge `collapse` ranges with a low `startLineNumber`:** In a block whose line numbers start at 0 or below, a `collapse={N-M}` range that ends at the largest integer is no longer ignored.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

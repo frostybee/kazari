@@ -153,7 +153,7 @@ type Options struct {
 	Frame           *Frame // nil = use default
 	TitleBar        *TitleBarMode // nil = use engine default
 	LineNumbers     *bool  // nil = use default
-	StartLineNumber *int   // nil = use default (1)
+	StartLineNumber *int   // nil = use default (1); limited to 1 billion, positive or negative
 	Wrap            *bool  // nil = use default
 	PreserveIndent  *bool  // nil = use default
 	HangingIndent   *int   // nil = use default

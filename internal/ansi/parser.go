@@ -112,13 +112,7 @@ func parseLine(line string, st *state) config.TokenLine {
 
 	pos := 0
 	for pos < len(line) {
-		if line[pos] == '\x1b' && pos+1 < len(line) && line[pos+1] == '[' {
-			end := findSequenceEnd(line, pos+2)
-			if end < 0 {
-				buf.WriteByte(line[pos])
-				pos++
-				continue
-			}
+		if end := sequenceEnd(line, pos); end >= 0 {
 			flush()
 			params := line[pos+2 : end]
 			if line[end] == 'm' && strings.Trim(params, "0123456789;") == "" {
@@ -138,10 +132,13 @@ func parseLine(line string, st *state) config.TokenLine {
 	return config.TokenLine{Tokens: tokens}
 }
 
-// findSequenceEnd returns the index of the final byte of a control sequence,
-// or -1 when the sequence is malformed or cut off.
-func findSequenceEnd(line string, start int) int {
-	for i := start; i < len(line); i++ {
+// sequenceEnd returns the index of the final byte of the control sequence that
+// starts at pos, or -1 when none starts there or it is malformed or cut off.
+func sequenceEnd(line string, pos int) int {
+	if !strings.HasPrefix(line[pos:], "\x1b[") {
+		return -1
+	}
+	for i := pos + 2; i < len(line); i++ {
 		b := line[i]
 		if b >= 0x40 && b <= 0x7e {
 			return i
@@ -153,13 +150,25 @@ func findSequenceEnd(line string, start int) int {
 	return -1
 }
 
-// VisibleLen returns the length of a line without its control sequences.
-func VisibleLen(line string) int {
-	n := 0
-	for _, tok := range parseLine(line, &state{}).Tokens {
-		n += len(tok.Content)
+// VisibleOffsets returns, for each byte offset in a line up to and including
+// its length, the matching offset in the line without its control sequences.
+// Offsets inside a sequence map to the place where the sequence was.
+func VisibleOffsets(line string) []int {
+	offsets := make([]int, len(line)+1)
+	visible := 0
+	for pos := 0; pos < len(line); {
+		if end := sequenceEnd(line, pos); end >= 0 {
+			for ; pos <= end; pos++ {
+				offsets[pos] = visible
+			}
+			continue
+		}
+		offsets[pos] = visible
+		visible++
+		pos++
 	}
-	return n
+	offsets[len(line)] = visible
+	return offsets
 }
 
 func applyParams(params string, st *state) {
