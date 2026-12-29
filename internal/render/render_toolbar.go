@@ -147,13 +147,25 @@ func renderWrapButton(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *
 		pressed = "true"
 		title = cfg.UIStrings.WrapDisableLabel
 	}
+	// Lines of a block that starts without wrapping carry no indentation, so
+	// the script works it out. It assumes the default options.
+	indentAttrs := ""
+	if !resolved.Wrap {
+		if !resolved.PreserveIndent {
+			indentAttrs += " data-kz-preserve=\"false\""
+		}
+		if resolved.HangingIndent > 0 {
+			indentAttrs += fmt.Sprintf(" data-kz-hanging=\"%d\"", resolved.HangingIndent)
+		}
+	}
 	sb.WriteString(fmt.Sprintf(
-		"<button class=\"kz-wrap-btn\" aria-pressed=\"%s\" aria-label=\"%s\" data-tooltip=\"%s\" data-enable=\"%s\" data-disable=\"%s\">",
+		"<button class=\"kz-wrap-btn\" aria-pressed=\"%s\" aria-label=\"%s\" data-tooltip=\"%s\" data-enable=\"%s\" data-disable=\"%s\"%s>",
 		pressed,
 		html.EscapeString(title),
 		html.EscapeString(title),
 		html.EscapeString(cfg.UIStrings.WrapEnableLabel),
 		html.EscapeString(cfg.UIStrings.WrapDisableLabel),
+		indentAttrs,
 	))
 	sb.WriteString(wrapSVG)
 	sb.WriteString(wrapOffSVG)

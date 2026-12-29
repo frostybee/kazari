@@ -55,6 +55,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Custom text for collapsed lines:** A `collapse.summary.plural` text without `%d` no longer ends in `%!(EXTRA int=3)`, and special characters in it are escaped.
 - **Toolbar tooltips:** The tooltip of the last toolbar button lines up with the edge of the button, so it no longer makes narrow pages scroll sideways.
 - **Terminal titles:** Long terminal titles keep a gap from the window dots and the buttons, and no longer run under the dots with `terminalDotStyle: minimal`.
+- **Pages without `<head>` or `<body>` tags:** `kazari process` now adds the stylesheet after the doctype instead of before it, where it switched browsers to their old layout rules. For pages that already have the link in the wrong place, rebuild the site and process it again.
+- **Theme button on dark systems:** With `BothMode`, the first click on a block's theme button now works when only the system is dark.
+- **Copying comment-only terminal blocks:** The copy button now copies a terminal block in which every line starts with `#`, such as root prompts. Before, it did nothing.
+- **Wrap button indentation:** Lines wrapped with the toolbar button now keep their indentation, as in blocks that start with `wrap`.
+- **Links and markers inside words:** A link shows one external link icon, a highlight that starts or ends inside a word has no seams, and a regex that matches empty text no longer draws empty boxes.
 
 ## [1.2.2] - 2026-12-24
 

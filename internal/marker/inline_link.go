@@ -69,7 +69,7 @@ func applyLinksToSegmented(tokenSegs []TokenWithSegments, links []config.LinkAnn
 				if lStart > pos {
 					parts = append(parts, Segment{
 						Content: seg.Content[pos-segStart : lStart-segStart],
-						Marker:  seg.Marker,
+						Marker:  markerPart(seg.Marker, pos > segStart, true),
 					})
 				}
 
@@ -77,13 +77,12 @@ func applyLinksToSegmented(tokenSegs []TokenWithSegments, links []config.LinkAnn
 					Type:      config.MarkerNone,
 					OpenStart: l.Start < segStart,
 					OpenEnd:   l.End > segEnd,
-					Link:      l.URL,
 				}
 				if seg.Marker != nil {
-					linkMarker.Type = seg.Marker.Type
-					linkMarker.OpenStart = linkMarker.OpenStart || seg.Marker.OpenStart
-					linkMarker.OpenEnd = linkMarker.OpenEnd || seg.Marker.OpenEnd
+					linkMarker = markerPart(seg.Marker, lStart > segStart, lEnd < segEnd)
 				}
+				linkMarker.Link = l.URL
+				linkMarker.LinkOpenEnd = l.End > segEnd
 
 				parts = append(parts, Segment{
 					Content: seg.Content[lStart-segStart : lEnd-segStart],
@@ -101,7 +100,7 @@ func applyLinksToSegmented(tokenSegs []TokenWithSegments, links []config.LinkAnn
 			if pos < segEnd {
 				parts = append(parts, Segment{
 					Content: seg.Content[pos-segStart:],
-					Marker:  seg.Marker,
+					Marker:  markerPart(seg.Marker, pos > segStart, false),
 				})
 			}
 
@@ -117,4 +116,16 @@ func applyLinksToSegmented(tokenSegs []TokenWithSegments, links []config.LinkAnn
 	}
 
 	return out
+}
+
+// markerPart returns the marker for a piece of a marked segment that a link
+// cuts up. openStart and openEnd say on which sides the marker goes on.
+func markerPart(m *InlineAnnotation, openStart, openEnd bool) *InlineAnnotation {
+	if m == nil {
+		return nil
+	}
+	part := *m
+	part.OpenStart = part.OpenStart || openStart
+	part.OpenEnd = part.OpenEnd || openEnd
+	return &part
 }

@@ -235,6 +235,22 @@ func markerElement(mtype config.MarkerType) string {
 	}
 }
 
+// markerOpenTag returns the start tag of a marked piece of text. Its classes
+// remove the border where the marker goes on in the next piece.
+func markerOpenTag(m *marker.InlineAnnotation) string {
+	var classes []string
+	if m.OpenStart {
+		classes = append(classes, "open-start")
+	}
+	if m.OpenEnd {
+		classes = append(classes, "open-end")
+	}
+	if len(classes) == 0 {
+		return "<" + markerElement(m.Type) + ">"
+	}
+	return fmt.Sprintf("<%s class=\"%s\">", markerElement(m.Type), strings.Join(classes, " "))
+}
+
 func hasInlineMarker(at marker.TokenWithSegments) bool {
 	for _, seg := range at.Segments {
 		if seg.Marker != nil {
@@ -263,25 +279,18 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 			}
 			sb.WriteString(html.EscapeString(seg.Content))
 			sb.WriteString("</span>")
-			if !seg.Marker.OpenEnd {
+			if !seg.Marker.LinkOpenEnd {
 				sb.WriteString(externalLinkSVG)
 			}
 			sb.WriteString("</a>")
 			return
 		}
 		elem := markerElement(seg.Marker.Type)
-		var classes []string
-		if seg.Marker.OpenStart {
-			classes = append(classes, "open-start")
-		}
-		if seg.Marker.OpenEnd {
-			classes = append(classes, "open-end")
-		}
 		if seg.Marker.Link != "" {
 			escapedLink := html.EscapeString(seg.Marker.Link)
 			sb.WriteString(fmt.Sprintf("<a class=\"kz-link\" href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">", escapedLink))
 		}
-		sb.WriteString(fmt.Sprintf("<%s class=\"%s\">", elem, strings.Join(classes, " ")))
+		sb.WriteString(markerOpenTag(seg.Marker))
 		style := buildTokenStyle(at.Token, lctx, markerType)
 		if style != "" {
 			sb.WriteString(fmt.Sprintf("<span style=\"%s\">", style))
@@ -292,7 +301,7 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 		sb.WriteString("</span>")
 		sb.WriteString(fmt.Sprintf("</%s>", elem))
 		if seg.Marker.Link != "" {
-			if !seg.Marker.OpenEnd {
+			if !seg.Marker.LinkOpenEnd {
 				sb.WriteString(externalLinkSVG)
 			}
 			sb.WriteString("</a>")
@@ -312,7 +321,9 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 				escapedLink := html.EscapeString(seg.Marker.Link)
 				sb.WriteString(fmt.Sprintf("<a class=\"kz-link\" href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">", escapedLink))
 				sb.WriteString(html.EscapeString(seg.Content))
-				sb.WriteString(externalLinkSVG)
+				if !seg.Marker.LinkOpenEnd {
+					sb.WriteString(externalLinkSVG)
+				}
 				sb.WriteString("</a>")
 			} else {
 				elem := markerElement(seg.Marker.Type)
@@ -320,11 +331,13 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 					escapedLink := html.EscapeString(seg.Marker.Link)
 					sb.WriteString(fmt.Sprintf("<a class=\"kz-link\" href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">", escapedLink))
 				}
-				sb.WriteString(fmt.Sprintf("<%s>", elem))
+				sb.WriteString(markerOpenTag(seg.Marker))
 				sb.WriteString(html.EscapeString(seg.Content))
 				sb.WriteString(fmt.Sprintf("</%s>", elem))
 				if seg.Marker.Link != "" {
-					sb.WriteString(externalLinkSVG)
+					if !seg.Marker.LinkOpenEnd {
+						sb.WriteString(externalLinkSVG)
+					}
 					sb.WriteString("</a>")
 				}
 			}

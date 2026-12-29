@@ -39,6 +39,7 @@ Stripping rules:
 - A line is stripped if its first non-whitespace character is `#`. Indented comments like `  # step 2` are also stripped.
 - Inline `#` after content (e.g., `echo hello # note`) is preserved because the line starts with `e`, not `#`.
 - Blank lines between commands are preserved.
+- A block that contains only comments is copied unchanged, so root prompts such as `# whoami` can still be copied.
 
 ## When it applies
 

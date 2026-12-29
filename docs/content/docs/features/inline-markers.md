@@ -102,7 +102,9 @@ print("nope")
 
 ## Multi-token spanning
 
-When a match crosses syntax token boundaries, Kazari splits the highlight across the affected tokens and joins them visually into a single continuous pill. This works automatically using `open-start` and `open-end` CSS classes that remove borders and border radius at the join point.
+When a match crosses syntax token boundaries, Kazari splits the highlight across the affected tokens and joins them visually into a single continuous pill. This works automatically using `open-start` and `open-end` CSS classes that remove borders and border radius at the join point. The same applies when a [link](/features/links/) covers part of the match.
+
+A regex that matches empty text, such as `/x*/` between other characters, marks nothing there.
 
 ## Overlap priority
 

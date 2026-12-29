@@ -97,3 +97,15 @@ func TestGenerate_LineNumbersButtonConditional(t *testing.T) {
 		}
 	}
 }
+
+// With both dark mode strategies on, a dark system makes the page dark even
+// without the class, so the first click must switch the block to light.
+func TestThemeToggle_BothModeChecksTheSystem(t *testing.T) {
+	src, err := staticFS.ReadFile("static/theme-toggle.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(src), `mode === "both"`) {
+		t.Error("isPageDark must handle the both mode")
+	}
+}

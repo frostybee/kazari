@@ -122,11 +122,23 @@ document.addEventListener('click', function(e) {
   var pre = block.querySelector('pre');
   if (!pre) return;
   var wrapped = pre.classList.toggle('wrap');
+  if (wrapped) indentWrappedLines(pre, btn);
   btn.setAttribute('aria-pressed', wrapped);
   var label = wrapped ? btn.getAttribute('data-disable') : btn.getAttribute('data-enable');
   btn.setAttribute('data-tooltip', label);
   btn.setAttribute('aria-label', label);
 });
+// Blocks rendered with wrap already have --kz-indent on their indented lines.
+function indentWrappedLines(pre, btn) {
+  var preserve = btn.getAttribute('data-kz-preserve') !== 'false';
+  var hanging = parseInt(btn.getAttribute('data-kz-hanging'), 10) || 0;
+  pre.querySelectorAll('.kz-line:not(.kz-gap):not(summary *) .kz-code').forEach(function(code) {
+    if (code.style.getPropertyValue('--kz-indent')) return;
+    var indent = hanging;
+    if (preserve) indent += code.textContent.match(/^[ \t]*/)[0].length;
+    if (indent > 0) code.style.setProperty('--kz-indent', indent + 'ch');
+  });
+}
 document.addEventListener('click', function(e) {
   var btn = e.target.closest('.kazari-block .kz-ln-btn');
   if (!btn) return;
@@ -311,9 +323,9 @@ document.addEventListener('click', function(e) {
 
   function isPageDark(btn) {
     var mode = btn.getAttribute("data-kz-dark-mode");
-    if (mode === "media") {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (mode === "media") return systemDark;
+    if (mode === "both" && systemDark) return true;
     var sel = btn.getAttribute("data-kz-dark-selector") || ".dark";
     return document.documentElement.matches(sel) || document.body.matches(sel);
   }

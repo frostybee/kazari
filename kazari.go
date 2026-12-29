@@ -380,7 +380,10 @@ func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) (string
 
 	resolved.RawCode = code
 	if resolved.Frame == config.FrameTerminal && e.cfg.TerminalCommentStripping {
-		resolved.RawCode = frame.StripTerminalComments(resolved.RawCode)
+		// A block of nothing but comments is meant to be copied as it is.
+		if commands := frame.StripTerminalComments(code); strings.TrimSpace(commands) != "" {
+			resolved.RawCode = commands
+		}
 	}
 	return code, removedLines
 }

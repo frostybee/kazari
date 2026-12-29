@@ -223,3 +223,25 @@ func TestDiscover_CandidateTokensRootConvention(t *testing.T) {
 		t.Fatalf("SkipReason on candidate tokens = %q", got)
 	}
 }
+
+func TestDiscover_LinkInsertWithoutHeadOrBody(t *testing.T) {
+	const pre = "<pre><code>a</code></pre>"
+	tests := []struct{ before, after string }{
+		{"<!DOCTYPE html>", "\n<title>x</title>" + pre},
+		{"\n<!-- built -->\n<!doctype html>", "\n<title>x</title>" + pre},
+		{"\xef\xbb\xbf<!DOCTYPE html>", "<p>x</p>" + pre},
+		{"<!DOCTYPE html>\n<html lang=\"en\">", "<title>x</title>" + pre + "</html>"},
+		{"<!DOCTYPE html><html><head>", "<title>x</title><p>x</p>" + pre},
+		{"", "<p>x</p>" + pre},
+	}
+	for _, tt := range tests {
+		src := tt.before + tt.after
+		tokens, err := TokenizeFragment([]byte(src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := Discover([]byte(src), tokens).LinkInsert; got != len(tt.before) {
+			t.Errorf("%q: LinkInsert = %d, want %d", src, got, len(tt.before))
+		}
+	}
+}

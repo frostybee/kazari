@@ -13,6 +13,8 @@ type InlineAnnotation struct {
 	OpenStart bool   // match started in a previous token
 	OpenEnd   bool   // match continues into the next token
 	Link      string // non-empty = this segment is a hyperlink
+
+	LinkOpenEnd bool // the link continues after this segment
 }
 
 // Segment is a piece of a token's content, optionally wrapped in an inline marker.
@@ -110,6 +112,9 @@ func findRegexMatches(text string, m config.InlineMarker) []inlineMatch {
 		start, end := loc[0], loc[1]
 		if len(loc) >= 4 && loc[2] >= 0 {
 			start, end = loc[2], loc[3]
+		}
+		if start == end {
+			continue // nothing to mark
 		}
 		matches = append(matches, inlineMatch{
 			start:    start,
@@ -262,6 +267,8 @@ func splitTokens(tokens []config.MergedToken, matches []inlineMatch) []TokenWith
 					OpenStart: m.start < tokStart,
 					OpenEnd:   m.end > tokEnd,
 					Link:      m.link,
+
+					LinkOpenEnd: m.link != "" && m.end > tokEnd,
 				},
 			})
 

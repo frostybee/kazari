@@ -94,7 +94,7 @@ themeToggleButton: true
 
 The theme toggle button requires a dark theme configured via `WithThemes(light, dark)`. It is silently suppressed when no dark theme is set.
 
-The toggle state persists per block in `localStorage`, keyed by an 8-character hash of the code content. It works with all three dark mode strategies (`SelectorMode`, `MediaQueryMode`, `BothMode`).
+The toggle state persists per block in `localStorage`, keyed by an 8-character hash of the code content. It works with all three dark mode strategies (`SelectorMode`, `MediaQueryMode`, `BothMode`). With `BothMode`, the page counts as dark when either the selector matches or the system prefers dark.
 
 A per-block theme override can also be set directly in the meta string with `theme=`:
 

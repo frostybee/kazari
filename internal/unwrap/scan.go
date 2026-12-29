@@ -44,8 +44,10 @@ type Page struct {
 	Generator  string // content of meta name="generator", empty if absent
 
 	// LinkInsert is the byte offset where a stylesheet link belongs: before
-	// the head close tag, else right after the body start tag, else the
-	// start of content (byte 3 when the file opens with a UTF-8 BOM).
+	// the head close tag, else right after the body start tag, else right
+	// after the last of the doctype, html, and head start tags, else the start
+	// of content (byte 3 when the file opens with a UTF-8 BOM). A tag before
+	// the doctype would switch browsers to quirks mode.
 	LinkInsert int
 	// ScriptInsert is the byte offset where the script tag belongs: before
 	// the body close tag, else before the html close tag, else EOF.
@@ -70,6 +72,7 @@ type Page struct {
 func Discover(src []byte, tokens []BufferedToken) Page {
 	var page Page
 	headEnd, bodyAfter, bodyEnd, htmlEnd := -1, -1, -1, -1
+	preambleEnd := -1 // end of the doctype, html, and head start tags
 
 	depth := 0
 	suppressAt := -1 // element depth at which a reserved class scope opened
@@ -78,6 +81,12 @@ func Discover(src []byte, tokens []BufferedToken) Page {
 	for i < len(tokens) {
 		tok := tokens[i]
 		switch tok.Type {
+		case html.DoctypeToken:
+			if preambleEnd < 0 {
+				preambleEnd = tok.Offset + len(tok.Raw)
+			}
+			i++
+
 		case html.StartTagToken, html.SelfClosingTagToken:
 			void := voidElements[tok.Data] || tok.Type == html.SelfClosingTagToken
 
@@ -85,6 +94,10 @@ func Discover(src []byte, tokens []BufferedToken) Page {
 			case "meta":
 				if n, _ := attrValue(tok.Attrs, "name"); n == "generator" && page.Generator == "" {
 					page.Generator, _ = attrValue(tok.Attrs, "content")
+				}
+			case "html", "head":
+				if depth <= 1 && len(page.Candidates) == 0 {
+					preambleEnd = tok.Offset + len(tok.Raw)
 				}
 			case "body":
 				if bodyAfter < 0 && tok.Type == html.StartTagToken {
@@ -203,6 +216,9 @@ func Discover(src []byte, tokens []BufferedToken) Page {
 	page.LinkInsert = headEnd
 	if page.LinkInsert < 0 {
 		page.LinkInsert = bodyAfter
+	}
+	if page.LinkInsert < 0 {
+		page.LinkInsert = preambleEnd
 	}
 	if page.LinkInsert < 0 {
 		page.LinkInsert = contentStart

@@ -148,7 +148,7 @@ This is the practical way to scope wrap to prose-heavy languages when the global
 
 The renderer extracts leading whitespace from each line into a separate `<span class="indent">` element. That span keeps `white-space: pre` so tabs and spaces render exactly. The remaining code content wraps normally under `pre-wrap`.
 
-A `--kz-indent` CSS variable is set per line based on the whitespace character count plus any `hangingIndent` value. When the computed indent is zero, no `--kz-indent` attribute is emitted. CSS uses a negative `text-indent` combined with matching `padding-inline-start` to create the hanging effect: the first visual line sits at the normal position while continuations are pushed right by `--kz-indent` characters.
+In a block rendered with `wrap`, a `--kz-indent` CSS variable is set per line based on the whitespace character count plus any `hangingIndent` value. When the computed indent is zero, no `--kz-indent` attribute is emitted. CSS uses a negative `text-indent` combined with matching `padding-inline-start` to create the hanging effect: the first visual line sits at the normal position while continuations are pushed right by `--kz-indent` characters.
 
 ```css
 .kazari-block pre.wrap .kz-line .kz-code {
@@ -170,7 +170,7 @@ The wrap toggle button in the [toolbar](/features/toolbar/) gives readers runtim
 Word-wrap-specific behavior:
 
 - The button's initial `aria-pressed` state matches the block's resolved `Wrap` value at render time. A block rendered with `wrap` in the meta string starts with `aria-pressed="true"` and the button in its active state.
-- Toggling the button adds or removes the `wrap` class on `<pre>`. It does not recompute `--kz-indent` values. The inline indent styles are baked at render time and become inert when the `wrap` class is removed (no `pre.wrap` ancestor to activate the CSS rules). They become live again when the class is re-added.
+- Toggling the button adds or removes the `wrap` class on `<pre>`. Wrapped lines keep their indentation, and follow `preserveIndent` and `hangingIndent`, whether or not the block was rendered with `wrap`. For a block rendered without `wrap`, the script sets `--kz-indent` on each line when the reader first turns wrapping on.
 - `frame=none` blocks never get a wrap toggle button. Only the floating copy button appears on frameless blocks. Wrap itself still works via meta string or config; there is no runtime toggle for it.
 - The button reuses copy button CSS variables (`--kz-copy-fg`, `--kz-copy-bg-hover`, etc.). There are no dedicated `--kz-wrap-*` variables.
 
@@ -191,7 +191,7 @@ Word-wrap-specific behavior:
 
 | Variable | Default | Description |
 |---|---|---|
-| `--kz-indent` | `0ch` (per-line) | Computed indent per line, set as an inline custom property by the renderer |
+| `--kz-indent` | `0ch` (per-line) | Computed indent per line, set as an inline custom property by the renderer or the wrap toggle button |
 | `--kz-code-padding-inline` | `1.35rem` | Horizontal padding inside the code area (composes into the wrap formula) |
 
 See the [CSS Variables](/reference/css-variables/) reference for the complete list.

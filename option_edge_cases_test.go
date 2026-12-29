@@ -245,3 +245,83 @@ func TestSingleTheme_LooksTheSameInDarkMode(t *testing.T) {
 		t.Error("dark style overrides set by the site must stay")
 	}
 }
+
+func TestCopy_BlockWithOnlyComments(t *testing.T) {
+	tests := []struct{ code, want string }{
+		{"# id\n# whoami", "# id\x7f# whoami"},
+		{"# id\n\n  \n# whoami", "# id\x7f\x7f  \x7f# whoami"},
+		{"# note\nls", "ls"},
+	}
+	for _, tt := range tests {
+		html := mustRenderMeta(t, newStrictEngine(), tt.code, "bash")
+		if !strings.Contains(html, `data-code="`+tt.want+`"`) {
+			t.Errorf("copying %q must give %q:\n%s", tt.code, tt.want, html)
+		}
+	}
+}
+
+func TestWrapButton_KnowsIndentOptions(t *testing.T) {
+	button := regexp.MustCompile(`<button class="kz-wrap-btn"[^>]*>`)
+	tests := []struct {
+		meta         string
+		want, reject string
+	}{
+		{"go", "", "data-kz-"},
+		{"go hangingIndent=3", ` data-kz-hanging="3"`, "data-kz-preserve"},
+		{"go preserveIndent=false", ` data-kz-preserve="false"`, "data-kz-hanging"},
+		{"go wrap hangingIndent=3", "", "data-kz-"},
+	}
+	for _, tt := range tests {
+		got := button.FindString(mustRenderMeta(t, newStrictEngine(), "    a", tt.meta))
+		if !strings.Contains(got, tt.want) || strings.Contains(got, tt.reject) {
+			t.Errorf("meta %q: %s", tt.meta, got)
+		}
+	}
+	if !strings.Contains(newStrictEngine().JS(), "--kz-indent") {
+		t.Error("the wrap button must indent wrapped lines")
+	}
+}
+
+// wordHighlighter splits fmt.Println(x) the way real grammars do.
+type wordHighlighter struct{ strictThemeHighlighter }
+
+func (h wordHighlighter) Tokenize(code, lang, theme string) ([][]Token, error) {
+	var line []Token
+	for i, word := range regexp.MustCompile(`\w+|\W`).FindAllString(code, -1) {
+		line = append(line, Token{Content: word, Color: []string{"#111111", "#222222"}[i%2]})
+	}
+	return [][]Token{line}, nil
+}
+
+func TestLinksAndMarkers_AcrossTokens(t *testing.T) {
+	tests := []struct {
+		name, code, meta string
+		icons            int
+		marks            string // text and classes of each piece
+	}{
+		{"link from mid word to mid word", "fm@[t.Prin](https://a.b)tln(x)", "go", 1, ""},
+		{"marker from mid word to mid word", "fmt.Println(x)", `go "t.Prin"`, 0, "t[open-end] .[open-start open-end] Prin[open-start]"},
+		{"marker inside one word", "fmt.Println(x)", `go "rint"`, 0, "rint[]"},
+		{"marker inside a link", "@[fmt.Println](https://a.b)(x)", `go "t.Prin"`, 1, "t[open-end] .[open-start open-end] Prin[open-start]"},
+		{"link inside a marker", "fmt.P@[rint](https://a.b)ln(x)", `go "Println"`, 1, "P[open-end] rint[open-start open-end] ln[open-start]"},
+		{"empty matches", "fmt.Println(x)", `go /x*/`, 0, "x[]"},
+		{"empty group", "fmt.Println(x)", `go /P(z*)/`, 0, ""},
+	}
+	piece := regexp.MustCompile(`<mark(?: class="([^"]*)")?>(.*?)</mark>`)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			e := newStrictEngine(WithHighlighter(wordHighlighter{}), WithLinks(true))
+			html := mustRenderMeta(t, e, tt.code, tt.meta)
+			if n := strings.Count(html, `class="kz-link-icon"`); n != tt.icons {
+				t.Errorf("%d link icons, want %d", n, tt.icons)
+			}
+			var marks []string
+			for _, m := range piece.FindAllStringSubmatch(html, -1) {
+				marks = append(marks, tagRe.ReplaceAllString(m[2], "")+"["+m[1]+"]")
+			}
+			if got := strings.Join(marks, " "); got != tt.marks {
+				t.Errorf("marks %q, want %q", got, tt.marks)
+			}
+		})
+	}
+}
