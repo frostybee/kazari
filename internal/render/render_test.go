@@ -519,6 +519,44 @@ func TestRenderBlock_CollapseThreshold(t *testing.T) {
 	}
 }
 
+// The count on the buttons has to match the lines that are really hidden, also
+// with several preview segments and lines that sit in a collapse range.
+func TestRenderBlock_CollapseHiddenLineCount(t *testing.T) {
+	cfg := defaultCfg()
+	r := resolved()
+	r.CollapseThreshold = true
+	r.CollapseSegments = []config.PreviewSegment{{Start: 1, End: 3}, {Start: 8, End: 9}}
+	r.CollapseRanges = []config.CollapseRange{{Start: 12, End: 14, LineCount: 3}}
+	lines := make([]TokenLine, 20)
+	for i := range lines {
+		lines[i] = simpleLine("x", "#aaa")
+	}
+
+	out := RenderBlock(lines, r, cfg)
+
+	if hidden := strings.Count(out, `class="kz-line kz-hidden`); hidden != 12 {
+		t.Fatalf("hidden lines = %d, want 12", hidden)
+	}
+	if n := strings.Count(out, `data-expand="Show 12 more lines"`); n != 2 {
+		t.Errorf("bar and toolbar buttons should both say 12 lines, got %d matches", n)
+	}
+}
+
+func TestRenderBlock_CollapseStartsOpen(t *testing.T) {
+	cfg := defaultCfg()
+	r := resolved()
+	r.CollapseThreshold = true
+	r.CollapseConfig = &config.CollapsibleConfig{DefaultCollapsed: false}
+	r.CollapseSegments = []config.PreviewSegment{{Start: 1, End: 1}}
+	lines := []TokenLine{simpleLine("a", "#aaa"), simpleLine("b", "#aaa"), simpleLine("c", "#aaa")}
+
+	out := RenderBlock(lines, r, cfg)
+
+	if !strings.Contains(out, `class="kz-collapse-btn" aria-expanded="true"`) || !strings.Contains(out, ">Show less</button>") {
+		t.Error("the button of a block that starts open should offer to close it")
+	}
+}
+
 func TestRenderBlock_CollapseRange_GitHub(t *testing.T) {
 	cfg := defaultCfg()
 	r := resolved()

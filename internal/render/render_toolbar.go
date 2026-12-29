@@ -107,20 +107,20 @@ func renderSecondaryButtons(sb *strings.Builder, resolved *config.ResolvedBlock,
 }
 
 func renderCollapseToggle(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
-	initiallyCollapsed := resolved.CollapseConfig == nil || resolved.CollapseConfig.DefaultCollapsed
+	expandText, collapseText := collapseTexts(resolved, cfg)
 	expanded := "false"
-	tooltipText := cfg.UIStrings.ExpandButtonText
-	if !initiallyCollapsed {
+	tooltipText := expandText
+	if !startsCollapsed(resolved) {
 		expanded = "true"
-		tooltipText = cfg.UIStrings.CollapseButtonText
+		tooltipText = collapseText
 	}
 	sb.WriteString(fmt.Sprintf(
 		"<button class=\"kz-collapse-toggle\" aria-expanded=\"%s\" aria-label=\"%s\" data-tooltip=\"%s\" data-expand=\"%s\" data-collapse=\"%s\">",
 		expanded,
 		html.EscapeString(tooltipText),
 		html.EscapeString(tooltipText),
-		html.EscapeString(cfg.UIStrings.ExpandButtonText),
-		html.EscapeString(cfg.UIStrings.CollapseButtonText),
+		html.EscapeString(expandText),
+		html.EscapeString(collapseText),
 	))
 	sb.WriteString(chevronSVG)
 	sb.WriteString("</button>")

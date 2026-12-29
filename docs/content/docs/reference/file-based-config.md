@@ -212,7 +212,7 @@ collapsible:
 | `collapsible.defaultCollapsed` | `bool` | `true` | Whether blocks start collapsed |
 | `collapsible.preserveIndent` | `bool` | `true` | Keep indentation in preview lines |
 | `collapsible.style` | `string` | `"github"` | Collapse style: `github`, `collapsibleStart`, `collapsibleEnd`, `collapsibleAuto` |
-| `collapsible.expandButtonText` | `string` | | Custom expand button label |
+| `collapsible.expandButtonText` | `string` | | Custom expand button label, shown without a line count |
 | `collapsible.collapseButtonText` | `string` | | Custom collapse button label |
 | `collapsible.expandedAnnouncement` | `string` | | Screen reader announcement when expanded |
 | `collapsible.collapsedAnnouncement` | `string` | | Screen reader announcement when collapsed |

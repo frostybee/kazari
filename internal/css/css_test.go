@@ -331,6 +331,8 @@ func TestGenerate_DisplayFixRules(t *testing.T) {
 		"icon grows for emoji":   "min-width: min-content;",
 		"icon keeps its size":    "box-sizing: content-box !important;",
 		"collapse bar corners":   ".kazari-block .kz-collapse-bar:has(~ .kz-output)",
+		"closed bar has no row":  ".kazari-block.kz-collapsed .kz-collapse-bar {\n    align-items: flex-end;\n    height: 0;",
+		"solid expand button":    "linear-gradient(var(--kz-collapse-btn-bg) 0 0), var(--kz-collapse-gradient-end)",
 		"tooltip stays on page":  ".kz-toolbar-right > [data-tooltip]:last-of-type::after",
 		"terminal title padding": "padding-inline: 0.5rem;",
 	} {

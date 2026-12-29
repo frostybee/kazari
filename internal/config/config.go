@@ -371,6 +371,7 @@ type ResolvedBlock struct {
 	CollapseRanges    []CollapseRange
 	CollapseSegments  []PreviewSegment
 	CollapseBeyondCap int // marked lines beyond 2× preview cap (for badge)
+	CollapseHidden    int // lines hidden by the threshold preview (set by RenderBlock)
 	CollapseConfig    *CollapsibleConfig
 	// Output panel state (populated by preprocess when withOutput is active)
 	WithOutput      bool

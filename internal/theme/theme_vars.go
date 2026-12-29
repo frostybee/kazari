@@ -108,6 +108,7 @@ func buildStaticVars(cfg *config.Config) []struct{ name, value string } {
 		struct{ name, value string }{"--kz-collapse-btn-bg", "rgba(255,255,255,0.08)"},
 		struct{ name, value string }{"--kz-collapse-btn-fg", "rgba(255,255,255,0.7)"},
 		struct{ name, value string }{"--kz-collapse-btn-hover-bg", "rgba(255,255,255,0.15)"},
+		struct{ name, value string }{"--kz-collapse-btn-icon", `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")`},
 		struct{ name, value string }{"--kz-collapse-gradient-start", "transparent"},
 		struct{ name, value string }{"--kz-collapse-gradient-end", "var(--kz-editor-bg)"},
 		struct{ name, value string }{"--kz-collapse-transition", "300ms ease"},

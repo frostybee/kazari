@@ -1,6 +1,10 @@
 package locale
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
 
 type UIStrings struct {
 	CopyLabel             string
@@ -16,6 +20,9 @@ type UIStrings struct {
 	LineNumbersHideLabel  string
 	LineNumbersShowLabel  string
 	ExpandButtonText      string
+	ExpandLinesSingular   string // expand button text for one hidden line; empty = ExpandButtonText
+	ExpandLinesPlural     string // expand button text with a %d line count; empty = ExpandButtonText
+	HiddenHighlighted     string // note for highlighted lines that stay hidden, with a %d count
 	CollapseButtonText    string
 	ExpandedAnnouncement  string
 	CollapsedAnnouncement string
@@ -43,6 +50,9 @@ var locales = map[string]UIStrings{
 		LineNumbersHideLabel:  "Hide line numbers",
 		LineNumbersShowLabel:  "Show line numbers",
 		ExpandButtonText:      "Show more",
+		ExpandLinesSingular:   "Show 1 more line",
+		ExpandLinesPlural:     "Show %d more lines",
+		HiddenHighlighted:     "%d highlighted",
 		CollapseButtonText:    "Show less",
 		ExpandedAnnouncement:  "Code block expanded",
 		CollapsedAnnouncement: "Code block collapsed",
@@ -68,6 +78,9 @@ var locales = map[string]UIStrings{
 		LineNumbersHideLabel:  "Masquer les numéros de ligne",
 		LineNumbersShowLabel:  "Afficher les numéros de ligne",
 		ExpandButtonText:      "Afficher plus",
+		ExpandLinesSingular:   "Afficher 1 ligne de plus",
+		ExpandLinesPlural:     "Afficher %d lignes de plus",
+		HiddenHighlighted:     "%d en surbrillance",
 		CollapseButtonText:    "Afficher moins",
 		ExpandedAnnouncement:  "Bloc de code déplié",
 		CollapsedAnnouncement: "Bloc de code réduit",
@@ -93,6 +106,9 @@ var locales = map[string]UIStrings{
 		LineNumbersHideLabel:  "行番号を非表示",
 		LineNumbersShowLabel:  "行番号を表示",
 		ExpandButtonText:      "もっと見る",
+		ExpandLinesSingular:   "残り 1 行を表示",
+		ExpandLinesPlural:     "残り %d 行を表示",
+		HiddenHighlighted:     "%d 行ハイライト",
 		CollapseButtonText:    "閉じる",
 		ExpandedAnnouncement:  "コードブロックを展開しました",
 		CollapsedAnnouncement: "コードブロックを折りたたみました",
@@ -116,6 +132,16 @@ func Resolve(loc string, overrides map[string]string) *UIStrings {
 	s := base
 	for key, val := range overrides {
 		applyOverride(&s, key, val)
+	}
+	// A site that replaced the expand text keeps it exactly as written, so the
+	// built in line count wording steps aside unless it was replaced as well.
+	if _, custom := overrides["collapse.expand"]; custom {
+		if _, ok := overrides["collapse.expand.singular"]; !ok {
+			s.ExpandLinesSingular = ""
+		}
+		if _, ok := overrides["collapse.expand.plural"]; !ok {
+			s.ExpandLinesPlural = ""
+		}
 	}
 	return &s
 }
@@ -148,6 +174,12 @@ func applyOverride(s *UIStrings, key, val string) {
 		s.LineNumbersShowLabel = val
 	case "collapse.expand":
 		s.ExpandButtonText = val
+	case "collapse.expand.singular":
+		s.ExpandLinesSingular = val
+	case "collapse.expand.plural":
+		s.ExpandLinesPlural = val
+	case "collapse.expand.highlighted":
+		s.HiddenHighlighted = val
 	case "collapse.collapse":
 		s.CollapseButtonText = val
 	case "collapse.expanded":
@@ -169,6 +201,37 @@ func applyOverride(s *UIStrings, key, val string) {
 	case "output.label":
 		s.OutputLabel = val
 	}
+}
+
+// ExpandText returns the expand button text for a number of hidden lines and
+// for the highlighted lines among them that the preview leaves out. A non
+// empty custom text replaces the line count but keeps the highlighted note.
+func ExpandText(s *UIStrings, custom string, hidden, highlighted int) string {
+	text := s.ExpandButtonText
+	counted := false
+	switch {
+	case custom != "":
+		text = custom
+	case hidden == 1 && s.ExpandLinesSingular != "":
+		text, counted = s.ExpandLinesSingular, true
+	case hidden > 1 && s.ExpandLinesPlural != "":
+		text, counted = withCount(s.ExpandLinesPlural, hidden), true
+	}
+	if highlighted > 0 {
+		// Without a line count, the plus sign says that these are extra lines.
+		sign := "+"
+		if counted {
+			sign = ""
+		}
+		text += " (" + sign + withCount(s.HiddenHighlighted, highlighted) + ")"
+	}
+	return text
+}
+
+// withCount fills in the count. It leaves a text without %d unchanged, since
+// sites can supply their own.
+func withCount(text string, count int) string {
+	return strings.ReplaceAll(text, "%d", strconv.Itoa(count))
 }
 
 // FormatCollapsedLines returns the summary text for a collapsed section.

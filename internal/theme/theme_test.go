@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/config"
 )
 
@@ -71,6 +72,31 @@ func TestGenerateVars_CollapsibleEnabled(t *testing.T) {
 
 	if !strings.Contains(css, "--kz-collapse-btn-bg") {
 		t.Error("should contain collapsible CSS variables")
+	}
+}
+
+func TestCollapseButtonVars(t *testing.T) {
+	cfg := testConfig()
+	cfg.Collapsible = &config.CollapsibleConfig{LineThreshold: 15}
+	for name, tc := range map[string]ThemeColors{
+		"light":           {EditorBG: "#ffffff", EditorFG: "#24292f"},
+		"dark":            {EditorBG: "#0d1117", EditorFG: "#e6edf3"},
+		"solarized light": {EditorBG: "#fdf6e3", EditorFG: "#657b83"},
+		"no text color":   {EditorBG: "#ffffff"},
+	} {
+		got := map[string]string{}
+		for _, v := range blockOverridableVars(tc, cfg) {
+			got[v.name] = v.value
+		}
+		fg := got["--kz-collapse-btn-fg"]
+		for _, bg := range []string{"--kz-collapse-btn-bg", "--kz-collapse-btn-hover-bg"} {
+			if ratio := color.GetColorContrast(fg, got[bg]); ratio < collapseButtonContrast {
+				t.Errorf("%s: text on %s has contrast %.2f, want at least %.1f", name, bg, ratio, collapseButtonContrast)
+			}
+			if got[bg] == tc.EditorBG {
+				t.Errorf("%s: %s should differ from the code background", name, bg)
+			}
+		}
 	}
 }
 

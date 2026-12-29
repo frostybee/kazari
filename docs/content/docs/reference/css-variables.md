@@ -198,11 +198,12 @@ Always emitted; range-based collapse can appear on any engine via the meta strin
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-collapse-btn-bg` | light: `rgba(0,0,0,0.04)` / dark: `rgba(255,255,255,0.1)` | Expand/collapse button background |
-| `--kz-collapse-btn-fg` | light: `#4b5563` / dark: `#d4d4d8` | Button text color |
-| `--kz-collapse-btn-hover-bg` | light: `rgba(0,0,0,0.08)` / dark: `rgba(255,255,255,0.18)` | Button background on hover |
-| `--kz-collapse-btn-border` | light: `rgba(0,0,0,0.15)` / dark: `rgba(255,255,255,0.2)` | Button border color |
-| `--kz-collapse-btn-border-hover` | light: `rgba(0,0,0,0.3)` / dark: `rgba(255,255,255,0.35)` | Button border on hover |
+| `--kz-collapse-btn-bg` | light: 13% / dark: 18% of the theme's text color over its code background | Expand/collapse button background |
+| `--kz-collapse-btn-fg` | Theme text color, adjusted to a contrast of at least 4.5:1 | Button text and arrow color |
+| `--kz-collapse-btn-hover-bg` | light: 21% / dark: 26% of the text color | Button background on hover |
+| `--kz-collapse-btn-border` | light: 28% / dark: 32% of the text color | Button border color |
+| `--kz-collapse-btn-border-hover` | light: 40% / dark: 44% of the text color | Button border on hover |
+| `--kz-collapse-btn-icon` | Down arrow SVG | Button arrow (inline SVG data URI) |
 
 ### Gradient
 

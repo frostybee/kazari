@@ -13,12 +13,13 @@ import (
 func RenderBlock(lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config) string {
 	var sb strings.Builder
 	dualTheme := hasDualTheme(lines)
+	resolved.CollapseHidden = countHiddenLines(len(lines), resolved)
 
 	wrapperClass := "kazari-block"
 	if resolved.ThemeOverrideStyle != "" {
 		wrapperClass += " kz-themed"
 	}
-	if resolved.CollapseThreshold && (resolved.CollapseConfig == nil || resolved.CollapseConfig.DefaultCollapsed) {
+	if resolved.CollapseThreshold && startsCollapsed(resolved) {
 		wrapperClass += " kz-collapsed"
 	}
 	if cfg.ToolbarButtons == config.ToolbarButtonsHover {

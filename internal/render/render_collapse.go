@@ -7,6 +7,7 @@ import (
 
 	"github.com/frostybee/kazari/internal/collapsible"
 	"github.com/frostybee/kazari/internal/config"
+	"github.com/frostybee/kazari/internal/locale"
 )
 
 func buildCollapseRangeMap(ranges []config.CollapseRange) map[int]int {
@@ -58,6 +59,43 @@ func buildThresholdVisibleSet(segments []config.PreviewSegment) map[int]bool {
 		}
 	}
 	return m
+}
+
+// startsCollapsed reports whether a threshold block is closed on page load.
+func startsCollapsed(resolved *config.ResolvedBlock) bool {
+	return resolved.CollapseConfig == nil || resolved.CollapseConfig.DefaultCollapsed
+}
+
+// countHiddenLines counts the lines that the threshold preview hides. Lines in
+// a collapse range are not counted, because they keep their own summary row.
+func countHiddenLines(lineCount int, resolved *config.ResolvedBlock) int {
+	visible := buildThresholdVisibleSet(resolved.CollapseSegments)
+	if !resolved.CollapseThreshold || visible == nil {
+		return 0
+	}
+	inRange := buildCollapseRangeMap(resolved.CollapseRanges)
+	hidden := 0
+	for i := 0; i < lineCount; i++ {
+		lineNum := resolved.StartLineNumber + i
+		if _, ok := inRange[lineNum]; !ok && !visible[lineNum] {
+			hidden++
+		}
+	}
+	return hidden
+}
+
+// collapseTexts returns the texts of the two buttons that open and close a
+// threshold block, so the bar and the toolbar always say the same.
+func collapseTexts(resolved *config.ResolvedBlock, cfg *config.Config) (expandText, collapseText string) {
+	custom := ""
+	collapseText = cfg.UIStrings.CollapseButtonText
+	if resolved.CollapseConfig != nil {
+		custom = resolved.CollapseConfig.ExpandButtonText
+		if resolved.CollapseConfig.CollapseButtonText != "" {
+			collapseText = resolved.CollapseConfig.CollapseButtonText
+		}
+	}
+	return locale.ExpandText(cfg.UIStrings, custom, resolved.CollapseHidden, resolved.CollapseBeyondCap), collapseText
 }
 
 func renderSummaryLine(sb *strings.Builder, resolved *config.ResolvedBlock, cr config.CollapseRange, cfg *config.Config) {
@@ -148,17 +186,10 @@ func renderCollapseContentEnd(sb *strings.Builder, resolved *config.ResolvedBloc
 }
 
 func renderCollapseBar(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
-	expandText := cfg.UIStrings.ExpandButtonText
-	collapseText := cfg.UIStrings.CollapseButtonText
+	expandText, collapseText := collapseTexts(resolved, cfg)
 	expandedAnnouncement := cfg.UIStrings.ExpandedAnnouncement
 	collapsedAnnouncement := cfg.UIStrings.CollapsedAnnouncement
 	if resolved.CollapseConfig != nil {
-		if resolved.CollapseConfig.ExpandButtonText != "" {
-			expandText = resolved.CollapseConfig.ExpandButtonText
-		}
-		if resolved.CollapseConfig.CollapseButtonText != "" {
-			collapseText = resolved.CollapseConfig.CollapseButtonText
-		}
 		if resolved.CollapseConfig.ExpandedAnnouncement != "" {
 			expandedAnnouncement = resolved.CollapseConfig.ExpandedAnnouncement
 		}
@@ -167,18 +198,22 @@ func renderCollapseBar(sb *strings.Builder, resolved *config.ResolvedBlock, cfg 
 		}
 	}
 
-	if resolved.CollapseBeyondCap > 0 {
-		expandText = fmt.Sprintf("%s (+%d highlighted)", expandText, resolved.CollapseBeyondCap)
+	expanded := "false"
+	buttonText := expandText
+	if !startsCollapsed(resolved) {
+		expanded = "true"
+		buttonText = collapseText
 	}
 
 	sb.WriteString("<div class=\"kz-collapse-bar\">")
 	sb.WriteString(fmt.Sprintf(
-		"<button class=\"kz-collapse-btn\" aria-expanded=\"false\" data-expand=\"%s\" data-collapse=\"%s\" data-expanded-msg=\"%s\" data-collapsed-msg=\"%s\">%s</button>",
+		"<button class=\"kz-collapse-btn\" aria-expanded=\"%s\" data-expand=\"%s\" data-collapse=\"%s\" data-expanded-msg=\"%s\" data-collapsed-msg=\"%s\">%s</button>",
+		expanded,
 		html.EscapeString(expandText),
 		html.EscapeString(collapseText),
 		html.EscapeString(expandedAnnouncement),
 		html.EscapeString(collapsedAnnouncement),
-		html.EscapeString(expandText),
+		html.EscapeString(buttonText),
 	))
 	sb.WriteString("</div>")
 	sb.WriteString("<div class=\"kz-sr-announce\" aria-live=\"polite\"></div>")

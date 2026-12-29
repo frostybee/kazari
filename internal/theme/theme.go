@@ -152,13 +152,7 @@ func blockOverridableVars(tc ThemeColors, cfg *config.Config) []struct{ name, va
 			nv("--kz-copy-bg-hover", "rgba(156, 163, 175, 0.2)"),
 		)
 		if cfg.Collapsible != nil {
-			vars = append(vars,
-				nv("--kz-collapse-btn-fg", "#4b5563"),
-				nv("--kz-collapse-btn-bg", "rgba(0, 0, 0, 0.04)"),
-				nv("--kz-collapse-btn-hover-bg", "rgba(0, 0, 0, 0.08)"),
-				nv("--kz-collapse-btn-border", "rgba(0, 0, 0, 0.15)"),
-				nv("--kz-collapse-btn-border-hover", "rgba(0, 0, 0, 0.3)"),
-			)
+			vars = append(vars, collapseButtonVars(tc, "#24292f", 0.13, 0.28)...)
 		}
 		if cfg.ThemedScrollbars {
 			vars = append(vars,
@@ -181,13 +175,7 @@ func blockOverridableVars(tc ThemeColors, cfg *config.Config) []struct{ name, va
 			nv("--kz-copy-bg-hover", "rgba(63, 63, 70, 0.8)"),
 		)
 		if cfg.Collapsible != nil {
-			vars = append(vars,
-				nv("--kz-collapse-btn-fg", "#d4d4d8"),
-				nv("--kz-collapse-btn-bg", "rgba(255, 255, 255, 0.1)"),
-				nv("--kz-collapse-btn-hover-bg", "rgba(255, 255, 255, 0.18)"),
-				nv("--kz-collapse-btn-border", "rgba(255, 255, 255, 0.2)"),
-				nv("--kz-collapse-btn-border-hover", "rgba(255, 255, 255, 0.35)"),
-			)
+			vars = append(vars, collapseButtonVars(tc, "#e6edf3", 0.18, 0.32)...)
 		}
 		if cfg.ThemedScrollbars {
 			vars = append(vars,
@@ -207,6 +195,30 @@ func blockOverridableVars(tc ThemeColors, cfg *config.Config) []struct{ name, va
 	}
 
 	return vars
+}
+
+// collapseButtonContrast is the WCAG AA contrast ratio for normal text.
+const collapseButtonContrast = 4.5
+
+// collapseButtonVars derives the expand button colors from the theme, so the
+// button suits any theme and stays opaque over the faded code. fill and edge
+// say how much of the text color goes into the background and the border.
+func collapseButtonVars(tc ThemeColors, defaultFG string, fill, edge float64) []struct{ name, value string } {
+	fg := tc.EditorFG
+	if _, _, _, _, err := color.ParseHex(fg); err != nil {
+		fg = defaultFG
+	}
+	blend := func(amount float64) string { return color.Mix(tc.EditorBG, fg, amount) }
+	hoverBG := blend(fill + 0.08)
+	return []struct{ name, value string }{
+		// The hover background is the closer of the two to the text color, so
+		// text that is readable there is readable on both.
+		{"--kz-collapse-btn-fg", color.EnsureContrastOnBackground(fg, hoverBG, collapseButtonContrast)},
+		{"--kz-collapse-btn-bg", blend(fill)},
+		{"--kz-collapse-btn-hover-bg", hoverBG},
+		{"--kz-collapse-btn-border", blend(edge)},
+		{"--kz-collapse-btn-border-hover", blend(edge + 0.12)},
+	}
 }
 
 // overridableVarNames returns the variable names eligible for per block theme

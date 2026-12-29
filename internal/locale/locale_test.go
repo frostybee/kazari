@@ -27,6 +27,34 @@ func TestResolve_EnUS_Defaults(t *testing.T) {
 	}
 }
 
+func TestExpandText(t *testing.T) {
+	custom := map[string]string{"collapse.expand": "Reveal"}
+	own := map[string]string{"collapse.expand": "Reveal", "collapse.expand.plural": "Reveal %d"}
+	for _, tc := range []struct {
+		name                string
+		strings             *UIStrings
+		text                string
+		hidden, highlighted int
+		want                string
+	}{
+		{"plural", Resolve("en-US", nil), "", 24, 0, "Show 24 more lines"},
+		{"singular", Resolve("en-US", nil), "", 1, 0, "Show 1 more line"},
+		{"nothing hidden", Resolve("en-US", nil), "", 0, 0, "Show more"},
+		{"highlighted", Resolve("en-US", nil), "", 24, 2, "Show 24 more lines (2 highlighted)"},
+		{"French", Resolve("fr-FR", nil), "", 24, 2, "Afficher 24 lignes de plus (2 en surbrillance)"},
+		{"Japanese", Resolve("ja-JP", nil), "", 24, 2, "残り 24 行を表示 (2 行ハイライト)"},
+		{"config text", Resolve("en-US", nil), "Expand", 24, 0, "Expand"},
+		{"config text, highlighted", Resolve("en-US", nil), "Expand", 24, 2, "Expand (+2 highlighted)"},
+		{"UI string text", Resolve("en-US", custom), "", 24, 0, "Reveal"},
+		{"UI string text, one line", Resolve("en-US", custom), "", 1, 0, "Reveal"},
+		{"UI string with own count", Resolve("en-US", own), "", 24, 0, "Reveal 24"},
+	} {
+		if got := ExpandText(tc.strings, tc.text, tc.hidden, tc.highlighted); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
 func TestResolve_FrFR(t *testing.T) {
 	s := Resolve("fr-FR", nil)
 	if s.CopyLabel != "Copier" {

@@ -119,7 +119,7 @@ Passing any `CollapsibleConfig` value enables the feature. Fields default to Go 
 | `DefaultCollapsed` | `bool` | `false` | `true` | `defaultCollapsed` | Start collapsed when threshold is met |
 | `PreserveIndent` | `bool` | `false` | `true` | `preserveIndent` | Preserve minimum indentation in preview |
 | `Style` | `CollapseStyle` | `CollapseGithub` | `CollapseGithub` | `style` | Visual style |
-| `ExpandButtonText` | `string` | `""` (locale) | `""` (locale) | `expandButtonText` | Expand button label |
+| `ExpandButtonText` | `string` | `""` (locale) | `""` (locale) | `expandButtonText` | Expand button label, shown without a line count |
 | `CollapseButtonText` | `string` | `""` (locale) | `""` (locale) | `collapseButtonText` | Collapse button label |
 | `ExpandedAnnouncement` | `string` | `""` (locale) | `""` (locale) | `expandedAnnouncement` | Screen reader announcement on expand |
 | `CollapsedAnnouncement` | `string` | `""` (locale) | `""` (locale) | `collapsedAnnouncement` | Screen reader announcement on collapse |

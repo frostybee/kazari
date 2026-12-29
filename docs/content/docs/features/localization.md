@@ -83,7 +83,10 @@ All available keys and their `en-US` defaults:
 | `wrap.disable` | Disable word wrap | Wrap button tooltip when wrap is on |
 | `lineNumbers.hide` | Hide line numbers | Line numbers button tooltip and aria-label when the numbers are visible |
 | `lineNumbers.show` | Show line numbers | Line numbers button tooltip and aria-label when the numbers are hidden |
-| `collapse.expand` | Show more | Expand button tooltip and visible text |
+| `collapse.expand` | Show more | Expand button tooltip and visible text when no line is hidden. Setting it replaces the line count texts below, unless those are set too |
+| `collapse.expand.singular` | Show 1 more line | Expand button tooltip and visible text for one hidden line |
+| `collapse.expand.plural` | Show %d more lines | Expand button tooltip and visible text (`%d` is the number of hidden lines) |
+| `collapse.expand.highlighted` | %d highlighted | Note after the text when the preview leaves out marked or focused lines |
 | `collapse.collapse` | Show less | Collapse button tooltip and visible text |
 | `collapse.expanded` | Code block expanded | Screen reader announcement on expand |
 | `collapse.collapsed` | Code block collapsed | Screen reader announcement on collapse |

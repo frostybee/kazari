@@ -43,14 +43,14 @@ Setting `WithCollapsible(CollapsibleConfig{})` with zero values enables the feat
 | `DefaultCollapsed` | `bool` | `true` | Start in collapsed state |
 | `PreserveIndent` | `bool` | `true` | Align summary row with code indentation (range mode) |
 | `Style` | `CollapseStyle` | `CollapseGithub` | Default style for range-based collapse |
-| `ExpandButtonText` | `string` | locale | Custom expand button text |
+| `ExpandButtonText` | `string` | locale | Custom expand button text, shown without a line count |
 | `CollapseButtonText` | `string` | locale | Custom collapse button text |
 | `ExpandedAnnouncement` | `string` | locale | Screen reader announcement on expand |
 | `CollapsedAnnouncement` | `string` | locale | Screen reader announcement on collapse |
 
 ## Threshold-based collapse
 
-When a code block exceeds `LineThreshold` lines, it auto-collapses to a preview of the first `PreviewLines` lines. A gradient overlay fades the bottom, and an expand button reveals the full code.
+When a code block exceeds `LineThreshold` lines, it auto-collapses to a preview of the first `PreviewLines` lines. The last two preview lines fade out, and a button over the fade, such as "Show 24 more lines", reveals the full code. Once the block is open, a "Show less" button sits below the code.
 
 ````
 ```go title="server.go" collapseThreshold=20
@@ -135,7 +135,7 @@ See [Line Markers](/features/line-markers/) for labeled marker syntax.
 When a threshold-collapsed block has marked or focused lines beyond the normal preview region, the preview extends to include them. The extension follows these rules:
 
 - **Within 2x cap**: marked or focused lines within `2 * PreviewLines` are shown as additional segments with one line of context on each side. Non-contiguous segments are separated by `⋮` gap indicators.
-- **Beyond 2x cap**: marked lines too far away are not shown. Instead, the expand button displays a count: `"Show more (+3 highlighted)"`.
+- **Beyond 2x cap**: marked lines too far away are not shown. Instead, the expand button adds a count: `"Show 24 more lines (3 highlighted)"`. With a custom button text, the note is `"(+3 highlighted)"`.
 
 This happens automatically when threshold-based collapse and line markers or focus lines are combined on the same block:
 
@@ -410,7 +410,7 @@ collapsible:
   defaultCollapsed: true
   preserveIndent: true
   style: "collapsibleStart"
-  expandButtonText: "Show more"
+  expandButtonText: "Show the full file"
   collapseButtonText: "Show less"
 ```
 
@@ -455,12 +455,17 @@ Ranges are sorted by start line before processing. First valid range wins on ove
 
 | Variable | Default | Description |
 |---|---|---|
-| `--kz-collapse-btn-bg` | `rgba(255,255,255,0.08)` | Button background |
-| `--kz-collapse-btn-fg` | `rgba(255,255,255,0.7)` | Button text color |
-| `--kz-collapse-btn-hover-bg` | `rgba(255,255,255,0.15)` | Button hover background |
+| `--kz-collapse-btn-bg` | From the theme | Button background |
+| `--kz-collapse-btn-fg` | From the theme | Button text and arrow color |
+| `--kz-collapse-btn-hover-bg` | From the theme | Button hover background |
+| `--kz-collapse-btn-border` | From the theme | Button border color |
+| `--kz-collapse-btn-border-hover` | From the theme | Button border color on hover |
+| `--kz-collapse-btn-icon` | Down arrow SVG | Button arrow (inline SVG data URI), turned upside down while the block is open |
 | `--kz-collapse-gradient-start` | `transparent` | Gradient overlay start color |
 | `--kz-collapse-gradient-end` | `var(--kz-editor-bg)` | Gradient overlay end color |
 | `--kz-collapse-transition` | `300ms ease` | Transition timing for gradient |
+
+The button colors mix the theme's text color into its code background, so the button suits any theme. The text color is adjusted when its contrast would fall below 4.5:1.
 
 These variables are always part of `CSS()`. See the [CSS Variables](/reference/css-variables/) reference for the complete list.
 

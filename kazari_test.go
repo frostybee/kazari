@@ -1576,7 +1576,7 @@ func TestRender_Collapsible_ThresholdTriggered(t *testing.T) {
 	if !strings.Contains(html, `aria-expanded="false"`) {
 		t.Error("missing aria-expanded attribute")
 	}
-	if !strings.Contains(html, `data-expand="Show more"`) {
+	if !strings.Contains(html, `data-expand="Show 12 more lines"`) {
 		t.Error("missing data-expand attribute")
 	}
 }
@@ -2106,7 +2106,7 @@ func TestRender_Collapsible_BadgeFallback(t *testing.T) {
 		t.Fatalf("Render() error: %v", err)
 	}
 
-	if !strings.Contains(html, "(+3 highlighted)") {
+	if !strings.Contains(html, "Show 42 more lines (3 highlighted)") {
 		t.Error("missing badge fallback count on expand button")
 	}
 }
@@ -3131,7 +3131,7 @@ func TestRender_Locale_ThresholdOverlay(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
 	}
-	if !strings.Contains(html, "Afficher plus") {
+	if !strings.Contains(html, "Afficher 17 lignes de plus") {
 		t.Error("threshold overlay should use French expand text")
 	}
 	if !strings.Contains(html, "Afficher moins") {
