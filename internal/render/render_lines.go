@@ -7,6 +7,7 @@ import (
 
 	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/config"
+	"github.com/frostybee/kazari/internal/link"
 	"github.com/frostybee/kazari/internal/marker"
 )
 
@@ -169,15 +170,20 @@ func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineCont
 	}
 	lineIdx := lineNum - lctx.resolved.StartLineNumber
 	hasInlineMarkers := len(lctx.resolved.InlineMarkers) > 0
-	hasLinks := lineIdx >= 0 && lineIdx < len(lctx.resolved.Links) && len(lctx.resolved.Links[lineIdx]) > 0
+	var links []config.LinkAnnotation
+	if lineIdx >= 0 && lineIdx < len(lctx.resolved.Links) {
+		// A wrapped line keeps its indentation in a span of its own.
+		links = link.MoveBack(lctx.resolved.Links[lineIdx], len(indentWS))
+	}
+	hasLinks := len(links) > 0
 
 	if hasInlineMarkers || hasLinks {
 		var annotated []marker.TokenWithSegments
 		switch {
 		case hasInlineMarkers && hasLinks:
-			annotated = marker.ProcessInlineMarkersAndLinks(tokens, lctx.resolved.InlineMarkers, lctx.resolved.Links[lineIdx])
+			annotated = marker.ProcessInlineMarkersAndLinks(tokens, lctx.resolved.InlineMarkers, links)
 		case hasLinks:
-			annotated = marker.ProcessLinks(tokens, lctx.resolved.Links[lineIdx])
+			annotated = marker.ProcessLinks(tokens, links)
 		default:
 			annotated = marker.ProcessInlineMarkers(tokens, lctx.resolved.InlineMarkers)
 		}

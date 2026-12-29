@@ -10,7 +10,16 @@ Kazari provides two icon systems: file icons in the title bar and language icon 
 
 ## File icons
 
-When a code block has a title with a file extension, Kazari emits a `<span class="kz-file-icon" data-ext="...">` element before the title text:
+File icons are off by default, because an icon slot that no stylesheet fills leaves a gap before the title. Turn them on with `fileIcons: true` in the config file or with `WithFileIcons(true)`:
+
+```go
+engine := kazari.New(
+    kazari.WithHighlighter(hl),
+    kazari.WithFileIcons(true),
+)
+```
+
+When a code block has a title with a file extension, Kazari then emits a `<span class="kz-file-icon" data-ext="...">` element before the title text:
 
 ````
 ```go title="main.go"
@@ -66,7 +75,7 @@ SVG attributes inside `CreateInlineSVGURL()` must use single quotes. Double quot
 
 ## Custom file icon resolver
 
-`WithFileIconResolver` replaces the default empty span with any HTML string:
+`WithFileIconResolver` replaces the default empty span with any HTML string. Setting a resolver turns file icons on:
 
 ```go
 engine := kazari.New(
@@ -88,6 +97,8 @@ engine := kazari.New(
 ```
 
 The resolver receives the file extension without the dot (e.g., `"go"`, `"ts"`). The returned HTML is inserted verbatim before the title span. The resolver is not called when no title is set or when the title has no extension.
+
+An explicit `WithFileIcons(false)` or `fileIcons: false` keeps file icons off even with a resolver, whatever the order of the options.
 
 `WithFileIconResolver` is a Go API option only and has no config file equivalent.
 
@@ -142,11 +153,11 @@ When `LanguageBadge` is false, no icon or text is rendered regardless of `LangIc
 
 ## CSS variables
 
-File icon variables (emitted when `WithFileIcons(true)`, the default):
+File icon variables (emitted when file icons are on):
 
 | Variable | Default | Description |
 |---|---|---|
-| `--kz-file-icon-size` | `1rem` | Icon width and height |
+| `--kz-file-icon-size` | `1rem` | Icon width and height. Wider content, such as an emoji, widens the slot |
 | `--kz-file-icon-margin` | `0` | Icon margin, on top of the toolbar's own gap |
 | `--kz-file-icon-opacity` | `0.8` | Icon opacity |
 
@@ -164,11 +175,11 @@ Neither set of variables is emitted unless the corresponding feature is active. 
 
 | Option | Layer | Default | Description |
 |---|---|---|---|
-| `WithFileIcons(bool)` | Go API | `true` | Enable or disable file icon slots in the title bar |
-| `WithFileIconResolver(func)` | Go API | `nil` | Custom HTML resolver for file icons (Go-only) |
+| `WithFileIcons(bool)` | Go API | `false` | Enable or disable file icon slots in the title bar |
+| `WithFileIconResolver(func)` | Go API | `nil` | Custom HTML resolver for file icons (Go-only). Turns file icons on unless they are explicitly off |
 | `WithLanguageBadge(bool)` | Go API | `true` | Show or hide the language badge area |
 | `WithLanguageIconMode(mode)` | Go API | `LangIconNone` | Language badge icon mode |
-| `fileIcons` | Config file | `true` | YAML/JSON equivalent for `WithFileIcons` |
+| `fileIcons` | Config file | `false` | YAML/JSON equivalent for `WithFileIcons` |
 | `languageBadge` | Config file | `true` | YAML/JSON equivalent for `WithLanguageBadge` |
 | `languageIconMode` | Config file | `"none"` | `"none"`, `"iconOnly"`, or `"iconAndText"` |
 

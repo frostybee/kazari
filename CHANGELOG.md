@@ -17,11 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Quieter code blocks by default:** Existing sites look different after upgrading. Editor blocks without a title no longer draw a title bar; titled blocks and terminal frames keep theirs. The copy button moves to the far right and stays visible, on frameless blocks too. The other buttons appear on hover or keyboard focus, and are always visible on touch devices. To restore the previous look, set `titleBar: always` and `toolbarButtons: always` in the config file, or pass `WithTitleBar(TitleBarAlways)` and `WithToolbarButtons(ToolbarButtonsAlways)`. Check any custom CSS or JavaScript that relies on the button order, on the buttons being direct children of `.kz-toolbar-right` or `.kz-terminal-actions`, or on the bar being drawn.
 - **Smaller HTML for highlighted code:** Neighboring pieces of code with the same style now share one `<span>`, and text in the block's most common color has none, so code blocks have far fewer elements. Colors and copied text stay the same. Check any custom CSS or post-render callback that expects a `<span>` around every token.
+- **File icons are off by default:** Kazari no longer adds an empty icon slot before the title of editor blocks, which showed as a gap on sites that did not fill it. If your stylesheet fills `.kz-file-icon`, set `fileIcons: true` in the config file, or pass `WithFileIcons(true)`, to keep your icons. Setting `WithFileIconResolver` turns file icons on, unless `fileIcons: false` or `WithFileIcons(false)` turns them off.
 
 ### Fixed
 
 - **Title bar color on contrasting pages:** The page background no longer shows through title bars and output panels, so a dark code theme on a light page keeps a dark bar with a readable language label. Bars shift slightly on other pages too, because they now blend with the code background instead of the page. `--kz-toolbar-bg` and `--kz-terminal-titlebar-bg` work as before.
 - **Terminal colors with a per-block theme:** Terminal frames with `theme=` now use that theme's title bar and code background instead of the page theme's. `--kz-terminal-bg` and `--kz-terminal-titlebar-bg` still override them, but are no longer defined by default, so custom CSS that reads them needs a fallback such as `var(--kz-terminal-bg, var(--kz-editor-bg))`.
+- **Code group tab labels:** Inactive tab labels now use the code theme's text color instead of the page's, so they stay readable with a dark code theme on a light page. `--kz-group-tab-fg` still overrides the color, but is no longer defined by default, so custom CSS that reads it needs a fallback such as `var(--kz-group-tab-fg, var(--kz-editor-fg))`.
+- **Inline marker text color:** Text marked with an inline marker keeps its syntax color instead of turning black in browsers that color `<mark>`.
+- **Link positions:** Links made with `@[text](url)` now cover the right text on lines indented with tabs, on wrapped lines with indentation, and in diff blocks with `lang=`.
+- **File icon size:** An emoji icon no longer overlaps the title, and a site-wide `box-sizing: border-box` reset no longer shrinks file icons.
+- **Corners of collapsed blocks:** The expand bar at the bottom of a collapsible block now has rounded corners that match the block.
+- **Toolbar tooltips:** The tooltip of the last toolbar button lines up with the edge of the button, so it no longer makes narrow pages scroll sideways.
+- **Terminal titles:** Long terminal titles keep a gap from the window dots and the buttons, and no longer run under the dots with `terminalDotStyle: minimal`.
 
 ## [1.2.2] - 2026-12-24
 

@@ -95,9 +95,10 @@ SVG data URIs, covering only the languages these pages use plus a generic
 fallback. They win the cascade without `!important` because Kazari's rules
 live in `@layer kazari` and unlayered CSS beats any layer.
 
-The file icon, a second slot Kazari can emit next to the title, is turned
-off in the config so each block carries one icon. It is filled the same
-way, keyed on `data-ext` instead of `data-lang`.
+The file icon, a second slot Kazari can emit next to the title, is off by
+default, and the config keeps it off so each block carries one icon. Set
+`fileIcons: true` to turn it on. It is filled the same way, keyed on
+`data-ext` instead of `data-lang`.
 
 Reach for a background image rather than `::before` content. Kazari sizes
 the slot through `--kz-lang-icon-size` and aligns that box in the toolbar,

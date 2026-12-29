@@ -27,8 +27,8 @@ themeToggleButton: true
 # a background image per language.
 languageIconMode: iconAndText
 
-# The separate file icon next to the title is off so each block shows a
-# single icon. Turning this on adds <span class="kz-file-icon"
+# The separate file icon next to the title is off, which is the default, so
+# each block shows a single icon. Turning this on adds <span class="kz-file-icon"
 # data-ext="go"> before any title with an extension, another empty slot
 # filled the same way.
 fileIcons: false

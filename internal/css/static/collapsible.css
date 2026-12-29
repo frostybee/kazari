@@ -29,6 +29,19 @@
     z-index: 2;
 }
 
+/* The bar closes the block unless an output panel follows it. The frame rule
+   for the last child misses it, because a screen reader line comes after. */
+.kazari-block .kz-collapse-bar {
+    border-radius: 0 0 var(--kz-radius) var(--kz-radius);
+}
+.kazari-block .kz-collapse-bar:has(~ .kz-output) {
+    border-radius: 0;
+}
+.kazari-block > .kz-collapse-content > pre {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
 .kazari-block .kz-collapse-btn {
     display: inline-flex;
     align-items: center;

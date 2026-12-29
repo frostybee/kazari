@@ -18,6 +18,7 @@
 .kazari-block .kz-terminal-header .kz-title {
   flex: 1;
   min-width: 0;
+  padding-inline: 0.5rem;
   text-align: center;
   font-size: 0.875rem;
   font-family: var(--kz-ui-font-family);

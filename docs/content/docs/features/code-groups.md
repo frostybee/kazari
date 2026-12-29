@@ -158,7 +158,7 @@ def main():
 | Variable | Default | Description |
 |---|---|---|
 | `--kz-group-tab-bg` | `transparent` | Tab background |
-| `--kz-group-tab-fg` | `inherit` | Tab text color |
+| `--kz-group-tab-fg` | not set, falls back to `var(--kz-editor-fg)` | Inactive tab text color |
 | `--kz-group-tab-active-border` | `#007acc` | Active tab bottom border |
 | `--kz-group-tab-padding` | `0.5rem 1rem` | Tab padding |
 | `--kz-group-border-width` | `1px` | Group container border width |

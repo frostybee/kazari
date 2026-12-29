@@ -53,8 +53,8 @@ Functional options configure the engine via `kazari.New()`, applied left to righ
 | `WithTerminalCommentStripping(bool)` | `true` | `terminalCommentStripping` | Strip shell comments from copy text in terminal frames |
 | `WithLanguageBadge(bool)` | `true` | `languageBadge` | Language name badge in the toolbar |
 | `WithLanguageIconMode(LangIconMode)` | `LangIconNone` | `languageIconMode` | Language icon display: `LangIconNone`, `LangIconOnly`, or `LangIconAndText` |
-| `WithFileIcons(bool)` | `true` | `fileIcons` | File extension icon in the title bar |
-| `WithFileIconResolver(func(ext string) string)` | `nil` | Go API only | Custom function returning SVG data URL per file extension |
+| `WithFileIcons(bool)` | `false` | `fileIcons` | File extension icon slot in the title bar |
+| `WithFileIconResolver(func(ext string) string)` | `nil` | Go API only | Custom function returning icon HTML per file extension. Turns file icons on unless `fileIcons` is explicitly `false` |
 
 ## Content features
 

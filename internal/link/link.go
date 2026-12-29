@@ -40,6 +40,57 @@ func ExtractLinks(code string) (string, [][]config.LinkAnnotation) {
 	return strings.Join(lines, "\n"), allLinks
 }
 
+// ShiftForTabs moves link offsets to match code whose tabs were each replaced
+// by tabWidth spaces. The code passed in still holds the tabs.
+func ShiftForTabs(links [][]config.LinkAnnotation, code string, tabWidth int) {
+	forEachLinkedLine(links, code, func(line string, l *config.LinkAnnotation) {
+		start := l.Start + strings.Count(line[:l.Start], "\t")*(tabWidth-1)
+		l.End += strings.Count(line[:l.End], "\t") * (tabWidth - 1)
+		l.Start = start
+	})
+}
+
+// ShiftForPrefix moves link offsets to match lines that lost characters at
+// the front, such as the prefix of a diff line.
+func ShiftForPrefix(links [][]config.LinkAnnotation, before, after string) {
+	stripped := strings.Split(after, "\n")
+	for i, line := range strings.Split(before, "\n") {
+		if i >= len(links) || i >= len(stripped) {
+			return
+		}
+		links[i] = MoveBack(links[i], len(line)-len(stripped[i]))
+	}
+}
+
+// MoveBack returns the links moved n characters toward the line start.
+func MoveBack(links []config.LinkAnnotation, n int) []config.LinkAnnotation {
+	if n <= 0 || len(links) == 0 {
+		return links
+	}
+	moved := make([]config.LinkAnnotation, 0, len(links))
+	for _, l := range links {
+		l.Start = max(l.Start-n, 0)
+		l.End -= n
+		if l.End > l.Start {
+			moved = append(moved, l)
+		}
+	}
+	return moved
+}
+
+func forEachLinkedLine(links [][]config.LinkAnnotation, code string, move func(string, *config.LinkAnnotation)) {
+	for i, line := range strings.Split(code, "\n") {
+		if i >= len(links) {
+			return
+		}
+		for j := range links[i] {
+			if links[i][j].End <= len(line) {
+				move(line, &links[i][j])
+			}
+		}
+	}
+}
+
 func extractLineLinks(line string) (string, []config.LinkAnnotation) {
 	matches := linkRe.FindAllStringSubmatchIndex(line, -1)
 	if len(matches) == 0 {

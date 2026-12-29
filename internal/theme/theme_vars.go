@@ -130,7 +130,6 @@ func buildStaticVars(cfg *config.Config) []struct{ name, value string } {
 	if cfg.CodeGroups {
 		vars = append(vars,
 			nv("--kz-group-tab-bg", "transparent"),
-			nv("--kz-group-tab-fg", "inherit"),
 			nv("--kz-group-tab-active-border", "#007acc"),
 			nv("--kz-group-tab-padding", "0.5rem 1rem"),
 			nv("--kz-group-border-width", "1px"),

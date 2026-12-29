@@ -251,7 +251,7 @@ Emitted when `engine.EnableCodeGroups()` is called.
 | `--kz-group-border` | light: `rgba(0,0,0,0.1)` / dark: `rgba(255,255,255,0.1)` | Container and tab bar border color |
 | `--kz-group-radius` | `var(--kz-radius)` | Container border radius |
 | `--kz-group-tab-bg` | `transparent` | Inactive tab background |
-| `--kz-group-tab-fg` | `inherit` | Inactive tab text color |
+| `--kz-group-tab-fg` | not set, falls back to `var(--kz-editor-fg)` | Inactive tab text color |
 | `--kz-group-tab-active-bg` | light: `rgba(255,255,255,0.8)` / dark: `rgba(255,255,255,0.1)` | Active tab background |
 | `--kz-group-tab-active-fg` | light: `#24292f` / dark: `#e6edf3` | Active tab text color |
 | `--kz-group-tab-active-border` | `#007acc` | Active tab bottom border (underline) color |
@@ -309,11 +309,11 @@ Emitted when `WithFullscreenButton(true)` is configured (default).
 
 ## File icons
 
-Emitted when `WithFileIcons(true)` is configured (default).
+Emitted when file icons are on, through `WithFileIcons(true)` or a `WithFileIconResolver`. File icons are off by default.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-file-icon-size` | `1rem` | File icon width and height |
+| `--kz-file-icon-size` | `1rem` | File icon width and height. Wider content, such as an emoji, widens the slot |
 | `--kz-file-icon-margin` | `0` | File icon margin, on top of the toolbar's own gap |
 | `--kz-file-icon-opacity` | `0.8` | File icon opacity |
 

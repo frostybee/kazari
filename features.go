@@ -116,10 +116,15 @@ func WithLinks(enabled bool) Option {
 	return func(b *engineBuilder) { b.cfg.Links = enabled }
 }
 
+// WithFileIcons adds an empty icon slot before the title of editor frames, for
+// a stylesheet to fill. Off by default, because an unfilled slot is a gap.
+// WithFileIcons(false) also turns off the icons of WithFileIconResolver.
 func WithFileIcons(enabled bool) Option {
-	return func(b *engineBuilder) { b.cfg.FileIcons = enabled }
+	return func(b *engineBuilder) { b.fileIcons = &enabled }
 }
 
+// WithFileIconResolver supplies the icon HTML and turns file icons on, unless
+// WithFileIcons or the config file turns them off.
 func WithFileIconResolver(f func(ext string) string) Option {
 	return func(b *engineBuilder) { b.cfg.FileIconResolver = f }
 }

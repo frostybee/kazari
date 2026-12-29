@@ -32,7 +32,7 @@ js := engine.JS()    // inject once before </body>
 
 ## What Kazari provides
 
-- Editor and terminal frames with title bars, file icons, and language badges
+- Editor and terminal frames with title bars, language badges, and optional file icons
 - Toolbar buttons: copy, word wrap, fullscreen, and per-block theme toggle
 - Line markers, inline markers, regex markers, focus lines, and labeled ranges
 - Diff+syntax hybrid rendering and clickable inline links

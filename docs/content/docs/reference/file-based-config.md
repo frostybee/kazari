@@ -97,7 +97,7 @@ contentExclusion: false
 mermaidPassThrough: true
 terminalCommentStripping: true
 dataLineCount: true
-fileIcons: true
+fileIcons: false
 links: false
 styleReset: true
 minify: true
@@ -120,7 +120,7 @@ minify: true
 | `mermaidPassThrough` | `true` | `WithMermaidPassThrough` |
 | `terminalCommentStripping` | `true` | `WithTerminalCommentStripping` |
 | `dataLineCount` | `true` | `WithDataLineCount` |
-| `fileIcons` | `true` | `WithFileIcons` |
+| `fileIcons` | `false` | `WithFileIcons` |
 | `links` | `false` | `WithLinks` |
 | `styleReset` | `true` | `WithStyleReset` |
 | `minify` | `true` | `WithMinify` |
@@ -406,7 +406,8 @@ These options accept Go functions, interfaces, or structs and cannot be expresse
 | `WithThemeAdjustments(adj)` | Tints theme colors in OKLCH space before the theme customizer |
 | `WithPostRender(f)` | Registers a callback that receives rendered HTML and block metadata |
 | `WithWarningHandler(f)` | Sets the function that receives non-fatal warnings |
-| `WithFileIconResolver(f)` | Custom function mapping file extensions to icon SVG strings |
+| `WithFileIconResolver(f)` | Custom function mapping file extensions to icon HTML. Turns file icons on unless `fileIcons` is `false` |
+
 All other engine options have a corresponding config file key and can be set in either layer.
 
 ## Complete example

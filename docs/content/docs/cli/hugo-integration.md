@@ -109,7 +109,7 @@ Every language badge can open with an icon slot at the far left of the toolbar. 
 
 Kazari sizes the slot and scales the background to fit. Add a rule without a language selector as a fallback, because the slot renders for every fence and an unmatched language would otherwise hold blank space. The example site covers its languages with inline SVG data URIs at the bottom of `static/site.css`, which is the one part of that file worth copying.
 
-A second slot, the file icon, works the same way for titles with a file extension, keyed on `data-ext` instead of `data-lang`. The example site turns it off with `fileIcons: false` so each block carries a single icon; a site can run either slot, or both. See [Icons](/features/icons/) for both slots in full.
+A second slot, the file icon, works the same way for titles with a file extension, keyed on `data-ext` instead of `data-lang`. It is off by default, and the example site leaves it off so each block carries a single icon. Set `fileIcons: true` to turn it on; a site can run either slot, or both. See [Icons](/features/icons/) for both slots in full.
 
 ### What not to copy
 

@@ -12,6 +12,7 @@ type engineBuilder struct {
 	themeCustomizer  func(string, ThemeInfo) ThemeInfo
 	themeAdjustments *ThemeAdjustments
 	postRenders      []func(string, BlockInfo) string
+	fileIcons        *bool // nil unless WithFileIcons was used
 }
 
 func WithHighlighter(hl Highlighter) Option {
@@ -141,5 +142,3 @@ func WithUIStrings(overrides map[string]string) Option {
 func WithWarningHandler(f func(string)) Option {
 	return func(b *engineBuilder) { b.cfg.WarningHandler = f }
 }
-
-

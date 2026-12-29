@@ -2,6 +2,7 @@ package kazari
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -10,10 +11,10 @@ import (
 )
 
 type mockHighlighter struct {
-	lightTokens   [][]Token
-	darkTokens    [][]Token
-	themeInfo     ThemeInfo
-	darkThemeInfo ThemeInfo
+	lightTokens    [][]Token
+	darkTokens     [][]Token
+	themeInfo      ThemeInfo
+	darkThemeInfo  ThemeInfo
 	lightThemeName string
 }
 
@@ -2449,7 +2450,7 @@ func TestTerminalCommentStripping_CommentsStillRendered(t *testing.T) {
 func TestMermaid_RendersRawCode(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "graph TD", Color: "#24292f"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl)
 	html, err := engine.Render("graph TD;\n  A-->B;", Options{Lang: "mermaid"})
@@ -2467,7 +2468,7 @@ func TestMermaid_RendersRawCode(t *testing.T) {
 func TestMermaid_NoFrameMarkup(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "graph TD", Color: "#24292f"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl)
 	html, err := engine.Render("graph TD;", Options{Lang: "mermaid"})
@@ -2488,7 +2489,7 @@ func TestMermaid_NoFrameMarkup(t *testing.T) {
 func TestMermaid_DisabledRendersNormally(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "graph TD", Color: "#24292f"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl, WithMermaidPassThrough(false))
 	html, err := engine.Render("graph TD;", Options{Lang: "mermaid"})
@@ -2506,7 +2507,7 @@ func TestMermaid_DisabledRendersNormally(t *testing.T) {
 func TestMermaid_NonMermaidUnaffected(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "func main", Color: "#24292f"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl)
 	html, err := engine.Render("func main() {}", Options{Lang: "go"})
@@ -2559,7 +2560,7 @@ func TestRegexMarker_CaptureGroup(t *testing.T) {
 func TestThemeOverride_MetaParsed(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "func main", Color: "#24292f"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl)
 	html, err := engine.RenderWithMeta("func main", `go theme="dracula"`)
@@ -2574,7 +2575,7 @@ func TestThemeOverride_MetaParsed(t *testing.T) {
 func TestThemeOverride_DefaultUnchanged(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "x", Color: "#aaa"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl)
 	html, err := engine.Render("x", Options{Lang: "go"})
@@ -2589,7 +2590,7 @@ func TestThemeOverride_DefaultUnchanged(t *testing.T) {
 func TestThemeOverride_GoAPI(t *testing.T) {
 	hl := &mockHighlighter{
 		lightTokens: [][]Token{{{Content: "x", Color: "#aaa"}}},
-		themeInfo:    ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
 	engine := newTestEngine(hl)
 	_, err := engine.Render("x", Options{Lang: "go", Theme: "dracula"})
@@ -3216,7 +3217,7 @@ func TestRender_FileIcons_Present(t *testing.T) {
 		lightTokens: [][]Token{{{Content: "hello", Color: "#333"}}},
 		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithFileIcons(true))
 	html, err := engine.Render("hello", Options{Lang: "go", Title: "main.go"})
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
@@ -3234,7 +3235,7 @@ func TestRender_FileIcons_CorrectExt(t *testing.T) {
 		lightTokens: [][]Token{{{Content: "hello", Color: "#333"}}},
 		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithFileIcons(true))
 	html, err := engine.Render("hello", Options{Lang: "javascript", Title: "app.config.js"})
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
@@ -3249,7 +3250,7 @@ func TestRender_FileIcons_NoTitle(t *testing.T) {
 		lightTokens: [][]Token{{{Content: "hello", Color: "#333"}}},
 		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithFileIcons(true))
 	html, err := engine.Render("hello", Options{Lang: "go"})
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
@@ -3264,7 +3265,7 @@ func TestRender_FileIcons_NoExtension(t *testing.T) {
 		lightTokens: [][]Token{{{Content: "hello", Color: "#333"}}},
 		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithFileIcons(true))
 	html, err := engine.Render("hello", Options{Lang: "go", Title: "Makefile"})
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
@@ -3294,7 +3295,7 @@ func TestRender_FileIcons_TerminalFrame(t *testing.T) {
 		lightTokens: [][]Token{{{Content: "echo hi", Color: "#333"}}},
 		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithFileIcons(true))
 	html, err := engine.Render("echo hi", Options{Lang: "bash", Title: "terminal.sh"})
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
@@ -3328,7 +3329,7 @@ func TestCSS_FileIcons_VarsPresent(t *testing.T) {
 	hl := &mockHighlighter{
 		themeInfo: ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 	}
-	engine := newTestEngine(hl)
+	engine := newTestEngine(hl, WithFileIcons(true))
 	css := engine.CSS()
 	if !strings.Contains(css, "--kz-file-icon-size") {
 		t.Error("file icon CSS vars should be present when enabled")
@@ -4148,9 +4149,9 @@ func TestThemeOverride_ConcurrentRenders(t *testing.T) {
 
 func TestNormalizeVarName(t *testing.T) {
 	tests := map[string]struct{ input, want string }{
-		"bare name":       {"radius", "--kz-radius"},
+		"bare name":        {"radius", "--kz-radius"},
 		"already prefixed": {"--kz-shadow", "--kz-shadow"},
-		"custom prefix":   {"--custom-var", "--custom-var"},
+		"custom prefix":    {"--custom-var", "--custom-var"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -4201,8 +4202,8 @@ func TestWithStyleOverrides_Merge(t *testing.T) {
 
 func TestWithThemedStyleOverrides(t *testing.T) {
 	hl := &mockHighlighter{
-		lightTokens: [][]Token{{{Content: "x", Color: "#000"}}},
-		themeInfo:   ThemeInfo{FG: "#24292f", BG: "#ffffff"},
+		lightTokens:   [][]Token{{{Content: "x", Color: "#000"}}},
+		themeInfo:     ThemeInfo{FG: "#24292f", BG: "#ffffff"},
 		darkThemeInfo: ThemeInfo{FG: "#d4d4d4", BG: "#1e1e1e"},
 	}
 	engine := New(
@@ -4301,8 +4302,8 @@ func TestWithUIStrings_Merge(t *testing.T) {
 			"copy.success": "Copied!",
 		}),
 		WithUIStrings(map[string]string{
-			"copy.success":    "Done!",
-			"expand.label":    "Expand",
+			"copy.success": "Done!",
+			"expand.label": "Expand",
 		}),
 	)
 
@@ -4599,6 +4600,97 @@ func TestRender_ToolbarDefaults(t *testing.T) {
 		}
 		if !strings.Contains(html, `<div class="kz-toolbar-right"><button class="kz-copy-btn"`) {
 			t.Errorf("%s: copy should come first", name)
+		}
+	}
+}
+
+// --- Display bug tests ---
+
+var tagRe = regexp.MustCompile(`<[^>]*>`)
+
+func linkTexts(html string) []string {
+	var texts []string
+	for _, m := range regexp.MustCompile(`(?s)<a class="kz-link"[^>]*>(.*?)</a>`).FindAllStringSubmatch(html, -1) {
+		texts = append(texts, tagRe.ReplaceAllString(m[1], ""))
+	}
+	return texts
+}
+
+// lineHighlighter returns every line as one token.
+type lineHighlighter struct{ mockHighlighter }
+
+func (*lineHighlighter) Tokenize(code, _, _ string) ([][]Token, error) {
+	var lines [][]Token
+	for _, l := range strings.Split(code, "\n") {
+		lines = append(lines, []Token{{Content: l, Color: "#111111"}})
+	}
+	return lines, nil
+}
+
+func TestRender_Links_KeepTheirTextWhenCodeShifts(t *testing.T) {
+	const a, b = "@[alpha](https://a.example)", "@[beta](https://b.example)"
+	cases := []struct{ name, code, meta string }{
+		{"one tab", "\t" + a + " " + b, "go"},
+		{"three tabs", "\t\t\t" + a + " " + b, "go"},
+		{"tab between links", "\t" + a + "\t" + b, "go"},
+		{"wrapped spaces", "    " + a + " " + b, "go wrap"},
+		{"wrapped tab", "\t" + a + " " + b, "go wrap"},
+		{"wrapped without kept indent", "\t" + a + " " + b, "go wrap preserveIndent=false hangingIndent=2"},
+		{"with an inline marker", "\t" + a + " x " + b, `go "x"`},
+		{"diff", "+\t" + a + " " + b, `diff lang="go"`},
+		{"diff with a space", "+ " + a + " " + b, `diff lang="go"`},
+		{"no language", "\t" + a + " " + b, ""},
+	}
+	for _, width := range []int{0, 1, 2, 4, 8} {
+		engine := New(WithHighlighter(&lineHighlighter{}), WithThemes("light-theme", ""), WithLinks(true), WithTabWidth(width))
+		for _, c := range cases {
+			html, err := engine.RenderWithMeta(c.code, c.meta)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Join(linkTexts(html), ","); got != "alpha,beta" {
+				t.Errorf("tab width %d, %s: linked text = %q, want alpha,beta", width, c.name, got)
+			}
+		}
+	}
+}
+
+func TestRender_Links_CopyKeepsTabs(t *testing.T) {
+	engine := New(WithHighlighter(&lineHighlighter{}), WithThemes("light-theme", ""), WithLinks(true))
+	html, err := engine.RenderWithMeta("\t@[alpha](https://a.example)", "go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html, "data-code=\"\talpha\"") {
+		t.Errorf("copied code should keep its tab, got: %s", html)
+	}
+}
+
+func TestRender_FileIcons_OffUnlessAsked(t *testing.T) {
+	resolver := WithFileIconResolver(func(string) string { return `<i class="kz-file-icon">x</i>` })
+	fileOff, err := FileConfigToOptions(&FileConfig{FileIcons: new(bool)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		opts []Option
+		want bool
+	}{
+		"default":                              {nil, false},
+		"enabled":                              {[]Option{WithFileIcons(true)}, true},
+		"resolver":                             {[]Option{resolver}, true},
+		"resolver then off":                    {[]Option{resolver, WithFileIcons(false)}, false},
+		"off then resolver":                    {[]Option{WithFileIcons(false), resolver}, false},
+		"off in the config file then resolver": {append(fileOff, resolver), false},
+		"resolver then off in the config file": {append([]Option{resolver}, fileOff...), false},
+		"enabled without a resolver":           {[]Option{WithFileIcons(true), WithFileIconResolver(nil)}, true},
+	} {
+		html, err := New(append([]Option{WithHighlighter(&lineHighlighter{})}, c.opts...)...).RenderWithMeta("x", `go title="main.go"`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(html, "kz-file-icon"); got != c.want {
+			t.Errorf("%s: icon present = %v, want %v", name, got, c.want)
 		}
 	}
 }

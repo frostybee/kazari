@@ -75,7 +75,7 @@ These features need no configuration and no changes to the source site, because 
 - Editor and terminal frames with automatic detection
 - Copy, fullscreen, and wrap buttons
 - Theme toggle and dual light and dark themes
-- Language badge and file icons
+- Language badge, plus file icon slots with `fileIcons: true`
 - Line numbers and word wrap via config defaults
 - Threshold-based collapsible sections
 - Terminal comment stripping, links, and localization

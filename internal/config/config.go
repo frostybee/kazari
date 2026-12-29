@@ -99,8 +99,8 @@ type InlineMarker struct {
 
 // LinkAnnotation records the position and URL of an extracted inline link.
 type LinkAnnotation struct {
-	Start int    // character offset in cleaned text (inclusive)
-	End   int    // character offset in cleaned text (exclusive)
+	Start int // character offset in cleaned text (inclusive)
+	End   int // character offset in cleaned text (exclusive)
 	URL   string
 }
 
@@ -158,10 +158,10 @@ type BlockDefaults struct {
 type CollapseStyle int
 
 const (
-	CollapseGithub          CollapseStyle = iota // default — one-way expand, summary disappears
-	CollapseCollapsibleStart                     // re-collapsible, summary above content
-	CollapseCollapsibleEnd                       // re-collapsible, summary below content
-	CollapseCollapsibleAuto                      // auto: end if section reaches last line, else start
+	CollapseGithub           CollapseStyle = iota // default — one-way expand, summary disappears
+	CollapseCollapsibleStart                      // re-collapsible, summary above content
+	CollapseCollapsibleEnd                        // re-collapsible, summary below content
+	CollapseCollapsibleAuto                       // auto: end if section reaches last line, else start
 )
 
 // CollapsibleConfig configures threshold-based collapsible code blocks.
@@ -231,53 +231,53 @@ func (sv StyleValue) DarkValue() string {
 
 // Config holds the fully resolved engine configuration.
 type Config struct {
-	LightTheme         string
-	DarkTheme          string
-	CopyButton         bool
-	FullscreenButton   bool
-	WrapButton         bool
-	LineNumbersButton  bool
-	ThemeToggle        bool
-	FrameDetection     bool
-	FileNameExtraction bool
-	LanguageBadge      bool
-	StyleReset         bool
-	ThemedScrollbars   bool
-	ThemedSelection    bool
-	ContentExclusion   bool // Deprecated: not-content is now always present; this field is unused
-	Collapsible        *CollapsibleConfig
-	Defaults           BlockDefaults
-	LanguageDefaults   map[string]BlockDefaults
-	DarkMode           DarkModeConfig
-	TabWidth           int
-	MinContrast        float64
-	LightEditorBG      string
-	DarkEditorBG       string
-	LightMarkerBGs     *MarkerEffectiveBGs
-	DarkMarkerBGs      *MarkerEffectiveBGs
-	Minify             bool
-	CascadeLayer       string
-	LanguageAliases    map[string]string
-	CodeGroups         bool
-	TerminalDotStyle           int // DotsColored or DotsMinimal
-	TerminalCommentStripping   bool
-	MermaidPassThrough         bool
-	DataLineCount              bool
-	ThemeCSSRoot               string
-	StyleOverrides             map[string]StyleValue
-	Locale                     string
-	UIStringOverrides          map[string]string
-	UIStrings                  *locale.UIStrings
-	LangIconMode               int
-	TitleBar                   int // TitleBarAlways, TitleBarAuto, TitleBarNever
-	ToolbarButtons             int // ToolbarButtonsAlways or ToolbarButtonsHover
-	Links                      bool
-	FileIcons                  bool
-	FileIconResolver           func(string) string
-	WarningHandler             func(string)
-	OutputPanel                bool
-	OutputDefaultCollapsed     bool
-	OutputSeparator            string
+	LightTheme               string
+	DarkTheme                string
+	CopyButton               bool
+	FullscreenButton         bool
+	WrapButton               bool
+	LineNumbersButton        bool
+	ThemeToggle              bool
+	FrameDetection           bool
+	FileNameExtraction       bool
+	LanguageBadge            bool
+	StyleReset               bool
+	ThemedScrollbars         bool
+	ThemedSelection          bool
+	ContentExclusion         bool // Deprecated: not-content is now always present; this field is unused
+	Collapsible              *CollapsibleConfig
+	Defaults                 BlockDefaults
+	LanguageDefaults         map[string]BlockDefaults
+	DarkMode                 DarkModeConfig
+	TabWidth                 int
+	MinContrast              float64
+	LightEditorBG            string
+	DarkEditorBG             string
+	LightMarkerBGs           *MarkerEffectiveBGs
+	DarkMarkerBGs            *MarkerEffectiveBGs
+	Minify                   bool
+	CascadeLayer             string
+	LanguageAliases          map[string]string
+	CodeGroups               bool
+	TerminalDotStyle         int // DotsColored or DotsMinimal
+	TerminalCommentStripping bool
+	MermaidPassThrough       bool
+	DataLineCount            bool
+	ThemeCSSRoot             string
+	StyleOverrides           map[string]StyleValue
+	Locale                   string
+	UIStringOverrides        map[string]string
+	UIStrings                *locale.UIStrings
+	LangIconMode             int
+	TitleBar                 int // TitleBarAlways, TitleBarAuto, TitleBarNever
+	ToolbarButtons           int // ToolbarButtonsAlways or ToolbarButtonsHover
+	Links                    bool
+	FileIcons                bool
+	FileIconResolver         func(string) string
+	WarningHandler           func(string)
+	OutputPanel              bool
+	OutputDefaultCollapsed   bool
+	OutputSeparator          string
 }
 
 // DefaultConfig returns the engine configuration with all documented defaults.
@@ -308,11 +308,11 @@ func DefaultConfig() *Config {
 			Kind:     DarkModeSelectorKind,
 			Selector: ".dark",
 		},
-		TabWidth:        2,
-		MinContrast:     5.5,
-		Minify:          true,
-		CascadeLayer:     "kazari",
-		LanguageAliases:  nil,
+		TabWidth:                 2,
+		MinContrast:              5.5,
+		Minify:                   true,
+		CascadeLayer:             "kazari",
+		LanguageAliases:          nil,
 		TerminalDotStyle:         DotsColored,
 		TitleBar:                 TitleBarAuto,
 		ToolbarButtons:           ToolbarButtonsHover,
@@ -321,7 +321,7 @@ func DefaultConfig() *Config {
 		DataLineCount:            true,
 		ThemeCSSRoot:             ":root",
 		Locale:                   "en-US",
-		FileIcons:                true,
+		FileIcons:                false,
 	}
 }
 
@@ -330,11 +330,11 @@ type BlockOptions struct {
 	Lang            string
 	Title           string
 	Theme           string
-	Frame           *int  // nil = use default
-	TitleBar        *int  // nil = use engine default
-	LineNumbers     *bool // nil = use default
-	StartLineNumber *int  // nil = use default (1)
-	Wrap            *bool // nil = use default
+	Frame           *int   // nil = use default
+	TitleBar        *int   // nil = use engine default
+	LineNumbers     *bool  // nil = use default
+	StartLineNumber *int   // nil = use default (1)
+	Wrap            *bool  // nil = use default
 	PreserveIndent  *bool  // nil = use default
 	HangingIndent   *int   // nil = use default
 	WithOutput      *bool  // nil = not specified
@@ -355,11 +355,11 @@ type ResolvedBlock struct {
 	Wrap            bool
 	PreserveIndent  bool
 	HangingIndent   int
-	RawCode       string // code for copy button (post file-name extraction)
-	LineMarkers   []LineMarker
-	InlineMarkers []InlineMarker
-	Links         [][]LinkAnnotation // per-line link annotations (indexed by line)
-	FocusLines    []LineRange
+	RawCode         string // code for copy button (post file-name extraction)
+	LineMarkers     []LineMarker
+	InlineMarkers   []InlineMarker
+	Links           [][]LinkAnnotation // per-line link annotations (indexed by line)
+	FocusLines      []LineRange
 	// Per-block theme override state (populated when Theme is set)
 	ThemeOverrideStyle string              // inline --kz-ovl-*/--kz-ovd-* declarations for the wrapper
 	LightEditorBG      string              // editor BG for unmarked-line contrast (override light)
@@ -367,11 +367,11 @@ type ResolvedBlock struct {
 	LightMarkerBGs     *MarkerEffectiveBGs // marker compositing against the override light BG
 	DarkMarkerBGs      *MarkerEffectiveBGs // marker compositing against the override dark BG
 	// Collapse state (populated by collapsible.ResolveCollapse)
-	CollapseThreshold  bool
-	CollapseRanges     []CollapseRange
-	CollapseSegments   []PreviewSegment
-	CollapseBeyondCap  int // marked lines beyond 2× preview cap (for badge)
-	CollapseConfig     *CollapsibleConfig
+	CollapseThreshold bool
+	CollapseRanges    []CollapseRange
+	CollapseSegments  []PreviewSegment
+	CollapseBeyondCap int // marked lines beyond 2× preview cap (for badge)
+	CollapseConfig    *CollapsibleConfig
 	// Output panel state (populated by preprocess when withOutput is active)
 	WithOutput      bool
 	OutputCollapsed bool

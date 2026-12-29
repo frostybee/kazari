@@ -316,3 +316,29 @@ func TestGenerate_LineNumbersButtonConditional(t *testing.T) {
 		}
 	}
 }
+
+// These rules only show their effect in a browser, so this guards against
+// losing them by accident.
+func TestGenerate_DisplayFixRules(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.CodeGroups = true
+	cfg.FileIcons = true
+	cfg.Minify = false
+	css := Generate(cfg, theme.ThemeColors{EditorBG: "#ffffff", EditorFG: "#111111"}, theme.ThemeColors{EditorBG: "#000000", EditorFG: "#eeeeee"})
+	for name, want := range map[string]string{
+		"group tab color":        "color: var(--kz-group-tab-fg, var(--kz-editor-fg));",
+		"inline marker color":    "color: inherit;",
+		"icon grows for emoji":   "min-width: min-content;",
+		"icon keeps its size":    "box-sizing: content-box !important;",
+		"collapse bar corners":   ".kazari-block .kz-collapse-bar:has(~ .kz-output)",
+		"tooltip stays on page":  ".kz-toolbar-right > [data-tooltip]:last-of-type::after",
+		"terminal title padding": "padding-inline: 0.5rem;",
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("%s: missing %q", name, want)
+		}
+	}
+	if strings.Contains(css, "--kz-group-tab-fg: inherit") {
+		t.Error("the tab color default would block the fallback")
+	}
+}

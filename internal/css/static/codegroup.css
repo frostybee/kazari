@@ -16,7 +16,7 @@
 .kazari-block .kz-group-tabs button[role="tab"] {
   padding: var(--kz-group-tab-padding);
   background: var(--kz-group-tab-bg);
-  color: var(--kz-group-tab-fg);
+  color: var(--kz-group-tab-fg, var(--kz-editor-fg));
   border: none;
   border-bottom: 2px solid transparent;
   cursor: pointer;

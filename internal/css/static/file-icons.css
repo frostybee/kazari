@@ -8,7 +8,12 @@
    it to the content box keeps the padding as separator spacing only. */
 .kazari-block .kz-file-icon {
   display: inline-block;
+  /* The separator pads this box, so a border-box reset would take that padding
+     out of the icon. Without !important, an unlayered reset beats this layer. */
+  box-sizing: content-box !important;
   width: var(--kz-file-icon-size);
+  /* An emoji is wider than the slot. Growing keeps it off the title. */
+  min-width: min-content;
   height: var(--kz-file-icon-size);
   margin: var(--kz-file-icon-margin);
   opacity: var(--kz-file-icon-opacity);

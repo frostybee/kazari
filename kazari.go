@@ -42,11 +42,11 @@ type Engine struct {
 
 // overrideEntry caches the resolved state for one theme= override string.
 type overrideEntry struct {
-	style        string
+	style         string
 	lightEditorBG string
 	darkEditorBG  string
-	lightBGs     *config.MarkerEffectiveBGs
-	darkBGs      *config.MarkerEffectiveBGs
+	lightBGs      *config.MarkerEffectiveBGs
+	darkBGs       *config.MarkerEffectiveBGs
 }
 
 // New creates a new Engine with the given options.
@@ -55,6 +55,13 @@ func New(opts ...Option) *Engine {
 
 	for _, opt := range opts {
 		opt(b)
+	}
+
+	// An explicit choice wins over the resolver, whatever the option order.
+	if b.fileIcons != nil {
+		b.cfg.FileIcons = *b.fileIcons
+	} else if b.cfg.FileIconResolver != nil {
+		b.cfg.FileIcons = true
 	}
 
 	e := &Engine{
@@ -219,11 +226,15 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 	} else {
 		if resolved.Lang == "diff" && resolved.DiffLang != "" {
 			stripped, diffMarkers := diff.ProcessDiffBlock(code)
+			link.ShiftForPrefix(resolved.Links, code, stripped)
 			code = stripped
 			resolved.Lang = resolved.DiffLang
 			resolved.LineMarkers = append(resolved.LineMarkers, diffMarkers...)
 		}
 
+		if e.expandsTabs(resolved.Lang) {
+			link.ShiftForTabs(resolved.Links, code, e.cfg.TabWidth)
+		}
 		lines, err := e.tokenize(code, resolved.Lang, resolved.Theme)
 		if err != nil {
 			return "", err

@@ -16,7 +16,7 @@ func (e *Engine) tokenize(code, lang, themeOverride string) ([]render.TokenLine,
 		return plaintextLines(code), nil
 	}
 
-	if e.cfg.TabWidth > 0 {
+	if e.expandsTabs(lang) {
 		code = expandTabs(code, e.cfg.TabWidth)
 	}
 
@@ -31,6 +31,12 @@ func (e *Engine) tokenize(code, lang, themeOverride string) ([]render.TokenLine,
 		return nil, err
 	}
 	return lines, nil
+}
+
+// expandsTabs reports whether tokenize replaces tabs with spaces. Blocks
+// without a language keep their tabs.
+func (e *Engine) expandsTabs(lang string) bool {
+	return e.hl != nil && lang != "" && e.cfg.TabWidth > 0
 }
 
 func (e *Engine) tokenizeThemes(code, lang, lightTheme, darkTheme string) ([]render.TokenLine, error) {
