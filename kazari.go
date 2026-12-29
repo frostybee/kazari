@@ -221,7 +221,7 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 	}
 
 	if resolved.Lang == "diff" && resolved.DiffLang != "" {
-		code = applyDiffPrefixes(code, resolved)
+		code = e.applyDiffPrefixes(code, resolved)
 	}
 
 	lineCount := strings.Count(code, "\n") + 1
@@ -270,10 +270,12 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 }
 
 // applyDiffPrefixes turns the prefixes of a diff into line markers and returns
-// the code without them. The block then has the language of the code.
-func applyDiffPrefixes(code string, resolved *config.ResolvedBlock) string {
+// the code without them. The block then has the language of the code, and its
+// copy button copies the new code.
+func (e *Engine) applyDiffPrefixes(code string, resolved *config.ResolvedBlock) string {
 	stripped, diffMarkers := diff.ProcessDiffBlock(code)
 	link.ShiftForPrefix(resolved.Links, code, stripped)
+	resolved.RawCode = e.copyText(diff.NewCode(code, stripped), resolved.Frame)
 	resolved.Lang = resolved.DiffLang
 	// Diff markers count lines from 1. The renderer uses the displayed line
 	// numbers.
@@ -348,9 +350,14 @@ func updateLineRanges(resolved *config.ResolvedBlock, update func([]config.LineR
 // preprocess prepares the code for highlighting. It also returns the numbers
 // of the lines that it removed for the title.
 func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) (string, []int) {
+	codeLang := resolved.Lang
+	if codeLang == "diff" && resolved.DiffLang != "" {
+		codeLang = resolved.DiffLang
+	}
+
 	var removedLines []int
 	if e.cfg.FileNameExtraction && resolved.Title == "" {
-		title, modified, removed := frame.SplitFileName(code, resolved.Lang)
+		title, modified, removed := frame.SplitFileName(code, codeLang)
 		if title != "" {
 			resolved.Title = title
 			code = modified
@@ -363,9 +370,10 @@ func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) (string
 	}
 
 	if resolved.Frame == config.FrameAuto {
-		if e.cfg.FrameDetection {
+		if e.cfg.FrameDetection && len(removedLines) == 0 {
 			resolved.Frame = frame.DetectFrameType(code, resolved.Lang, resolved.Frame)
 		} else {
+			// A file name comment that became the title marks the code as a file.
 			resolved.Frame = config.FrameCode
 		}
 	}
@@ -378,14 +386,19 @@ func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) (string
 	// must not include it.
 	code = strings.TrimRight(code, "\n")
 
-	resolved.RawCode = code
-	if resolved.Frame == config.FrameTerminal && e.cfg.TerminalCommentStripping {
+	resolved.RawCode = e.copyText(code, resolved.Frame)
+	return code, removedLines
+}
+
+// copyText returns what the copy button copies for the given code.
+func (e *Engine) copyText(code string, frameType int) string {
+	if frameType == config.FrameTerminal && e.cfg.TerminalCommentStripping {
 		// A block of nothing but comments is meant to be copied as it is.
 		if commands := frame.StripTerminalComments(code); strings.TrimSpace(commands) != "" {
-			resolved.RawCode = commands
+			return commands
 		}
 	}
-	return code, removedLines
+	return code
 }
 
 func (e *Engine) splitOutputSection(code string, resolved *config.ResolvedBlock) string {

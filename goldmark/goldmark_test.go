@@ -453,3 +453,16 @@ func TestCodeGroup_LabelWithoutLanguage(t *testing.T) {
 		}
 	}
 }
+
+func TestCodeGroup_MarkdownHeadingIsNotATabLabel(t *testing.T) {
+	md := ":::code-group\n\n```markdown\n# README.md\n```\n\n```diff lang=\"md\"\n # NOTES.md\n+text\n```\n\n:::\n"
+	html := renderMarkdown(t, newTestEngine(), md, true)
+	for _, label := range []string{">README.md</button>", ">NOTES.md</button>"} {
+		if strings.Contains(html, label) {
+			t.Errorf("found the tab label %s in:\n%s", label, html)
+		}
+	}
+	if !strings.Contains(html, ">Markdown</button>") {
+		t.Errorf("the first tab must be labeled with its language:\n%s", html)
+	}
+}

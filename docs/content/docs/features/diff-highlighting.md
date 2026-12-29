@@ -68,19 +68,38 @@ Any language supported by the configured highlighter can be used with `lang=`:
 
 Two conditions activate hybrid mode: the language must be `diff` AND `lang=` must specify the original language. The preprocessor runs before syntax highlighting:
 
-1. Strips the `+`, `-`, or leading space prefix from each line
+1. Strips the `+`, `-`, or leading space prefix from each line, and keeps changed lines aligned with the lines around them
 2. Generates `ins` line markers for `+` lines and `del` markers for `-` lines
 3. Passes the stripped code to the highlighter using the `lang=` language
 
-Lines with no recognized prefix (not starting with `+`, `-`, or space) pass through unchanged. Empty lines are kept as-is. If the prefix is `"+ "` (with a space), both characters are stripped. If it is `"+foo"` (no space), only the `+` is stripped.
+Lines with no recognized prefix (not starting with `+`, `-`, or space) pass through unchanged. Empty lines are kept as-is.
 
-After processing, the block effectively becomes the underlying language. The toolbar badge, `data-language` attribute, and language detection all reflect the swapped language.
+### Space after the prefix
+
+Patches from `git diff` use one column for the prefix, so any space after it is indentation. In a diff written by hand, `+ foo` often means `foo`. Kazari looks at the whole block to tell the two apart:
+
+| Block | Removed from each line |
+|---|---|
+| Patch from `git diff` | The prefix only |
+| At least one space after every prefix, and exactly one on the least indented line | The prefix and one space |
+| Even indentation on unchanged lines, and one more space on all changed lines | The prefix, and one space on changed lines |
+| Unchanged lines that do not start with a space | The prefix, and one space after `+` or `-` if there is one |
+
+The last kind of block does not show where its code starts, so its lines can be out of line. Start unchanged lines with a space to avoid that.
+
+## Copying
+
+The copy button copies the code as it is after the change: without prefixes, removed lines, and patch headers such as `@@ -1,2 +1,2 @@`. If a block has only removed lines, it copies those lines without their prefixes. `BlockInfo.RawCode` in [post-render callbacks](/plugins/post-render-callbacks/) holds the same text.
+
+## After processing
+
+The block effectively becomes the underlying language. The toolbar badge, `data-language` attribute, and language detection all reflect the swapped language.
 
 The `+`/`-` indicators in the rendered output are CSS `::before` pseudo-elements on `.kz-code`, driven by the `--kz-ins-indicator` and `--kz-del-indicator` variables. No diff-specific CSS or JavaScript exists. Diff highlighting reuses the [line marker](/features/line-markers/) infrastructure entirely.
 
 ## Plain diff mode
 
-Without `lang=`, a `diff` block renders as plain diff syntax with no Kazari marker classes. The raw `+`/`-` prefixes stay in the code and are tokenized by the highlighter's TextMate diff grammar. The block gets theme-colored text via diff scopes (headers, hunks, added/removed lines) but no green/red marker backgrounds or `+`/`-` CSS indicators.
+Without `lang=`, a `diff` block renders as plain diff syntax with no Kazari marker classes. The raw `+`/`-` prefixes stay in the code and are tokenized by the highlighter's TextMate diff grammar. The block gets theme-colored text via diff scopes (headers, hunks, added/removed lines) but no green/red marker backgrounds or `+`/`-` CSS indicators. The copy button copies the diff as written.
 
 ## Combined with explicit markers
 

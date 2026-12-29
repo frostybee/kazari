@@ -207,7 +207,11 @@ func deriveTabLabel(block *ast.FencedCodeBlock, source []byte) string {
 
 	// 2. Check for file name in code.
 	code := extractCode(block, source)
-	if title, _ := frame.ExtractFileName(code, lang); title != "" {
+	codeLang := lang
+	if lang == "diff" && parsed.DiffLang != "" {
+		codeLang = parsed.DiffLang
+	}
+	if title, _ := frame.ExtractFileName(code, codeLang); title != "" {
 		return title
 	}
 

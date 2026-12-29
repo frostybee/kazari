@@ -16,6 +16,10 @@ var terminalLanguages = map[string]bool{
 	"sh": true, "shell": true, "shellscript": true, "shellsession": true, "zsh": true,
 }
 
+// markdownLanguages are the languages in which a line that starts with # is a
+// heading, except in frontmatter.
+var markdownLanguages = map[string]bool{"markdown": true, "md": true, "mdx": true}
+
 var knownExtensions = map[string]bool{
 	".go": true, ".js": true, ".ts": true, ".jsx": true, ".tsx": true,
 	".py": true, ".rb": true, ".rs": true, ".c": true, ".h": true,
@@ -71,6 +75,7 @@ func ExtractFileName(code, lang string) (string, string) {
 // of the removed lines, counted from 1 in ascending order.
 func SplitFileName(code, lang string) (string, string, []int) {
 	lines := strings.Split(code, "\n")
+	isMarkdown := markdownLanguages[strings.ToLower(lang)]
 	limit := 4
 	if len(lines) < limit {
 		limit = len(lines)
@@ -78,6 +83,9 @@ func SplitFileName(code, lang string) (string, string, []int) {
 
 	for i := 0; i < limit; i++ {
 		trimmed := strings.TrimSpace(lines[i])
+		if isMarkdown && strings.HasPrefix(trimmed, "#") && !inFrontmatter(lines, i) {
+			continue
+		}
 		if title := extractFromComment(trimmed); title != "" {
 			removed := fileNameLines(lines, i)
 			kept := make([]string, 0, len(lines))
@@ -91,6 +99,18 @@ func SplitFileName(code, lang string) (string, string, []int) {
 	}
 
 	return "", code, nil
+}
+
+// inFrontmatter reports whether the line at the given index is inside a
+// frontmatter block at the top of the code.
+func inFrontmatter(lines []string, index int) bool {
+	delim := strings.TrimSpace(lines[0])
+	if index == 0 || (delim != "---" && delim != "+++") {
+		return false
+	}
+	return !slices.ContainsFunc(lines[1:index], func(line string) bool {
+		return strings.TrimSpace(line) == delim
+	})
 }
 
 // fileNameLines returns the numbers of the lines that go away with the file

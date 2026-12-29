@@ -101,7 +101,7 @@ type BlockInfo struct {
 }
 ```
 
-Metadata about a rendered code block, passed to every `WithPostRender` callback. `RawCode` is the original source before any processing. `Meta` is the raw meta string from the fence info line. See [Post-Render Callbacks](/plugins/post-render-callbacks/) for usage.
+Metadata about a rendered code block, passed to every `WithPostRender` callback. `RawCode` is the text that the copy button copies. `Meta` is the raw meta string from the fence info line. See [Post-Render Callbacks](/plugins/post-render-callbacks/) for usage.
 
 ### `CollapseOptions`
 

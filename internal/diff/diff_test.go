@@ -118,3 +118,26 @@ func TestProcessDiffBlock_LineNumbers(t *testing.T) {
 		}
 	}
 }
+
+func TestProcessDiffBlock_Alignment(t *testing.T) {
+	tests := []struct{ name, code, want string }{
+		{"git with four spaces", " func a() {\n-    x := 1\n+    x := 2\n     y := 3\n }", "func a() {\n    x := 1\n    x := 2\n    y := 3\n}"},
+		{"git with two spaces", " const c = {\n-  port: 3000,\n+  port: 8080,\n   host: 1,\n };", "const c = {\n  port: 3000,\n  port: 8080,\n  host: 1,\n};"},
+		{"space after every sign", "  a {\n-   x: 1\n+   x: 2\n    y: 1\n  }", "a {\n  x: 1\n  x: 2\n  y: 1\n}"},
+		{"space after the signs only", " f() {\n+   x\n   y\n }", "f() {\n  x\n  y\n}"},
+		{"odd indentation", " /**\n- * a\n+ * b\n  * c\n  */", "/**\n * a\n * b\n * c\n */"},
+		{"tabs", " f {\n+\tx\n \ty\n }", "f {\n\tx\n\ty\n}"},
+		{"only signs", "+a\n+  b", "a\n  b"},
+		{"only signs with a space", "+ a\n+   b\n+", "a\n  b\n"},
+		{"blank changed line", " a {\n+\n+  b\n }", "a {\n\n  b\n}"},
+		{"context without a space", "{\n+ \"a\": 1,\n  \"b\": 2\n}", "{\n\"a\": 1,\n \"b\": 2\n}"},
+		{"patch headers", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n f {\n-  a\n+  b\n }", "-- a/x\n++ b/x\n@@ -1 +1 @@\nf {\n  a\n  b\n}"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got, _ := ProcessDiffBlock(tt.code); got != tt.want {
+				t.Errorf("got  %q\nwant %q", got, tt.want)
+			}
+		})
+	}
+}

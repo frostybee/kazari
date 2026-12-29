@@ -116,6 +116,28 @@ languageDefaults:
 
 Language defaults override engine defaults for matching blocks. When a code block's language matches a key, all five properties from that entry replace the engine defaults for that block. Non-matching blocks fall through to engine defaults unchanged.
 
+A property that an entry leaves out does not follow the engine defaults. It is turned off: `wrap`, `lineNumbers`, and `preserveIndent` become `false`, `hangingIndent` becomes `0`, and `frame` becomes `auto`. The same applies to `WithLanguageDefaults`.
+
+```yaml
+defaults:
+  wrap: true
+  lineNumbers: true
+languageDefaults:
+  "go":
+    frame: "code"
+```
+
+Go blocks here have no word wrap and no line numbers, although `defaults` turns both on. To keep them, repeat them in the entry:
+
+```yaml
+languageDefaults:
+  "go":
+    frame: "code"
+    wrap: true
+    lineNumbers: true
+    preserveIndent: true
+```
+
 When multiple comma-separated keys could match the same language, keys are sorted alphabetically and the first match wins.
 
 ## Layer 3: Per-block overrides

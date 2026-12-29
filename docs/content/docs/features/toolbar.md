@@ -26,6 +26,8 @@ After a successful copy, a checkmark icon and "Copied!" tooltip appear for 2 sec
 
 For terminal frames, `WithTerminalCommentStripping(true)` (the default) excludes lines starting with `#` from the copied text, so the reader can paste commands directly. See [Terminal Comment Stripping](/features/terminal-comment-stripping/) for details.
 
+For `diff` blocks with `lang=`, the button copies only the new code. See [Copying](/features/diff-highlighting/#copying).
+
 On frameless blocks (`frame=none`), the copy button floats in the top-right corner, and is always visible by default. With `toolbarButtons: always`, it appears on hover and keyboard focus, and is always visible on touch devices. It is hidden in print.
 
 ## Fullscreen button

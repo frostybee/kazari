@@ -82,4 +82,5 @@ Stripping is enabled by default. There is no per-block meta string override. It 
 - Inline `#` after content (e.g., `echo hello # note`) is preserved. Only full-line comments are stripped.
 - Indented comments (e.g., `  # step 2`) are also stripped.
 - There is no `#!` shebang exception in the stripping logic. However, shebang lines force auto-detection to editor frame, so stripping does not trigger under normal usage. Explicit `frame="terminal"` on code containing `#!/bin/bash` would strip the shebang line from the copy payload.
+- A block that starts with a file name comment such as `# deploy.sh` gets an editor frame, so its other comments are copied. Set `frame="terminal"` to strip them.
 - Stripping also affects `BlockInfo.RawCode` passed to post-render callbacks registered via `WithPostRender`.

@@ -149,11 +149,13 @@ Kazari scans the first 4 lines for a comment containing a file path. Recognized 
 | Style | Example |
 |---|---|
 | Line comment (`//`) | `// main.go` |
-| Hash comment (`#`) | `# deploy.sh` |
+| Hash comment (`#`), except in Markdown | `# deploy.sh` |
 | HTML comment | `<!-- index.html -->` |
 | Block comment (`/* */`) | `/* styles.css */` |
 
 Shebangs (`#!/bin/bash`) are not treated as filename comments. Optional label prefixes (`file name:`, `filename:`, `example:`) are stripped automatically.
+
+In `markdown`, `md`, and `mdx` blocks, a line that starts with `#` is a heading, so it stays in the code. Use `<!-- README.md -->` or `title=` to set the title. A `#` comment inside frontmatter at the top of the block still counts as a file name.
 
 A comment is accepted as a filename when it has a recognized file extension (~70 supported), matches a special basename (`makefile`, `dockerfile`, `rakefile`, `gemfile`, `procfile`), is a dotfile (`.env`, `.gitignore`), or is a relative path (`./cmd/run`). Comments containing `://` (URLs) or spaces (sentences) are rejected, and so are comments that stand for omitted code (`// ...`).
 
@@ -219,7 +221,7 @@ With the default [`toolbarButtons: hover`](/features/toolbar/#button-visibility)
 
 ### Pipeline order
 
-File name extraction runs before frame auto-detection. A bash block with a filename comment (like `# deploy.sh`) first gets its title extracted, then the file indicator check assigns an editor frame instead of a terminal frame.
+File name extraction runs before frame auto-detection. A shell block with a filename comment (like `# deploy.sh`) gets its title from the comment and an editor frame instead of a terminal frame, because the comment marks the code as a file. Set `frame="terminal"` on the block or as a language default to keep the terminal frame.
 
 ## Terminal dot styles
 

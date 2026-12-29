@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **File icons are off by default:** Kazari no longer adds an empty icon slot before the title of editor blocks, which showed as a gap on sites that did not fill it. If your stylesheet fills `.kz-file-icon`, set `fileIcons: true` in the config file, or pass `WithFileIcons(true)`, to keep your icons. Setting `WithFileIconResolver` turns file icons on, unless `fileIcons: false` or `WithFileIcons(false)` turns them off.
 - **Clearer expand button on collapsed blocks:** The button now sits over the last faded lines instead of in an empty row below them, and says how many lines are hidden, such as "Show 24 more lines". It has an arrow, a solid background, and more contrast, in colors taken from the code theme. "Show less" stays below the open code. A custom button text (`expandButtonText`, `ExpandButtonText`, or the `collapse.expand` UI string) is kept without a line count, and now also shows on the toolbar chevron. The new texts are translated for the bundled locales; override them with the `collapse.expand.singular`, `collapse.expand.plural`, and `collapse.expand.highlighted` UI string keys. The `--kz-collapse-btn-*` variables work as before, with new defaults, and `--kz-collapse-btn-icon` sets the arrow.
 - **Shorter title bars:** Editor and terminal title bars now have the same height, 35px instead of 43px and 51px. Their buttons are slightly smaller, except on touch screens, where the bar is 39px. To add space, set `--kz-toolbar-padding` and `--kz-terminal-header-padding`, which now default to `0.125rem 1rem`.
+- **Headings in Markdown blocks:** In `markdown`, `md`, and `mdx` blocks, a first line such as `# README.md` stays in the code instead of becoming the title. Code group tabs no longer use it as their label. Use `<!-- README.md -->` or `title=` to set a title.
+- **Copying `diff` blocks with `lang=`:** The copy button now copies only the new code, without `+` and `-` signs, removed lines, and patch headers. If a block has only removed lines, it copies those. `BlockInfo.RawCode` holds the same text. Plain `diff` blocks are still copied as written.
+- **Shell blocks with a file name comment:** A block that starts with a comment such as `# deploy.sh` now gets an editor frame, as documented, and its other comments are copied. Set `frame=terminal` on the block or as a language default to keep the terminal frame.
+- **Alignment in `diff` blocks with `lang=`:** Added and removed lines now line up with the unchanged lines around them. Before, code indented with spaces moved one column to the left on changed lines.
 
 ### Fixed
 
@@ -61,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Copying comment-only terminal blocks:** The copy button now copies a terminal block in which every line starts with `#`, such as root prompts. Before, it did nothing.
 - **Wrap button indentation:** Lines wrapped with the toolbar button now keep their indentation, as in blocks that start with `wrap`.
 - **Links and markers inside words:** A link shows one external link icon, a highlight that starts or ends inside a word has no seams, and a regex that matches empty text no longer draws empty boxes.
+- **Emoji file icons:** An emoji icon is now level with the title instead of a few pixels below it.
+- **Scrollbar of collapsed blocks:** The fade at the end of a collapsed block no longer covers the horizontal scrollbar.
 
 ## [1.2.2] - 2026-12-24
 

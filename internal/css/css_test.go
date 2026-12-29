@@ -335,6 +335,8 @@ func TestGenerate_DisplayFixRules(t *testing.T) {
 		"solid expand button":    "linear-gradient(var(--kz-collapse-btn-bg) 0 0), var(--kz-collapse-gradient-end)",
 		"tooltip stays on page":  ".kz-toolbar-right > [data-tooltip]:last-of-type::after",
 		"terminal title padding": "padding-inline: 0.5rem;",
+		"fade above scrollbar":   "bottom: var(--kz-code-padding-block);",
+		"icon centers an emoji":  ".kazari-block .kz-file-icon {\n  display: inline-flex;\n  align-items: center;",
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("%s: missing %q", name, want)

@@ -190,6 +190,8 @@ languageDefaults:
 
 Each language group accepts the same five fields as `defaults`. Language defaults override engine defaults but are overridden by per-block meta strings.
 
+A field that an entry leaves out is turned off instead of following `defaults`. For example, `wrap: true` under `defaults` has no effect on Go blocks if the `"go"` entry sets only `lineNumbers`. Repeat every field that you want to keep. See [Language defaults](/getting-started/configuration-layers/#layer-2-language-defaults) for an example.
+
 ## Collapsible
 
 Setting any `collapsible` field enables collapsible sections. When a `collapsible` section is present in the config file, unset subfields use these defaults:

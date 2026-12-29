@@ -6,13 +6,14 @@
 
 .kazari-block .kz-collapse-gradient {
     position: absolute;
-    bottom: 0;
+    /* Covers the last two lines of code. It ends above the bottom padding, so
+       the scrollbar of long lines stays visible. */
+    bottom: var(--kz-code-padding-block);
     left: 0;
     right: 0;
-    /* The bottom padding plus the last two lines of code. */
     font-size: var(--kz-font-size);
     line-height: var(--kz-line-height);
-    height: calc(var(--kz-code-padding-block) + 2lh);
+    height: 2lh;
     background: linear-gradient(
         to bottom,
         var(--kz-collapse-gradient-start),
@@ -56,11 +57,12 @@
     pointer-events: none;
 }
 .kazari-block.kz-collapsed .kz-collapse-btn {
-    margin-bottom: 0.5rem;
+    /* Clears the scrollbar of long lines. */
+    margin-bottom: 0.75rem;
     pointer-events: auto;
 }
 /* The code is then what closes the block, unless an output panel follows. */
-.kazari-block.kz-collapsed .kz-collapse-content:not(:has(~ .kz-output)) > :is(pre, .kz-collapse-gradient) {
+.kazari-block.kz-collapsed .kz-collapse-content:not(:has(~ .kz-output)) > pre {
     border-bottom-left-radius: var(--kz-radius);
     border-bottom-right-radius: var(--kz-radius);
 }

@@ -62,7 +62,7 @@ md := goldmark.New(
 
 Register `CodeGroups(engine)` during setup, before the engine is used for rendering. `EnableCodeGroups()` mutates the engine configuration without synchronization, so calling it concurrently with active `Convert()` calls is not safe.
 
-Tab labels are derived in priority order: explicit `title=` meta attribute, then extracted filename comment from the first line of code, then capitalized language name, then `"Code"` as a fallback. See the [Code Groups](/features/code-groups/) page for the full `:::code-group` syntax, tab behavior, `sync=` attribute, and keyboard navigation.
+Tab labels are derived in priority order: explicit `title=` meta attribute, then extracted [filename comment](/features/frames-and-titles/#file-name-extraction), then capitalized language name, then `"Code"` as a fallback. See the [Code Groups](/features/code-groups/) page for the full `:::code-group` syntax, tab behavior, `sync=` attribute, and keyboard navigation.
 
 ## CSS and JS injection
 

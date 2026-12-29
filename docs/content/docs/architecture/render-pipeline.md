@@ -30,13 +30,13 @@ The cascade produces a fully resolved block with all layout properties settled. 
 
 Windows line endings (CRLF) are first converted to LF. Four steps then run in a fixed order on the source code. Each step may mutate the code string and the resolved block.
 
-**1. File name extraction** (`internal/frame/frame.go`). If `WithFileNameExtraction` is enabled and the block has no title, the first line is inspected for a filename comment pattern (e.g., `// main.go` or `# config.toml`). If found, the filename becomes the title and that line is removed from the code. Line markers, focus lines, and collapse ranges move with the lines they were written for, unless the block sets `startLineNumber`.
+**1. File name extraction** (`internal/frame/frame.go`). If `WithFileNameExtraction` is enabled and the block has no title, the first four lines are inspected for a filename comment pattern (e.g., `// main.go` or `# config.toml`). Headings in Markdown blocks do not count. If found, the filename becomes the title and that line is removed from the code. Line markers, focus lines, and collapse ranges move with the lines they were written for, unless the block sets `startLineNumber`.
 
 **2. Link extraction** (`internal/link/link.go`). If `WithLinks` is enabled, `@[text](url)` annotations are scanned and removed from the code. The extracted link positions are stored for re-injection during token rendering.
 
-**3. Frame detection.** If the frame is set to `FrameAuto` and `WithFrameDetection` is enabled, the language and code content determine whether the block gets an editor frame or a terminal frame. Shell languages (`bash`, `sh`, `zsh`, `powershell`, etc.) receive a terminal frame. When detection is disabled, `FrameAuto` falls back to `FrameCode`.
+**3. Frame detection.** If the frame is set to `FrameAuto` and `WithFrameDetection` is enabled, the language and code content determine whether the block gets an editor frame or a terminal frame. Shell languages (`bash`, `sh`, `zsh`, `powershell`, etc.) receive a terminal frame, unless the title came from a filename comment. When detection is disabled, `FrameAuto` falls back to `FrameCode`.
 
-**4. Raw code snapshot.** Newlines at the end of the code are removed. The preprocessed code is saved as the copy-button source text. If the resolved frame is `FrameTerminal` and `WithTerminalCommentStripping` is enabled, shell comments are stripped from this snapshot (but preserved in the highlighted output).
+**4. Raw code snapshot.** Newlines at the end of the code are removed. The preprocessed code is saved as the copy-button source text. If the resolved frame is `FrameTerminal` and `WithTerminalCommentStripping` is enabled, shell comments are stripped from this snapshot (but preserved in the highlighted output). For `diff` blocks with `lang=`, the snapshot is replaced with the new code once the prefixes are stripped.
 
 ## Diff prefixes
 
