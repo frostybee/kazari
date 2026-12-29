@@ -23,7 +23,9 @@ func ThemeToggleCSS(cfg *config.Config, light, dark ThemeColors) string {
 	sb.WriteString(".kazari-block[data-kz-theme] { --kz-terminal-bg: var(--kz-editor-bg); --kz-terminal-titlebar-bg: var(--kz-toolbar-bg); }\n")
 
 	sb.WriteString(tokenSwitchRule(".kazari-block[data-kz-theme=\"dark\"]", "--sd", "--sdbg"))
+	sb.WriteString(defaultColorRule(".kazari-block[data-kz-theme=\"dark\"]", "--kz-fg-dark"))
 	sb.WriteString(tokenSwitchRule(".kazari-block[data-kz-theme=\"light\"]", "--sl", "--slbg"))
+	sb.WriteString(defaultColorRule(".kazari-block[data-kz-theme=\"light\"]", "--kz-fg-light"))
 
 	// kz-themed + force-dark: remap override dark vars onto kz-* names.
 	sb.WriteString(themedToggleDarkRule(cfg))

@@ -102,9 +102,9 @@ The `<pre><code>` element contains one `<div class="kz-line">` per source line. 
 
 ## Token rendering
 
-Each token within a line is rendered as a `<span>` with inline CSS custom properties encoding its colors and styles.
+Tokens are rendered as `<span>` elements with inline CSS custom properties encoding their colors and styles. Neighboring tokens with the same style share one span, and text in the block's most common color has none: it inherits that color from `<code>`, which carries it as `--kz-fg-light` and `--kz-fg-dark`.
 
-**Style properties.** The `buildTokenStyle` function (`internal/render/render_lines.go`) emits only the properties that differ from defaults:
+**Style properties.** The `buildTokenStyle` function (`internal/render/render_tokens.go`) emits only the properties that differ from defaults:
 
 | Property | Purpose |
 |----------|---------|
@@ -168,7 +168,7 @@ Language routing
                             ├── kz-gutter (line number)
                             └── kz-code
                                   ├── renderAnnotatedToken (markers/links)
-                                  └── renderToken → <span style="--sl:...">
+                                  └── renderTokens → <span style="--sl:..."> or plain text
               |
               v
       postRenders[]  → each callback(html, BlockInfo) → modified html

@@ -43,7 +43,7 @@ The light and dark tokenizers do not always produce tokens with identical bounda
 
 ## The `--sl` and `--sd` inline variables
 
-Each span in the rendered HTML carries both theme colors as inline CSS custom properties:
+Each token span in the rendered HTML carries both theme colors as inline CSS custom properties:
 
 ```html
 <span style="--sl:#cf222e;--sd:#ff7b72">func</span>
@@ -69,11 +69,19 @@ A span with a background color looks like:
 <span style="--sl:#ffffff;--sd:#000000;--slbg:#0550ae;--sdbg:#1f6feb">type</span>
 ```
 
-A plain text span with no special coloring emits nothing, letting it inherit the editor foreground:
+## The block's default color
+
+Neighboring tokens with the same style share one span. The color-only style that occurs most often in a block, usually the theme's normal text color, is written once on the `<code>` element, and text in that color has no span:
 
 ```html
-<span>   </span>
+<code style="--kz-fg-light:#24292e;--kz-fg-dark:#e6edf3">
+  ...<span style="--sl:#c03441;--sd:#ff7b72">return</span> err...
+</code>
 ```
+
+A second pair of rules, scoped like the ones below, colors that text through `var(--kz-fg-light, inherit)` and `var(--kz-fg-dark, inherit)`.
+
+Two cases keep their spans. Text inside inline markers and links always does, because `<mark>` has a text color of its own. A block sets no default at all when one of its tokens has no color, or a color for only one of the two themes, because such a token shows the inherited editor foreground.
 
 ## The CSS switching rule
 
@@ -100,7 +108,7 @@ The second rule is scoped to the dark mode context. With the default `SelectorMo
 
 The attribute selector `span[style^="--"]` targets spans whose `style` attribute starts with `--`. This is a starts-with selector, not a substring selector (`[style*="--"]`). The distinction matters: a starts-with selector matches only spans that carry Kazari token variables, not arbitrary spans that happen to include custom properties somewhere in their style string.
 
-When `--sl` is undefined on a span (for example, plain whitespace with no token color), `var(--sl, inherit)` falls back to `inherit`, which is the correct behavior since those spans should inherit the editor foreground.
+When `--sl` is undefined on a span (for example, a token with only a font style), `var(--sl, inherit)` falls back to `inherit`, which is the correct behavior since those spans should inherit the editor foreground.
 
 ## DualThemeTokenizer
 

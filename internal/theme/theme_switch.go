@@ -12,6 +12,7 @@ func TokenSwitchingCSS(cfg *config.Config) string {
 	var sb strings.Builder
 
 	sb.WriteString(tokenSwitchRule(".kazari-block", "--sl", "--slbg"))
+	sb.WriteString(defaultColorRule(".kazari-block", "--kz-fg-light"))
 	sb.WriteString(themedLightRule(cfg))
 
 	if cfg.DarkTheme == "" {
@@ -19,6 +20,7 @@ func TokenSwitchingCSS(cfg *config.Config) string {
 	}
 
 	darkRules := tokenSwitchRule(".kazari-block", "--sd", "--sdbg") +
+		defaultColorRule(".kazari-block", "--kz-fg-dark") +
 		themedDarkRule(cfg)
 
 	switch cfg.DarkMode.Kind {
@@ -51,6 +53,16 @@ func tokenSwitchRule(selector, colorVar, bgVar string) string {
 	return fmt.Sprintf(
 		"%s .kz-line span[style^=\"--\"] { color: var(%s, inherit); background-color: var(%s, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }\n",
 		selector, colorVar, bgVar,
+	)
+}
+
+// defaultColorRule colors the text that has no span, using the block's default
+// token color from <code>. Collapse summaries and gap rows are not code, so
+// they keep the editor foreground.
+func defaultColorRule(selector, colorVar string) string {
+	return fmt.Sprintf(
+		"%s .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(%s, inherit); }\n",
+		selector, colorVar,
 	)
 }
 

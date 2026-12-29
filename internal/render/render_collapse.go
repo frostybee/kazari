@@ -130,12 +130,7 @@ func renderHiddenLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *li
 		sb.WriteString(fmt.Sprintf("<div class=\"kz-gutter\"><div class=\"kz-ln\" aria-hidden=\"true\">%d</div></div>", lineNum))
 	}
 	sb.WriteString("<div class=\"kz-code\">")
-	for _, tok := range line.Tokens {
-		if tok.Content == "" {
-			continue
-		}
-		renderToken(sb, tok, lctx, markerType)
-	}
+	renderTokens(sb, line.Tokens, lctx, markerType)
 	sb.WriteString("</div></div>")
 }
 

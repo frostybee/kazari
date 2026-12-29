@@ -25,6 +25,8 @@ type lineContext struct {
 	collapseRangeMap map[int]int
 	thresholdVisible map[int]bool
 	contrastCache    map[string]string
+	styleCache       map[styleKey]string
+	defaultStyle     string // style that plain text inherits from <code>; "" when there is none
 }
 
 func renderPreCode(sb *strings.Builder, lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config, dualTheme bool) {
@@ -38,7 +40,9 @@ func renderPreCode(sb *strings.Builder, lines []TokenLine, resolved *config.Reso
 		collapseRangeMap: buildCollapseRangeMap(resolved.CollapseRanges),
 		thresholdVisible: buildThresholdVisibleSet(resolved.CollapseSegments),
 		contrastCache:    make(map[string]string),
+		styleCache:       make(map[styleKey]string),
 	}
+	lctx.defaultStyle = findDefaultStyle(lines, lctx)
 
 	preClass := ""
 	if resolved.Wrap {
@@ -96,8 +100,15 @@ func renderCodeOpen(sb *strings.Builder, lctx *lineContext, lnWidth int) {
 	if lctx.hasFocus {
 		classes = " class=\"has-focus\""
 	}
+	var styles []string
 	if lnWidth > 0 {
-		sb.WriteString(fmt.Sprintf("<code%s style=\"--kz-ln-width:%dch\">", classes, lnWidth))
+		styles = append(styles, fmt.Sprintf("--kz-ln-width:%dch", lnWidth))
+	}
+	if lctx.defaultStyle != "" {
+		styles = append(styles, defaultStyleVars.Replace(lctx.defaultStyle))
+	}
+	if len(styles) > 0 {
+		sb.WriteString(fmt.Sprintf("<code%s style=\"%s\">", classes, strings.Join(styles, ";")))
 	} else {
 		sb.WriteString(fmt.Sprintf("<code%s>", classes))
 	}
@@ -170,19 +181,21 @@ func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineCont
 		default:
 			annotated = marker.ProcessInlineMarkers(tokens, lctx.resolved.InlineMarkers)
 		}
+		run := tokenRun{sb: sb, lctx: lctx}
 		for _, at := range annotated {
 			if at.Token.Content == "" {
 				continue
 			}
-			renderAnnotatedToken(sb, at, lctx, markerType)
-		}
-	} else {
-		for _, tok := range tokens {
-			if tok.Content == "" {
+			if !hasInlineMarker(at) {
+				run.add(at.Token, markerType)
 				continue
 			}
-			renderToken(sb, tok, lctx, markerType)
+			run.flush()
+			renderAnnotatedToken(sb, at, lctx, markerType)
 		}
+		run.flush()
+	} else {
+		renderTokens(sb, tokens, lctx, markerType)
 	}
 	sb.WriteString("</div></div>")
 }
@@ -213,20 +226,17 @@ func markerElement(mtype config.MarkerType) string {
 	}
 }
 
-func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx *lineContext, markerType *config.MarkerType) {
-	hasInlineMarker := false
+func hasInlineMarker(at marker.TokenWithSegments) bool {
 	for _, seg := range at.Segments {
 		if seg.Marker != nil {
-			hasInlineMarker = true
-			break
+			return true
 		}
 	}
+	return false
+}
 
-	if !hasInlineMarker {
-		renderToken(sb, at.Token, lctx, markerType)
-		return
-	}
-
+// renderAnnotatedToken writes a token that has at least one inline marker or link.
+func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx *lineContext, markerType *config.MarkerType) {
 	allOneSegmentSpanning := len(at.Segments) == 1 && at.Segments[0].Marker != nil &&
 		(at.Segments[0].Marker.OpenStart || at.Segments[0].Marker.OpenEnd)
 
@@ -316,18 +326,7 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 	sb.WriteString("</span>")
 }
 
-func renderToken(sb *strings.Builder, tok MergedToken, lctx *lineContext, markerType *config.MarkerType) {
-	style := buildTokenStyle(tok, lctx, markerType)
-	if style != "" {
-		sb.WriteString(fmt.Sprintf("<span style=\"%s\">", style))
-	} else {
-		sb.WriteString("<span>")
-	}
-	sb.WriteString(html.EscapeString(tok.Content))
-	sb.WriteString("</span>")
-}
-
-func buildTokenStyle(tok MergedToken, lctx *lineContext, markerType *config.MarkerType) string {
+func computeTokenStyle(tok MergedToken, lctx *lineContext, markerType *config.MarkerType) string {
 	var parts []string
 
 	lightColor := tok.LightColor
