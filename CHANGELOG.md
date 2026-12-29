@@ -32,6 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Blocks that start open:** With `defaultCollapsed: false`, the button below the code now says "Show less" on page load instead of "Show more".
 - **Collapsed blocks with `startLineNumber`:** A collapsed block whose line numbers start above 1 now shows its full preview instead of hiding some or all of it. `collapse={N-M}` ranges and nearby marked lines also follow the displayed line numbers in these blocks.
 - **Diff blocks with `startLineNumber`:** A `diff` block that uses `lang=` now marks the right added and removed lines when its line numbers do not start at 1.
+- **Copying from files with Windows line endings:** Code in Markdown files saved with CRLF line endings no longer gets a blank line after every line when copied.
+- **Text lost by `kazari process`:** Captions, paragraphs, and additional code blocks inside a wrapper such as `<figure class="highlight">` now stay on the page. A `<pre>` with one `<code>` element per line keeps all its lines, and a `<pre>` that mixes `<code>` elements with other text is left untouched.
+- **Unknown per-block theme:** A `theme=` name that the highlighter does not know no longer makes the page fail to render. The block keeps the page theme, and Kazari logs a warning.
+- **`// ...` read as a file name:** A comment such as `// ...` or `# ...` in the first four lines stays in the code instead of becoming the title.
+- **Collapse ranges with a trailing newline:** `Render` and `RenderWithMeta` now ignore newlines at the end of the code. A collapse range that reached the last line could produce broken HTML that showed a plain "Details" row instead of the "collapsed lines" row, and automatic collapse could start one line early.
+- **`:::` inside code groups:** A `:::` line inside a fenced code block no longer ends the code group.
+- **Hidden lines of collapsed blocks:** Lines shown by the expand button now keep their links, inline markers, labels, and wrap indentation.
 - **Toolbar tooltips:** The tooltip of the last toolbar button lines up with the edge of the button, so it no longer makes narrow pages scroll sideways.
 - **Terminal titles:** Long terminal titles keep a gap from the window dots and the buttons, and no longer run under the dots with `terminalDotStyle: minimal`.
 

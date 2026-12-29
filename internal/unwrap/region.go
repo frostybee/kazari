@@ -7,6 +7,11 @@ type Region struct {
 	Lang string
 	Meta string // full meta string with the language token first
 	Code string // recovered source text, ready for RenderWithMeta
+
+	// ByteStart and ByteEnd are the part of the page that the rendered block
+	// replaces. RunChain sets them.
+	ByteStart int
+	ByteEnd   int
 }
 
 // Unwrapper recognizes one generator family's markup shape inside a buffered

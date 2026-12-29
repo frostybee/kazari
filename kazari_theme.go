@@ -23,6 +23,12 @@ func (e *Engine) tokenize(code, lang, themeOverride string) ([]render.TokenLine,
 	lightTheme, darkTheme := e.resolveThemes(themeOverride)
 
 	lines, err := e.tokenizeThemes(code, lang, lightTheme, darkTheme)
+	if err != nil && themeOverride != "" {
+		// A misspelled theme name on one block must not fail the page.
+		if light, dark := e.knownThemes(lightTheme, darkTheme); light != lightTheme || dark != darkTheme {
+			lines, err = e.tokenizeThemes(code, lang, light, dark)
+		}
+	}
 	if err != nil {
 		if !e.isKnownLanguage(lang) {
 			e.warn(fmt.Sprintf("kazari: unknown language %q, falling back to plaintext", lang))
@@ -101,6 +107,21 @@ func (e *Engine) resolveThemes(override string) (light, dark string) {
 		}
 	}
 	return
+}
+
+// knownThemes replaces the unknown themes of a per-block override with the
+// page's themes. An unknown light theme drops the whole override, as it does
+// for the block colors in buildOverrideEntry.
+func (e *Engine) knownThemes(light, dark string) (string, string) {
+	if _, err := e.hl.GetThemeColors(light); err != nil {
+		return e.cfg.LightTheme, e.cfg.DarkTheme
+	}
+	if dark != "" {
+		if _, err := e.hl.GetThemeColors(dark); err != nil {
+			dark = e.cfg.DarkTheme
+		}
+	}
+	return light, dark
 }
 
 func (e *Engine) applyThemeOverride(resolved *config.ResolvedBlock) {

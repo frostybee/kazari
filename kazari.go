@@ -203,6 +203,9 @@ func (e *Engine) RenderWithMeta(code string, metaStr string) (string, error) {
 }
 
 func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, collapseSpec *config.CollapseSpec, rawMeta string) (string, error) {
+	// Browsers read a lone carriage return as one more line break.
+	code = strings.ReplaceAll(code, "\r\n", "\n")
+
 	if e.cfg.MermaidPassThrough && resolved.Lang == "mermaid" {
 		return renderMermaidBlock(code), nil
 	}
@@ -289,6 +292,10 @@ func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) string 
 	if resolved.WithOutput && e.cfg.OutputPanel {
 		code = e.splitOutputSection(code, resolved)
 	}
+
+	// Highlighters drop the empty line after a final newline, so line counts
+	// must not include it.
+	code = strings.TrimRight(code, "\n")
 
 	resolved.RawCode = code
 	if resolved.Frame == config.FrameTerminal && e.cfg.TerminalCommentStripping {

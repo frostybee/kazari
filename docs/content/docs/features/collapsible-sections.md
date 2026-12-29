@@ -473,6 +473,7 @@ These variables are always part of `CSS()`. See the [CSS Variables](/reference/c
 
 - **Line numbers**: summary and gap rows get empty gutter placeholders for alignment. Collapsed lines retain their numbers and resume correctly when expanded.
 - **Markers**: marker classes are preserved in hidden DOM elements. When expanded, marked lines display normally with their highlight, insertion, or deletion styles. For threshold mode, marked lines extend the preview as described in [Marker-aware preview](#marker-aware-preview).
+- **Links, inline markers, and labels**: lines hidden by the threshold preview keep them, along with their wrap indentation, and show them when expanded.
 - **Focus lines**: included in preview extension, same behavior as markers.
 - **Word wrap**: independent. The collapse summary row has its own `--kz-indent` (from the minimum indentation of collapsed lines), separate from wrap's per-line `--kz-indent`.
 - **Print**: threshold mode forces all content visible (gradient and button hidden). Range mode shows content and hides summary headers.

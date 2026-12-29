@@ -260,7 +260,7 @@ func (p *Processor) processFile(root, path string) FileResult {
 			p.logf("kazari process: %s: render error, block left untouched: %v", path, rerr)
 			return
 		}
-		edits = append(edits, edit{start: c.ByteStart, end: c.ByteEnd, replacement: []byte(rendered)})
+		edits = append(edits, edit{start: region.ByteStart, end: region.ByteEnd, replacement: []byte(rendered)})
 		fr.BlocksRewritten++
 	}
 	for _, c := range page.Candidates {

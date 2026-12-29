@@ -27,13 +27,15 @@ var BarePreChain = []Unwrapper{
 }
 
 // RunChain tries each unwrapper in order and returns the first match along
-// with the winning unwrapper's name. When the region carries a data-kz-meta
+// with the winning unwrapper's name. A match that would delete other text of
+// the page is limited to the code, or passed over when that is not possible.
+// When the region carries a data-kz-meta
 // attribute, its value replaces the synthesized meta string verbatim; source
 // recovery and language detection are unaffected.
 func RunChain(chain []Unwrapper, tokens []BufferedToken) (Region, string, bool) {
 	for _, u := range chain {
 		region, ok := u.Match(tokens)
-		if !ok {
+		if !ok || !limitToCode(tokens, &region) {
 			continue
 		}
 		if meta, found := kzMetaAttr(tokens); found {

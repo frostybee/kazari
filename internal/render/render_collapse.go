@@ -158,20 +158,6 @@ func renderGapIndicator(sb *strings.Builder, resolved *config.ResolvedBlock) {
 	sb.WriteString("</div>")
 }
 
-func renderHiddenLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineContext) {
-	classes := "kz-line kz-hidden"
-	extraClasses, markerType, _ := resolveMarkerClasses(lineNum, lctx)
-	classes += extraClasses
-
-	sb.WriteString(fmt.Sprintf("<div class=\"%s\">", classes))
-	if lctx.resolved.LineNumbers {
-		sb.WriteString(fmt.Sprintf("<div class=\"kz-gutter\"><div class=\"kz-ln\" aria-hidden=\"true\">%d</div></div>", lineNum))
-	}
-	sb.WriteString("<div class=\"kz-code\">")
-	renderTokens(sb, line.Tokens, lctx, markerType)
-	sb.WriteString("</div></div>")
-}
-
 func renderCollapseContentStart(sb *strings.Builder, resolved *config.ResolvedBlock) {
 	if resolved.CollapseThreshold {
 		sb.WriteString("<div class=\"kz-collapse-content\">")

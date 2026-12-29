@@ -412,3 +412,29 @@ func TestCodeGroup_RenderErrorPropagates(t *testing.T) {
 		t.Fatal("expected goldmark.Convert to return the render error from inside the code group")
 	}
 }
+
+func TestCRLF_RendersLikeLF(t *testing.T) {
+	const lf = "```go title=\"a.go\"\na := 1\n\nb := 2\n\n```\n"
+	want := renderMarkdown(t, newTestEngine(), lf, false)
+	got := renderMarkdown(t, newTestEngine(), strings.ReplaceAll(lf, "\n", "\r\n"), false)
+	if got != want {
+		t.Errorf("CRLF output differs from LF output\ngot:  %q\nwant: %q", got, want)
+	}
+}
+
+func TestCodeGroup_CloserInsideFenceIsCode(t *testing.T) {
+	for _, fence := range []string{"```", "~~~~"} {
+		md := ":::code-group\n\n" + fence + "go title=\"One\"\n:::note\nhi\n:::\n" + fence +
+			"\n\n" + fence + "go title=\"Two\"\nb\n" + fence + "\n\n:::\n\nAfter\n"
+		html := renderMarkdown(t, newTestEngine(), md, true)
+		if tabs := strings.Count(html, `role="tab"`); tabs != 2 {
+			t.Errorf("%s: got %d tabs, want 2", fence, tabs)
+		}
+		if !strings.Contains(html, ":::note\x7fhi\x7f:::") {
+			t.Errorf("%s: first tab lost its code:\n%s", fence, html)
+		}
+		if !strings.HasSuffix(strings.TrimSpace(html), "<p>After</p>") {
+			t.Errorf("%s: text after the group is wrong:\n%s", fence, html)
+		}
+	}
+}

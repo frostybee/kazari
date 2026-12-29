@@ -54,7 +54,7 @@ func extractCode(node *ast.FencedCodeBlock, source []byte) string {
 		seg := lines.At(i)
 		sb.Write(seg.Value(source))
 	}
-	code := sb.String()
+	code := strings.ReplaceAll(sb.String(), "\r\n", "\n")
 	code = strings.TrimRight(code, "\n")
 	return code
 }

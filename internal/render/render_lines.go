@@ -69,8 +69,9 @@ func renderPreCode(sb *strings.Builder, lines []TokenLine, resolved *config.Reso
 			if lineNum == cr.Start {
 				renderCollapseRangeOpen(sb, resolved, cr, cfg)
 			}
-			renderLine(sb, line, lineNum, lctx)
-			if lineNum == cr.End {
+			renderLine(sb, line, lineNum, lctx, "")
+			// A highlighter can return fewer lines than the code has.
+			if lineNum == cr.End || i == len(lines)-1 {
 				renderCollapseRangeClose(sb, cr)
 			}
 			continue
@@ -85,12 +86,12 @@ func renderPreCode(sb *strings.Builder, lines []TokenLine, resolved *config.Reso
 						renderGapIndicator(sb, resolved)
 					}
 				}
-				renderHiddenLine(sb, line, lineNum, lctx)
+				renderLine(sb, line, lineNum, lctx, " kz-hidden")
 				continue
 			}
 		}
 
-		renderLine(sb, line, lineNum, lctx)
+		renderLine(sb, line, lineNum, lctx, "")
 	}
 
 	sb.WriteString("</code></pre>")
@@ -139,8 +140,10 @@ func resolveMarkerClasses(lineNum int, lctx *lineContext) (extraClasses string, 
 	return
 }
 
-func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineContext) {
-	classes := "kz-line"
+// renderLine writes one line. hiddenClass is " kz-hidden" for the lines that a
+// collapsed preview hides, and empty for the others.
+func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineContext, hiddenClass string) {
+	classes := "kz-line" + hiddenClass
 	extraClasses, markerType, labelAttr := resolveMarkerClasses(lineNum, lctx)
 	classes += extraClasses
 

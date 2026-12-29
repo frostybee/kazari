@@ -56,11 +56,22 @@ func (p *codeGroupParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 
 func (p *codeGroupParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
 	line, _ := reader.PeekLine()
-	if isCodeGroupCloser(line) {
+	if isCodeGroupCloser(line) && !inFencedCode(pc) {
 		reader.Advance(len(line))
 		return parser.Close
 	}
 	return parser.Continue | parser.HasChildren
+}
+
+// inFencedCode reports whether the current line belongs to an open fenced code
+// block, where ::: is code.
+func inFencedCode(pc parser.Context) bool {
+	for _, block := range pc.OpenedBlocks() {
+		if block.Node.Kind() == ast.KindFencedCodeBlock {
+			return true
+		}
+	}
+	return false
 }
 
 func (p *codeGroupParser) Close(node ast.Node, reader text.Reader, pc parser.Context) {}

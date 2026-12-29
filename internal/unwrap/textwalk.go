@@ -49,6 +49,12 @@ func isGutterElement(attrs []html.Attribute) bool {
 // Comments are ignored. Callers apply strings.TrimRight(result, "\n") once,
 // mirroring the Goldmark path in goldmark/renderer.go.
 func recoverText(tokens []BufferedToken) string {
+	return recoverTextExcept(tokens, func(tok BufferedToken) bool { return isGutterElement(tok.Attrs) })
+}
+
+// recoverTextExcept is recoverText with a custom choice of the elements whose
+// text is left out.
+func recoverTextExcept(tokens []BufferedToken, skip func(BufferedToken) bool) string {
 	var b strings.Builder
 	depth := 0
 	skipAbove := -1 // when >= 0, suppress output until depth returns to it
@@ -65,7 +71,7 @@ func recoverText(tokens []BufferedToken) string {
 				continue
 			}
 			depth++
-			if skipAbove < 0 && isGutterElement(tok.Attrs) {
+			if skipAbove < 0 && skip(tok) {
 				skipAbove = depth - 1
 			}
 		case html.SelfClosingTagToken:

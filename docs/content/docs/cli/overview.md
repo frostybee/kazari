@@ -85,6 +85,12 @@ These features need no configuration and no changes to the source site, because 
 - Plain diff rendering for `language-diff` blocks
 - Mermaid blocks detected and left untouched
 
+## Text around code blocks
+
+Only the code block itself is replaced. A caption or paragraph inside the same wrapper element, such as a `<figcaption>` in `<figure class="highlight">`, stays on the page, and every block in the wrapper is upgraded.
+
+A `<pre>` that mixes `<code>` elements with other text is left untouched and counted as skipped. A `<pre>` with one `<code>` element per line is upgraded as a single block.
+
 ## What needs a render hook
 
 Features driven by the fence meta string cannot survive a normal build: generators discard that text before HTML exists. A one-file [render hook](/cli/render-hooks/) preserves them.

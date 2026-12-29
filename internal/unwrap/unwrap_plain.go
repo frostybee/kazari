@@ -40,5 +40,15 @@ func (plainFallback) Match(tokens []BufferedToken) (Region, bool) {
 		lang = strings.TrimPrefix(c, "language-")
 	}
 	code := strings.TrimRight(recoverText(codeInner), "\n")
+
+	// Some pages wrap every line in a code element of its own. Other text in
+	// the pre means it is not a code block, and must stay as it is.
+	inner, _ := subtree(tokens, 0)
+	if whole := visibleText(inner, nil); len(squeeze(whole)) > len(squeeze(code)) {
+		if squeeze(visibleText(inner, map[string]bool{"code": true})) != "" {
+			return Region{}, false
+		}
+		code = strings.TrimRight(strings.TrimPrefix(whole, "\n"), "\n")
+	}
 	return Region{Lang: lang, Meta: buildMeta(lang, nil), Code: code}, true
 }

@@ -88,6 +88,8 @@ A comma-separated pair sets different themes per context. The first name is the 
 ```go theme="github-light,github-dark-default"
 ````
 
+If the highlighter does not know the theme name, the block keeps the page themes and Kazari logs a warning. In a pair, an unknown dark name affects only dark mode, and an unknown light name drops the whole override.
+
 Override colors are embedded as inline CSS custom properties on the block wrapper element (`--kz-ovl-*` for light, `--kz-ovd-*` for dark). CSS switching rules remap these to the standard `--kz-*` names without JavaScript. Override results are cached per unique `theme=` string value.
 
 ## Theme toggle button

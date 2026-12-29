@@ -2,6 +2,7 @@ package frame
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/frostybee/kazari/internal/config"
@@ -34,6 +35,10 @@ var knownExtensions = map[string]bool{
 	".ml": true, ".mli": true, ".hs": true, ".elm": true,
 	".makefile": true, ".mk": true,
 }
+
+// dotPath matches dotfiles (.gitignore) and relative paths (./cmd/run). It
+// leaves out comments that only stand for omitted code, such as "...".
+var dotPath = regexp.MustCompile(`^(\.[A-Za-z_]|(\.\.?[/\\])+\.?[^./\\])`)
 
 func isTerminalLanguage(lang string) bool {
 	return terminalLanguages[strings.ToLower(lang)]
@@ -169,8 +174,7 @@ func isFilePath(s string) bool {
 		return false
 	}
 
-	// Dotfiles (.gitignore, .env, etc.)
-	if strings.HasPrefix(s, ".") && !strings.Contains(s, " ") && len(s) > 1 {
+	if strings.HasPrefix(s, ".") && dotPath.MatchString(s) {
 		return true
 	}
 

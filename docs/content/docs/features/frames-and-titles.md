@@ -155,7 +155,7 @@ Kazari scans the first 4 lines for a comment containing a file path. Recognized 
 
 Shebangs (`#!/bin/bash`) are not treated as filename comments. Optional label prefixes (`file name:`, `filename:`, `example:`) are stripped automatically.
 
-A comment is accepted as a filename when it has a recognized file extension (~70 supported), matches a special basename (`makefile`, `dockerfile`, `rakefile`, `gemfile`, `procfile`), or is a dotfile (`.env`, `.gitignore`). Comments containing `://` (URLs) or spaces (sentences) are rejected.
+A comment is accepted as a filename when it has a recognized file extension (~70 supported), matches a special basename (`makefile`, `dockerfile`, `rakefile`, `gemfile`, `procfile`), is a dotfile (`.env`, `.gitignore`), or is a relative path (`./cmd/run`). Comments containing `://` (URLs) or spaces (sentences) are rejected, and so are comments that stand for omitted code (`// ...`).
 
 An explicit `title=` in the meta string always takes precedence. File name extraction only runs when no title is set.
 

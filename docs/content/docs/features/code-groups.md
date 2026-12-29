@@ -182,6 +182,7 @@ All code group CSS variables are only emitted when `EnableCodeGroups()` has been
 
 - A group with no fenced code children renders nothing. Non-code content (paragraphs, headings) inside `:::code-group` is silently dropped.
 - A single-block group renders the full tab/panel structure with one tab.
+- A `:::` line inside a fenced code block is part of the code and does not close the group. If a fence is never closed, everything after it becomes code, including the `:::` line.
 - Nested `:::code-group` containers are not supported. The inner directive is treated as text.
 - Standalone code blocks outside groups render normally, independently.
 - `aria-label="Code variants"` on the tab list is hardcoded English and is not localizable via `WithLocale` or `WithUIStrings`.

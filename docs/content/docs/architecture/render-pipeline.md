@@ -28,7 +28,7 @@ The cascade produces a fully resolved block with all layout properties settled. 
 
 ## Preprocessing
 
-Four steps run in a fixed order on the source code. Each step may mutate the code string and the resolved block.
+Windows line endings (CRLF) are first converted to LF. Four steps then run in a fixed order on the source code. Each step may mutate the code string and the resolved block.
 
 **1. File name extraction** (`internal/frame/frame.go`). If `WithFileNameExtraction` is enabled and the block has no title, the first line is inspected for a filename comment pattern (e.g., `// main.go` or `# config.toml`). If found, the filename becomes the title and that line is removed from the code.
 
@@ -36,7 +36,7 @@ Four steps run in a fixed order on the source code. Each step may mutate the cod
 
 **3. Frame detection.** If the frame is set to `FrameAuto` and `WithFrameDetection` is enabled, the language and code content determine whether the block gets an editor frame or a terminal frame. Shell languages (`bash`, `sh`, `zsh`, `powershell`, etc.) receive a terminal frame. When detection is disabled, `FrameAuto` falls back to `FrameCode`.
 
-**4. Raw code snapshot.** The preprocessed code is saved as the copy-button source text. If the resolved frame is `FrameTerminal` and `WithTerminalCommentStripping` is enabled, shell comments are stripped from this snapshot (but preserved in the highlighted output).
+**4. Raw code snapshot.** Newlines at the end of the code are removed. The preprocessed code is saved as the copy-button source text. If the resolved frame is `FrameTerminal` and `WithTerminalCommentStripping` is enabled, shell comments are stripped from this snapshot (but preserved in the highlighted output).
 
 ## Collapse resolution
 
@@ -50,7 +50,7 @@ The resolver also computes the minimum indentation per range (for indent preserv
 
 ## Per-block theme override
 
-If the meta string includes a `theme=` token and a highlighter is present, the override is resolved before tokenization. A single theme name applies to both modes; a comma-separated pair (e.g., `"dracula,nord"`) sets light and dark independently.
+If the meta string includes a `theme=` token and a highlighter is present, the override is resolved before tokenization. A single theme name applies to both modes; a comma-separated pair (e.g., `"dracula,nord"`) sets light and dark independently. If the highlighter does not know a theme in the override, the block uses the page theme in its place, and `WarningHandler` receives a warning.
 
 Override results are cached behind a read-write mutex (keyed by the override string). On cache miss, the engine extracts theme colors, runs the theme adjustments and customizer pipeline, and generates inline CSS variable declarations (`--kz-ovl-*` / `--kz-ovd-*`) scoped to the block. If `MinContrast` is active, marker background colors are recomputed against the override theme's editor background.
 
