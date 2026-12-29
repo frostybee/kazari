@@ -9,6 +9,70 @@ Every released version of Kazari and what changed in it. Entries follow [Keep a 
 
 The canonical copy lives in [`CHANGELOG.md`](https://github.com/frostybee/kazari/blob/main/CHANGELOG.md) at the repository root. Downloadable archives and release notes are on the [GitHub releases page](https://github.com/frostybee/kazari/releases).
 
+## v1.3.0
+
+Released 2026-12-29.
+
+### Added
+
+- **Title bar visibility:** `titleBar` in the config file, or `WithTitleBar`, sets when framed blocks draw the bar behind the language badge, title, and buttons: `auto` (default) for only titled blocks and terminal frames, `always`, or `never`. A block overrides it with `titleBar=` in its meta string, `Options.TitleBar`, or `titlebar` in a Hugo fence. If your site has its own copy of the Hugo render hook, replace it with the new `integrations/hugo/render-codeblock.html` first. The badge, title, terminal dots, and buttons stay when the bar is hidden. See [Title Bar Visibility](/docs/features/frames-and-titles/#title-bar-visibility).
+- **Toolbar button visibility:** `toolbarButtons` in the config file, or `WithToolbarButtons`, sets when the buttons are visible: `hover` (default) keeps the copy button visible in the top-right corner and shows the other buttons when the block is hovered or has keyboard focus, and `always` shows every button. Touch devices and fullscreen always show every button. See [Button Visibility](/docs/features/toolbar/#button-visibility).
+- **Line numbers button:** `lineNumbersButton: true` in the config file, or `WithLineNumbersButton(true)`, adds a toolbar button that lets readers hide and show the line numbers of a block. It appears on editor and terminal frames that have line numbers, and is off by default. Its labels are translated for the bundled locales; override them with the `lineNumbers.hide` and `lineNumbers.show` UI string keys. See [Line Numbers](/docs/features/line-numbers/).
+
+### Changed
+
+- **Quieter code blocks by default:** Existing sites look different after upgrading. Editor blocks without a title no longer draw a title bar; titled blocks and terminal frames keep theirs. The copy button moves to the far right and stays visible, on frameless blocks too. The other buttons appear on hover or keyboard focus, and are always visible on touch devices. To restore the previous look, set `titleBar: always` and `toolbarButtons: always` in the config file, or pass `WithTitleBar(TitleBarAlways)` and `WithToolbarButtons(ToolbarButtonsAlways)`. Check any custom CSS or JavaScript that relies on the button order, on the buttons being direct children of `.kz-toolbar-right` or `.kz-terminal-actions`, or on the bar being drawn.
+- **Smaller HTML for highlighted code:** Neighboring pieces of code with the same style now share one `<span>`, and text in the block's most common color has none, so code blocks have far fewer elements. Colors and copied text stay the same. Check any custom CSS or post-render callback that expects a `<span>` around every token.
+- **File icons are off by default:** Kazari no longer adds an empty icon slot before the title of editor blocks, which showed as a gap on sites that did not fill it. If your stylesheet fills `.kz-file-icon`, set `fileIcons: true` in the config file, or pass `WithFileIcons(true)`, to keep your icons. Setting `WithFileIconResolver` turns file icons on, unless `fileIcons: false` or `WithFileIcons(false)` turns them off. See [Icons](/docs/features/icons/).
+- **Clearer expand button on collapsed blocks:** The button now sits over the last faded lines instead of in an empty row below them, and says how many lines are hidden, such as "Show 24 more lines". It has an arrow, a solid background, and more contrast, in colors taken from the code theme. "Show less" stays below the open code. A custom button text (`expandButtonText`, `ExpandButtonText`, or the `collapse.expand` UI string) is kept without a line count, and now also shows on the toolbar chevron. To restore the previous text, set `expandButtonText: "Show more"` under `collapsible` in the config file. The new texts are translated for the bundled locales; override them with the `collapse.expand.singular`, `collapse.expand.plural`, and `collapse.expand.highlighted` UI string keys. The `--kz-collapse-btn-*` variables work as before, with new defaults, and `--kz-collapse-btn-icon` sets the arrow. See [Collapsible Sections](/docs/features/collapsible-sections/).
+- **Shorter title bars:** Editor and terminal title bars now have the same height, 35px instead of 43px and 51px. Their buttons are slightly smaller, except on touch screens, where the bar is 39px. The `--kz-toolbar-padding` and `--kz-terminal-header-padding` variables now default to `0.125rem 1rem`. To restore the previous heights, set them to `0.375rem 1rem` and `0.625rem 1rem`.
+- **Headings in Markdown blocks:** In `markdown`, `md`, and `mdx` blocks, a first line such as `# README.md` stays in the code instead of becoming the title. Code group tabs no longer use it as their label. Use `<!-- README.md -->` or `title=` to set a title. See [Frames and Titles](/docs/features/frames-and-titles/).
+- **Copying `diff` blocks with `lang=`:** The copy button now copies only the new code, without `+` and `-` signs, removed lines, and patch headers. If a block has only removed lines, it copies those. `BlockInfo.RawCode` holds the same text. Plain `diff` blocks are still copied as written. See [Diff Highlighting](/docs/features/diff-highlighting/#copying).
+- **Shell blocks with a file name comment:** A block that starts with a comment such as `# deploy.sh` now gets an editor frame, as documented, and its other comments are copied. Set `frame=terminal` on the block or as a language default to keep the terminal frame.
+- **Alignment in `diff` blocks with `lang=`:** Added and removed lines now line up with the unchanged lines around them. Before, code indented with spaces moved one column to the left on changed lines.
+
+### Fixed
+
+- **Title bar color on contrasting pages:** The page background no longer shows through title bars and output panels, so a dark code theme on a light page keeps a dark bar with a readable language label. Bars shift slightly on other pages too, because they now blend with the code background instead of the page. `--kz-toolbar-bg` and `--kz-terminal-titlebar-bg` work as before.
+- **Terminal colors with a per-block theme:** Terminal frames with `theme=` now use that theme's title bar and code background instead of the page theme's. `--kz-terminal-bg` and `--kz-terminal-titlebar-bg` still override them, but are no longer defined by default, so custom CSS that reads them needs a fallback such as `var(--kz-terminal-bg, var(--kz-editor-bg))`.
+- **Code group tab labels:** Inactive tab labels now use the code theme's text color instead of the page's, so they stay readable with a dark code theme on a light page. `--kz-group-tab-fg` still overrides the color, but is no longer defined by default, so custom CSS that reads it needs a fallback such as `var(--kz-group-tab-fg, var(--kz-editor-fg))`.
+- **Inline marker text color:** Text marked with an inline marker keeps its syntax color instead of turning black in browsers that color `<mark>`.
+- **Link positions:** Links made with `@[text](url)` now cover the right text on lines indented with tabs, on wrapped lines with indentation, and in diff blocks with `lang=`.
+- **File icon size and position:** An emoji icon no longer overlaps the title and is level with it, and a site-wide `box-sizing: border-box` reset no longer shrinks file icons.
+- **Corners of collapsed blocks:** The expand bar at the bottom of a collapsible block now has rounded corners that match the block.
+- **Blocks that start open:** With `defaultCollapsed: false`, the button below the code now says "Show less" on page load instead of "Show more".
+- **Collapsed blocks with `startLineNumber`:** A collapsed block whose line numbers start above 1 now shows its full preview instead of hiding some or all of it. `collapse={N-M}` ranges and nearby marked lines also follow the displayed line numbers in these blocks.
+- **Diff blocks with `startLineNumber`:** A `diff` block that uses `lang=` now marks the right added and removed lines when its line numbers do not start at 1.
+- **Copying from files with Windows line endings:** Code in Markdown files saved with CRLF line endings no longer gets a blank line after every line when copied.
+- **Text lost by `kazari process`:** Captions, paragraphs, and additional code blocks inside a wrapper such as `<figure class="highlight">` now stay on the page. A `<pre>` with one `<code>` element per line keeps all its lines, and a `<pre>` that mixes `<code>` elements with other text is left untouched. See [Overview](/docs/cli/overview/#text-around-code-blocks).
+- **Unknown per-block theme:** A `theme=` name that the highlighter does not know no longer makes the page fail to render. The block keeps the page theme, and Kazari logs a warning.
+- **`// ...` read as a file name:** A comment such as `// ...` or `# ...` in the first four lines stays in the code instead of becoming the title.
+- **Collapse ranges with a trailing newline:** `Render` and `RenderWithMeta` now ignore newlines at the end of the code. A collapse range that reached the last line could produce broken HTML that showed a plain "Details" row instead of the "collapsed lines" row, and automatic collapse could start one line early.
+- **`:::` inside code groups:** A `:::` line inside a fenced code block no longer ends the code group.
+- **Hidden lines of collapsed blocks:** Lines shown by the expand button now keep their links, inline markers, labels, and wrap indentation.
+- **Line numbers in blocks with a file name comment:** `{4}`, `focus=`, `collapse=`, and Hugo's `hl_lines` now count the lines as you wrote them, including a comment such as `// main.go` that becomes the title. Before, they were off by one line or more. If you adjusted numbers to work around this, change them back. Blocks with `startLineNumber` keep using the displayed line numbers.
+- **Collapsed blocks inside code groups:** Long blocks in tabs now start collapsed, and the button hides and shows their lines.
+- **Expand button with nothing to show:** A block whose preview already shows every line no longer gets a "Show more" button.
+- **Highlighted lines in collapsed blocks:** The count on the expand button no longer includes lines past the end of the block, and it includes the added and removed lines of `diff` blocks with `lang=`. Markers outside the block have no effect, and huge ranges no longer slow down rendering.
+- **Dark theme font styles:** Italic, bold, and underlined code in dark mode now follows the dark theme instead of the light theme.
+- **Meta string values:** An unquoted value with a slash, such as `title=src/main.go`, no longer swallows the options after it. Quoted numbers such as `startLineNumber="5"` and `showLineNumbers=true` work, and a regex at the start is no longer taken as the language.
+- **Language names:** `languageAliases` keys match in any case, as documented, and `lang=` on `diff` blocks ignores case and accepts aliases.
+- **Themes in the config file:** Setting only `themes.light` or only `themes.dark` no longer clears the other one. Use `dark: ""` for a single theme.
+- **Single theme:** `kazari process` now follows `dark: ""` in the config file instead of adding `github-dark`. With a single theme, the title bar, buttons, and line numbers also keep their light colors in dark mode, in the library too.
+- **Empty config file:** A YAML config file that is empty or has only comments no longer causes an error.
+- **Links:** `@[text](url)` accepts URLs with parentheses, such as Wikipedia links, and covers the right words in `ansi` blocks.
+- **Terminal output:** `ansi` blocks show dim and inverse text, and no longer show control sequences such as `\x1b[K` as text. See [ANSI Rendering](/docs/features/ansi-rendering/).
+- **Code group tab labels without a language:** A tab for a block that starts with an option, such as `{1}`, is labeled with its title or "Code" instead of the option.
+- **Custom text for collapsed lines:** A `collapse.summary.plural` text without `%d` no longer ends in `%!(EXTRA int=3)`, and special characters in it are escaped.
+- **Toolbar tooltips:** The tooltip of the last toolbar button lines up with the edge of the button, so it no longer makes narrow pages scroll sideways.
+- **Terminal titles:** Long terminal titles keep a gap from the window dots and the buttons, and no longer run under the dots with `terminalDotStyle: minimal`.
+- **Pages without `<head>` or `<body>` tags:** `kazari process` now adds the stylesheet after the doctype instead of before it, where it switched browsers to their old layout rules. For pages that already have the link in the wrong place, rebuild the site and process it again.
+- **Theme button on dark systems:** With `BothMode`, the first click on a block's theme button now works when only the system is dark.
+- **Copying comment-only terminal blocks:** The copy button now copies a terminal block in which every line starts with `#`, such as root prompts. Before, it did nothing.
+- **Wrap button indentation:** Lines wrapped with the toolbar button now keep their indentation, as in blocks that start with `wrap`.
+- **Links and markers inside words:** A link shows one external link icon, a highlight that starts or ends inside a word has no seams, and a regex that matches empty text no longer draws empty boxes.
+- **Scrollbar of collapsed blocks:** The fade at the end of a collapsed block no longer covers the horizontal scrollbar.
+
 ## v1.2.2
 
 Released 2026-12-24.

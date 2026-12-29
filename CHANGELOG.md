@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
 ### Added
 
-- **Title bar visibility:** `titleBar` in the config file, or `WithTitleBar`, sets when framed blocks draw the bar behind the language badge, title, and buttons: `auto` (default) for only titled blocks and terminal frames, `always`, or `never`. A block overrides it with `titleBar=` in its meta string, `Options.TitleBar`, or `titlebar` in a Hugo fence. The badge, title, terminal dots, and buttons stay when the bar is hidden.
+- **Title bar visibility:** `titleBar` in the config file, or `WithTitleBar`, sets when framed blocks draw the bar behind the language badge, title, and buttons: `auto` (default) for only titled blocks and terminal frames, `always`, or `never`. A block overrides it with `titleBar=` in its meta string, `Options.TitleBar`, or `titlebar` in a Hugo fence. If your site has its own copy of the Hugo render hook, replace it with the new `integrations/hugo/render-codeblock.html` first. The badge, title, terminal dots, and buttons stay when the bar is hidden.
 - **Toolbar button visibility:** `toolbarButtons` in the config file, or `WithToolbarButtons`, sets when the buttons are visible: `hover` (default) keeps the copy button visible in the top-right corner and shows the other buttons when the block is hovered or has keyboard focus, and `always` shows every button. Touch devices and fullscreen always show every button.
 - **Line numbers button:** `lineNumbersButton: true` in the config file, or `WithLineNumbersButton(true)`, adds a toolbar button that lets readers hide and show the line numbers of a block. It appears on editor and terminal frames that have line numbers, and is off by default. Its labels are translated for the bundled locales; override them with the `lineNumbers.hide` and `lineNumbers.show` UI string keys.
 
@@ -18,8 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Quieter code blocks by default:** Existing sites look different after upgrading. Editor blocks without a title no longer draw a title bar; titled blocks and terminal frames keep theirs. The copy button moves to the far right and stays visible, on frameless blocks too. The other buttons appear on hover or keyboard focus, and are always visible on touch devices. To restore the previous look, set `titleBar: always` and `toolbarButtons: always` in the config file, or pass `WithTitleBar(TitleBarAlways)` and `WithToolbarButtons(ToolbarButtonsAlways)`. Check any custom CSS or JavaScript that relies on the button order, on the buttons being direct children of `.kz-toolbar-right` or `.kz-terminal-actions`, or on the bar being drawn.
 - **Smaller HTML for highlighted code:** Neighboring pieces of code with the same style now share one `<span>`, and text in the block's most common color has none, so code blocks have far fewer elements. Colors and copied text stay the same. Check any custom CSS or post-render callback that expects a `<span>` around every token.
 - **File icons are off by default:** Kazari no longer adds an empty icon slot before the title of editor blocks, which showed as a gap on sites that did not fill it. If your stylesheet fills `.kz-file-icon`, set `fileIcons: true` in the config file, or pass `WithFileIcons(true)`, to keep your icons. Setting `WithFileIconResolver` turns file icons on, unless `fileIcons: false` or `WithFileIcons(false)` turns them off.
-- **Clearer expand button on collapsed blocks:** The button now sits over the last faded lines instead of in an empty row below them, and says how many lines are hidden, such as "Show 24 more lines". It has an arrow, a solid background, and more contrast, in colors taken from the code theme. "Show less" stays below the open code. A custom button text (`expandButtonText`, `ExpandButtonText`, or the `collapse.expand` UI string) is kept without a line count, and now also shows on the toolbar chevron. The new texts are translated for the bundled locales; override them with the `collapse.expand.singular`, `collapse.expand.plural`, and `collapse.expand.highlighted` UI string keys. The `--kz-collapse-btn-*` variables work as before, with new defaults, and `--kz-collapse-btn-icon` sets the arrow.
-- **Shorter title bars:** Editor and terminal title bars now have the same height, 35px instead of 43px and 51px. Their buttons are slightly smaller, except on touch screens, where the bar is 39px. To add space, set `--kz-toolbar-padding` and `--kz-terminal-header-padding`, which now default to `0.125rem 1rem`.
+- **Clearer expand button on collapsed blocks:** The button now sits over the last faded lines instead of in an empty row below them, and says how many lines are hidden, such as "Show 24 more lines". It has an arrow, a solid background, and more contrast, in colors taken from the code theme. "Show less" stays below the open code. A custom button text (`expandButtonText`, `ExpandButtonText`, or the `collapse.expand` UI string) is kept without a line count, and now also shows on the toolbar chevron. To restore the previous text, set `expandButtonText: "Show more"` under `collapsible` in the config file. The new texts are translated for the bundled locales; override them with the `collapse.expand.singular`, `collapse.expand.plural`, and `collapse.expand.highlighted` UI string keys. The `--kz-collapse-btn-*` variables work as before, with new defaults, and `--kz-collapse-btn-icon` sets the arrow.
+- **Shorter title bars:** Editor and terminal title bars now have the same height, 35px instead of 43px and 51px. Their buttons are slightly smaller, except on touch screens, where the bar is 39px. The `--kz-toolbar-padding` and `--kz-terminal-header-padding` variables now default to `0.125rem 1rem`. To restore the previous heights, set them to `0.375rem 1rem` and `0.625rem 1rem`.
 - **Headings in Markdown blocks:** In `markdown`, `md`, and `mdx` blocks, a first line such as `# README.md` stays in the code instead of becoming the title. Code group tabs no longer use it as their label. Use `<!-- README.md -->` or `title=` to set a title.
 - **Copying `diff` blocks with `lang=`:** The copy button now copies only the new code, without `+` and `-` signs, removed lines, and patch headers. If a block has only removed lines, it copies those. `BlockInfo.RawCode` holds the same text. Plain `diff` blocks are still copied as written.
 - **Shell blocks with a file name comment:** A block that starts with a comment such as `# deploy.sh` now gets an editor frame, as documented, and its other comments are copied. Set `frame=terminal` on the block or as a language default to keep the terminal frame.
@@ -32,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Code group tab labels:** Inactive tab labels now use the code theme's text color instead of the page's, so they stay readable with a dark code theme on a light page. `--kz-group-tab-fg` still overrides the color, but is no longer defined by default, so custom CSS that reads it needs a fallback such as `var(--kz-group-tab-fg, var(--kz-editor-fg))`.
 - **Inline marker text color:** Text marked with an inline marker keeps its syntax color instead of turning black in browsers that color `<mark>`.
 - **Link positions:** Links made with `@[text](url)` now cover the right text on lines indented with tabs, on wrapped lines with indentation, and in diff blocks with `lang=`.
-- **File icon size:** An emoji icon no longer overlaps the title, and a site-wide `box-sizing: border-box` reset no longer shrinks file icons.
+- **File icon size and position:** An emoji icon no longer overlaps the title and is level with it, and a site-wide `box-sizing: border-box` reset no longer shrinks file icons.
 - **Corners of collapsed blocks:** The expand bar at the bottom of a collapsible block now has rounded corners that match the block.
 - **Blocks that start open:** With `defaultCollapsed: false`, the button below the code now says "Show less" on page load instead of "Show more".
 - **Collapsed blocks with `startLineNumber`:** A collapsed block whose line numbers start above 1 now shows its full preview instead of hiding some or all of it. `collapse={N-M}` ranges and nearby marked lines also follow the displayed line numbers in these blocks.
@@ -65,7 +67,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Copying comment-only terminal blocks:** The copy button now copies a terminal block in which every line starts with `#`, such as root prompts. Before, it did nothing.
 - **Wrap button indentation:** Lines wrapped with the toolbar button now keep their indentation, as in blocks that start with `wrap`.
 - **Links and markers inside words:** A link shows one external link icon, a highlight that starts or ends inside a word has no seams, and a regex that matches empty text no longer draws empty boxes.
-- **Emoji file icons:** An emoji icon is now level with the title instead of a few pixels below it.
 - **Scrollbar of collapsed blocks:** The fade at the end of a collapsed block no longer covers the horizontal scrollbar.
 
 ## [1.2.2] - 2026-12-24
@@ -169,7 +170,8 @@ The changelog is maintained by hand. To cut a release:
 4. Tag the release: `git tag -a vX.Y.Z -m "vX.Y.Z"` and push it with `git push origin vX.Y.Z`.
 5. Publish the GitHub release with the notes from this file: `gh release create vX.Y.Z --notes-file <section>`.
 
-[Unreleased]: https://github.com/frostybee/kazari/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/frostybee/kazari/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/frostybee/kazari/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/frostybee/kazari/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/frostybee/kazari/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/frostybee/kazari/compare/v1.1.0...v1.2.0
