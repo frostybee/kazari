@@ -60,7 +60,7 @@ These values are derived from the active syntax theme at engine construction tim
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-toolbar-padding` | `0.25rem 1rem` | Toolbar strip padding |
+| `--kz-toolbar-padding` | `0.125rem 1rem` | Toolbar strip padding |
 | `--kz-toolbar-bg` | light: `rgba(229,231,235,0.15)` / dark: `rgba(39,39,42,0.6)` | Toolbar background |
 | `--kz-toolbar-border` | light: `rgba(209,213,219,0.5)` / dark: `rgba(63,63,70,0.4)` | Toolbar bottom border |
 | `--kz-lang-font-size` | `0.8rem` | Language badge font size |
@@ -170,7 +170,7 @@ These variables apply to the copy, fullscreen, wrap, and theme toggle buttons.
 |----------|---------|-------------|
 | `--kz-terminal-bg` | `var(--kz-editor-bg)` | Terminal code area background |
 | `--kz-terminal-titlebar-bg` | `var(--kz-toolbar-bg)` | Terminal title bar background |
-| `--kz-terminal-header-padding` | `0.5rem 1rem` | Terminal title bar padding |
+| `--kz-terminal-header-padding` | `0.125rem 1rem` | Terminal title bar padding |
 
 ### Colored dots
 
