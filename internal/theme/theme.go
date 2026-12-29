@@ -25,8 +25,12 @@ func GenerateVars(cfg *config.Config, light, dark ThemeColors) string {
 
 	// Light theme variables.
 	lightVars := buildThemeVars(light, cfg)
-	// Dark theme variables (only those that differ from light).
-	darkVars := buildThemeVars(dark, cfg)
+	// Dark theme variables (only those that differ from light). A single theme
+	// has none and looks the same in dark mode.
+	var darkVars []struct{ name, value string }
+	if cfg.DarkTheme != "" {
+		darkVars = buildThemeVars(dark, cfg)
+	}
 	lightMap := make(map[string]string, len(lightVars))
 	for _, v := range lightVars {
 		lightMap[v.name] = v.value

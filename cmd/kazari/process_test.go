@@ -148,3 +148,42 @@ func TestProcessConfigPrecedence(t *testing.T) {
 		t.Fatal("explicit flag must override the config block")
 	}
 }
+
+func TestProcessConfigThemes(t *testing.T) {
+	const githubLight, githubDark, nord = "#24292e", "#e1e4e8", "#d8dee9ff"
+	tests := []struct {
+		name, config string
+		args         []string
+		light, dark  string // default text colors, empty when absent
+	}{
+		{"single theme", "themes:\n  light: github-light\n  dark: \"\"\n", nil, githubLight, ""},
+		{"only an empty dark", "themes:\n  dark: \"\"\n", nil, githubLight, ""},
+		{"dark left out", "themes:\n  light: nord\n", nil, nord, githubDark},
+		{"light left out", "themes:\n  dark: nord\n", nil, githubLight, nord},
+		{"flag wins over empty dark", "themes:\n  dark: \"\"\n", []string{"--theme-dark", "nord"}, githubLight, nord},
+		{"no themes", "copyButton: true\n", nil, githubLight, githubDark},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := writeSite(t, map[string]string{
+				"index.html":         `<pre><code class="language-go">x := y + z</code></pre>`,
+				"kazari.config.yaml": tt.config,
+			})
+			code, _, stderr := runCLI(t, append([]string{"process", dir}, tt.args...)...)
+			if code != 0 {
+				t.Fatalf("exit code %d: %s", code, stderr)
+			}
+			page := readPage(t, filepath.Join(dir, "index.html"))
+			if !strings.Contains(page, "light:"+tt.light) {
+				t.Errorf("want light text color %s in:\n%s", tt.light, page)
+			}
+			if tt.dark == "" {
+				if strings.Contains(page, "--sd:") || strings.Contains(page, "--kz-fg-dark:") {
+					t.Errorf("a single theme must not add dark colors:\n%s", page)
+				}
+			} else if !strings.Contains(page, "dark:"+tt.dark) {
+				t.Errorf("want dark text color %s in:\n%s", tt.dark, page)
+			}
+		})
+	}
+}

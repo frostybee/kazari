@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Meta string values:** An unquoted value with a slash, such as `title=src/main.go`, no longer swallows the options after it. Quoted numbers such as `startLineNumber="5"` and `showLineNumbers=true` work, and a regex at the start is no longer taken as the language.
 - **Language names:** `languageAliases` keys match in any case, as documented, and `lang=` on `diff` blocks ignores case and accepts aliases.
 - **Themes in the config file:** Setting only `themes.light` or only `themes.dark` no longer clears the other one. Use `dark: ""` for a single theme.
+- **Single theme:** `kazari process` now follows `dark: ""` in the config file instead of adding `github-dark`. With a single theme, the title bar, buttons, and line numbers also keep their light colors in dark mode, in the library too.
 - **Empty config file:** A YAML config file that is empty or has only comments no longer causes an error.
 - **Links:** `@[text](url)` accepts URLs with parentheses, such as Wikipedia links, and covers the right words in `ansi` blocks.
 - **Terminal output:** `ansi` blocks show dim and inverse text, and no longer show control sequences such as `\x1b[K` as text.

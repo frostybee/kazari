@@ -228,3 +228,20 @@ func TestThemesConfig_OmittedKeyKeepsTheme(t *testing.T) {
 		}
 	}
 }
+
+func TestSingleTheme_LooksTheSameInDarkMode(t *testing.T) {
+	for _, dm := range []DarkMode{SelectorMode(".dark"), MediaQueryMode(), BothMode(".dark")} {
+		e := newStrictEngine(WithThemes("light-theme", ""), WithDarkMode(dm), WithCollapsible(CollapsibleConfig{}))
+		for _, rule := range regexp.MustCompile(`(?:\.dark|prefers-color-scheme: ?dark\) ?\{)[^{}]*\{([^}]*)\}`).FindAllStringSubmatch(e.CSS(), -1) {
+			if strings.TrimSpace(rule[1]) != "" {
+				t.Errorf("%T: dark mode must not change a single theme: %s", dm, rule[0])
+			}
+		}
+	}
+	e := newStrictEngine(WithThemes("light-theme", ""), WithThemedStyleOverrides(map[string]StyleValue{
+		"--kz-radius": {Light: "1px", Dark: "2px"},
+	}))
+	if !strings.Contains(strings.ReplaceAll(e.CSS(), " ", ""), "--kz-radius:2px") {
+		t.Error("dark style overrides set by the site must stay")
+	}
+}

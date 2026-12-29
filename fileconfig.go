@@ -79,6 +79,18 @@ type ThemesFileConfig struct {
 	lightOmitted, darkOmitted bool
 }
 
+// Resolve returns the theme names, with the given ones in place of keys that
+// the config file leaves out.
+func (t ThemesFileConfig) Resolve(light, dark string) (string, string) {
+	if !t.lightOmitted {
+		light = t.Light
+	}
+	if !t.darkOmitted {
+		dark = t.Dark
+	}
+	return light, dark
+}
+
 type DarkModeFileConfig struct {
 	Kind     string `yaml:"kind" json:"kind"`
 	Selector string `yaml:"selector" json:"selector"`

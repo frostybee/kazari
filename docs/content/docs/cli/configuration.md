@@ -23,6 +23,8 @@ Every flag has a config file equivalent, but flags take precedence when both are
 | `--concurrency` | `0` (CPU count) | Max files processed concurrently |
 | `--verbose` | `false` | Log per-file progress to stderr |
 
+For a single theme, set `dark: ""` under `themes` in the config file and leave out `--theme-dark`. Code blocks then look the same in light and dark mode.
+
 The positional `[dir]` argument defaults to `.` and may appear before or after the flags.
 
 ## Unknown theme names

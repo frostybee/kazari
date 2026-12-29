@@ -79,11 +79,10 @@ func runProcess(args []string, stdout, stderr io.Writer) int {
 
 	light, dark := defaultLightTheme, defaultDarkTheme
 	if fc != nil && fc.Themes != nil {
-		if fc.Themes.Light != "" {
-			light = fc.Themes.Light
-		}
-		if fc.Themes.Dark != "" {
-			dark = fc.Themes.Dark
+		// An empty dark theme means a single theme. A light theme is required.
+		light, dark = fc.Themes.Resolve(light, dark)
+		if light == "" {
+			light = defaultLightTheme
 		}
 	}
 	if *themeLight != "" {

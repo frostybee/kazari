@@ -60,7 +60,11 @@ func validateThemeNames(light, dark string) error {
 	for _, n := range names {
 		valid[n] = true
 	}
-	for _, name := range []string{light, dark} {
+	required := []string{light}
+	if dark != "" { // empty means a single theme
+		required = append(required, dark)
+	}
+	for _, name := range required {
 		if valid[name] {
 			continue
 		}
