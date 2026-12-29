@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-29
+
 ### Fixed
 
 - **Links across color codes in `ansi` blocks:** With links turned on, an `@[text](url)` link that starts or ends inside an escape sequence such as `\x1b[31m` no longer stops the program with a panic. The link covers the visible part of its text. If no part is visible, the link is left out.
@@ -176,7 +178,8 @@ The changelog is maintained by hand. To cut a release:
 4. Tag the release: `git tag -a vX.Y.Z -m "vX.Y.Z"` and push it with `git push origin vX.Y.Z`.
 5. Publish the GitHub release with the notes from this file: `gh release create vX.Y.Z --notes-file <section>`.
 
-[Unreleased]: https://github.com/frostybee/kazari/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/frostybee/kazari/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/frostybee/kazari/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/frostybee/kazari/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/frostybee/kazari/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/frostybee/kazari/compare/v1.2.0...v1.2.1

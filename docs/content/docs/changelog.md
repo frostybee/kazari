@@ -9,6 +9,16 @@ Every released version of Kazari and what changed in it. Entries follow [Keep a 
 
 The canonical copy lives in [`CHANGELOG.md`](https://github.com/frostybee/kazari/blob/main/CHANGELOG.md) at the repository root. Downloadable archives and release notes are on the [GitHub releases page](https://github.com/frostybee/kazari/releases).
 
+## v1.3.1
+
+Released 2026-12-29.
+
+### Fixed
+
+- **Links across color codes in `ansi` blocks:** With links turned on, an `@[text](url)` link that starts or ends inside an escape sequence such as `\x1b[31m` no longer stops the program with a panic. The link covers the visible part of its text. If no part is visible, the link is left out.
+- **Huge `startLineNumber` values:** A value near the largest integer no longer makes rendering run forever. Start line numbers are now limited to the range from -1000000000 to 1000000000, and a number outside it uses the nearest limit. See [Line Numbers](/docs/features/line-numbers/).
+- **Huge `collapse` ranges with a low `startLineNumber`:** In a block whose line numbers start at 0 or below, a `collapse={N-M}` range that ends at the largest integer is no longer ignored.
+
 ## v1.3.0
 
 Released 2026-12-29.
