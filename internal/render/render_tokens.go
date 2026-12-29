@@ -105,7 +105,7 @@ func findDefaultStyle(lines []TokenLine, lctx *lineContext) string {
 				continue
 			}
 			prev = style
-			if tok.LightBG != "" || tok.DarkBG != "" || tok.FontStyle > 0 {
+			if tok.LightBG != "" || tok.DarkBG != "" || tok.FontStyle > 0 || tok.DarkFontStyle > 0 {
 				continue
 			}
 			counts[style]++

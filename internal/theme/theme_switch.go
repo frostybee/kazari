@@ -11,7 +11,7 @@ import (
 func TokenSwitchingCSS(cfg *config.Config) string {
 	var sb strings.Builder
 
-	sb.WriteString(tokenSwitchRule(".kazari-block", "--sl", "--slbg"))
+	sb.WriteString(lightTokenRule(".kazari-block"))
 	sb.WriteString(defaultColorRule(".kazari-block", "--kz-fg-light"))
 	sb.WriteString(themedLightRule(cfg))
 
@@ -19,7 +19,7 @@ func TokenSwitchingCSS(cfg *config.Config) string {
 		return sb.String()
 	}
 
-	darkRules := tokenSwitchRule(".kazari-block", "--sd", "--sdbg") +
+	darkRules := darkTokenRule(".kazari-block") +
 		defaultColorRule(".kazari-block", "--kz-fg-dark") +
 		themedDarkRule(cfg)
 
@@ -49,10 +49,22 @@ func writeScopedRules(sb *strings.Builder, selector, rules string) {
 	}
 }
 
-func tokenSwitchRule(selector, colorVar, bgVar string) string {
+// lightTokenRule and darkTokenRule color the token spans under a selector. The
+// dark theme uses the light theme's font style unless a token has its own.
+func lightTokenRule(selector string) string {
+	return tokenRule(selector, "var(--sl, inherit)", "var(--slbg, transparent)",
+		"var(--sfs, inherit)", "var(--sfw, inherit)", "var(--std, inherit)")
+}
+
+func darkTokenRule(selector string) string {
+	return tokenRule(selector, "var(--sd, inherit)", "var(--sdbg, transparent)",
+		"var(--sdfs, var(--sfs, inherit))", "var(--sdfw, var(--sfw, inherit))", "var(--sdtd, var(--std, inherit))")
+}
+
+func tokenRule(selector, color, background, style, weight, decoration string) string {
 	return fmt.Sprintf(
-		"%s .kz-line span[style^=\"--\"] { color: var(%s, inherit); background-color: var(%s, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }\n",
-		selector, colorVar, bgVar,
+		"%s .kz-line span[style^=\"--\"] { color: %s; background-color: %s; font-style: %s; font-weight: %s; text-decoration: %s; }\n",
+		selector, color, background, style, weight, decoration,
 	)
 }
 

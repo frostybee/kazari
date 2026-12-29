@@ -111,7 +111,7 @@ func renderSummaryLine(sb *strings.Builder, resolved *config.ResolvedBlock, cr c
 	sb.WriteString(fmt.Sprintf("<div class=\"kz-code\"%s>", indentStyle))
 	sb.WriteString("<span class=\"expand\" aria-hidden=\"true\"></span>")
 	sb.WriteString("<span class=\"collapse\" aria-hidden=\"true\"></span>")
-	sb.WriteString(fmt.Sprintf("<span class=\"text\">%s</span>", collapsible.SummaryText(cr.LineCount, cfg.UIStrings)))
+	sb.WriteString(fmt.Sprintf("<span class=\"text\">%s</span>", html.EscapeString(collapsible.SummaryText(cr.LineCount, cfg.UIStrings))))
 	sb.WriteString("</div>")
 	sb.WriteString("</div>")
 	sb.WriteString("</summary>")

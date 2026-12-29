@@ -44,17 +44,40 @@ type state struct {
 	fg        string
 	bg        string
 	fontStyle int
+	dim       bool
+	inverse   bool
 }
 
 func (s *state) reset() {
-	s.fg = ""
-	s.bg = ""
-	s.fontStyle = 0
+	*s = state{}
+}
+
+// colors returns the text and background color to show. The editor colors
+// stand in for the default ones where an effect needs a color to work with.
+func (s *state) colors() (fg, bg string) {
+	fg, bg = s.fg, s.bg
+	if s.inverse {
+		fg, bg = bg, fg
+		if fg == "" {
+			fg = "var(--kz-editor-bg)"
+		}
+		if bg == "" {
+			bg = "var(--kz-editor-fg)"
+		}
+	}
+	if s.dim {
+		if fg == "" {
+			fg = "var(--kz-editor-fg)"
+		}
+		fg = "color-mix(in srgb, " + fg + " 60%, transparent)"
+	}
+	return fg, bg
 }
 
 // Parse converts ANSI-escaped text into token lines for rendering.
-// SGR escape codes are parsed into colors and font styles; the escape
-// sequences themselves are stripped from the output tokens.
+// SGR escape codes are parsed into colors and font styles. Other control
+// sequences, such as cursor movement, have no meaning in a static block. No
+// sequence appears in the output tokens.
 func Parse(code string) []config.TokenLine {
 	rawLines := text.SplitLines(code)
 	lines := make([]config.TokenLine, len(rawLines))
@@ -74,13 +97,15 @@ func parseLine(line string, st *state) config.TokenLine {
 		if buf.Len() == 0 {
 			return
 		}
+		fg, bg := st.colors()
 		tokens = append(tokens, config.MergedToken{
-			Content:    buf.String(),
-			LightColor: st.fg,
-			DarkColor:  st.fg,
-			LightBG:    st.bg,
-			DarkBG:     st.bg,
-			FontStyle:  st.fontStyle,
+			Content:       buf.String(),
+			LightColor:    fg,
+			DarkColor:     fg,
+			LightBG:       bg,
+			DarkBG:        bg,
+			FontStyle:     st.fontStyle,
+			DarkFontStyle: st.fontStyle,
 		})
 		buf.Reset()
 	}
@@ -96,7 +121,9 @@ func parseLine(line string, st *state) config.TokenLine {
 			}
 			flush()
 			params := line[pos+2 : end]
-			applyParams(params, st)
+			if line[end] == 'm' && strings.Trim(params, "0123456789;") == "" {
+				applyParams(params, st)
+			}
 			pos = end + 1
 		} else {
 			buf.WriteByte(line[pos])
@@ -111,17 +138,28 @@ func parseLine(line string, st *state) config.TokenLine {
 	return config.TokenLine{Tokens: tokens}
 }
 
+// findSequenceEnd returns the index of the final byte of a control sequence,
+// or -1 when the sequence is malformed or cut off.
 func findSequenceEnd(line string, start int) int {
 	for i := start; i < len(line); i++ {
 		b := line[i]
-		if b == 'm' {
+		if b >= 0x40 && b <= 0x7e {
 			return i
 		}
-		if b != ';' && (b < '0' || b > '9') {
+		if b < 0x20 || b > 0x3f {
 			return -1
 		}
 	}
 	return -1
+}
+
+// VisibleLen returns the length of a line without its control sequences.
+func VisibleLen(line string) int {
+	n := 0
+	for _, tok := range parseLine(line, &state{}).Tokens {
+		n += len(tok.Content)
+	}
+	return n
 }
 
 func applyParams(params string, st *state) {
@@ -140,18 +178,25 @@ func applyParams(params string, st *state) {
 			st.reset()
 		case code == 1:
 			st.fontStyle |= 2 // bold
+		case code == 2:
+			st.dim = true
 		case code == 3:
 			st.fontStyle |= 1 // italic
 		case code == 4:
 			st.fontStyle |= 4 // underline
+		case code == 7:
+			st.inverse = true
 		case code == 9:
 			st.fontStyle |= 8 // strikethrough
 		case code == 22:
 			st.fontStyle &^= 2
+			st.dim = false
 		case code == 23:
 			st.fontStyle &^= 1
 		case code == 24:
 			st.fontStyle &^= 4
+		case code == 27:
+			st.inverse = false
 		case code == 29:
 			st.fontStyle &^= 8
 		case code >= 30 && code <= 37:

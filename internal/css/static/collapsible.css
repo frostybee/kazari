@@ -90,7 +90,9 @@
     border-color: var(--kz-collapse-btn-border-hover);
 }
 
-/* The arrow points down while the block is closed and up while it is open. */
+/* The arrow points down while the block is closed and up while it is open.
+   Rules for open blocks leave out the wrapper of code tabs, which would match
+   for the closed blocks inside it. */
 .kazari-block .kz-collapse-btn::after {
     content: '';
     flex: none;
@@ -100,7 +102,7 @@
     -webkit-mask: var(--kz-collapse-btn-icon) center / contain no-repeat;
     mask: var(--kz-collapse-btn-icon) center / contain no-repeat;
 }
-.kazari-block:not(.kz-collapsed) .kz-collapse-btn::after {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-collapse-btn::after {
     transform: rotate(180deg);
 }
 
@@ -130,7 +132,7 @@
     transition: transform 0.2s ease;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-collapse-toggle-icon {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-collapse-toggle-icon {
     transform: rotate(180deg);
 }
 
@@ -143,16 +145,16 @@
     display: none;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-hidden {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-hidden {
     display: grid;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-collapse-gradient {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-collapse-gradient {
     opacity: 0;
     pointer-events: none;
 }
 
-.kazari-block:not(.kz-collapsed) .kz-gap {
+.kazari-block:not(.kz-collapsed, .kz-group) .kz-gap {
     display: none;
 }
 

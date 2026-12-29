@@ -35,9 +35,9 @@ A Go code block with a `main.go` title tab, lines 3-5 highlighted, and line numb
 | `hangingIndent=N` | Extra indent columns for wrapped continuation lines | `hangingIndent=2` |
 | `lang="..."` | Language for diff+syntax hybrid rendering | `lang="go"` |
 
-The language must be the first token and must not contain `=` or start with `{`, `"`, or `'`. The `lang=` token specifies the original language when using `diff` as the fence language. See [Diff Highlighting](/features/diff-highlighting/).
+The language must be the first token and must not contain `=` or start with `{`, `"`, `'`, or `/`. The `lang=` token specifies the original language when using `diff` as the fence language. See [Diff Highlighting](/features/diff-highlighting/).
 
-Values after `=` accept double quotes, single quotes, or bare words: `title="My Title"`, `title='My Title'`, and `title=MyTitle` are all valid.
+Values after `=` accept double quotes, single quotes, or bare words: `title="My Title"`, `title='My Title'`, and `title=MyTitle` are all valid. The same goes for numbers and booleans, so `startLineNumber="10"` works. Options that stand alone, such as `showLineNumbers` and `wrap`, also accept `=true`.
 
 ## Line markers
 
@@ -112,6 +112,8 @@ Line markers, focus, and collapse tokens all share the same range format:
 - Comma-separated: `3-5,8,10-12`
 - Single line: `8` is equivalent to `8-8`
 - All line numbers are 1-based and inclusive
+- Every line between the fences counts, including a file name comment that becomes the title. With `startLineNumber=N`, use the displayed line numbers. See [Line Markers](/features/line-markers/#mark-lines)
+- Lines that the block does not have are ignored
 - Whitespace around commas and numbers is trimmed
 
 ## Quoting rules

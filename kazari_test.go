@@ -1835,16 +1835,16 @@ func TestRenderWithMeta_Collapsible_RangeAfterFileNameExtraction(t *testing.T) {
 	)
 
 	// 10 lines before extraction, 9 after the filename comment is removed.
-	// The range end must be clamped to the post extraction line count,
-	// collapsing lines 2 through 9 for a count of 8.
+	// The range counts the lines as written, so it starts right after the
+	// comment and covers all 9 lines that are left.
 	code := "// main.go\na\nb\nc\nd\ne\nf\ng\nh\ni"
 	html, err := engine.RenderWithMeta(code, "go collapse={2-10}")
 	if err != nil {
 		t.Fatalf("RenderWithMeta() error: %v", err)
 	}
 
-	if !strings.Contains(html, "8 collapsed lines") {
-		t.Error("collapse range must be clamped to the post extraction line count")
+	if !strings.Contains(html, "9 collapsed lines") {
+		t.Error("collapse range must cover the lines it was written for")
 	}
 }
 

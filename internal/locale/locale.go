@@ -1,7 +1,6 @@
 package locale
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 )
@@ -239,5 +238,5 @@ func FormatCollapsedLines(s *UIStrings, count int) string {
 	if count == 1 {
 		return s.CollapsedLineSingular
 	}
-	return fmt.Sprintf(s.CollapsedLinePlural, count)
+	return withCount(s.CollapsedLinePlural, count)
 }

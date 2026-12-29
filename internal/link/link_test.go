@@ -134,3 +134,19 @@ func TestExtractLinks_URLWithSpecialChars(t *testing.T) {
 		t.Errorf("URL = %q", links[0][0].URL)
 	}
 }
+
+func TestExtractLinks_ParenthesesInURL(t *testing.T) {
+	const url = "https://en.wikipedia.org/wiki/Go_(programming_language)"
+	tests := []struct{ in, text, url string }{
+		{"see @[Go](" + url + ") now", "see Go now", url},
+		{"f(@[Go](" + url + "))", "f(Go)", url},
+		{"@[a](https://a.b/x) (y)", "a (y)", "https://a.b/x"},
+		{"@[a](https://a.b/(x) y", "a y", "https://a.b/(x"},
+	}
+	for _, tt := range tests {
+		got, links := ExtractLinks(tt.in)
+		if got != tt.text || len(links[0]) != 1 || links[0][0].URL != tt.url {
+			t.Errorf("ExtractLinks(%q) = %q, %+v", tt.in, got, links)
+		}
+	}
+}

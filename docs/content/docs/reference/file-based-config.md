@@ -62,6 +62,8 @@ themes:
 | `themes.light` | `string` | `"github-light"` | Light theme name (passed to the highlighter) |
 | `themes.dark` | `string` | `"github-dark"` | Dark theme name (empty string for single-theme) |
 
+Leaving out one of the two keeps its theme unchanged. For a single theme, set `dark: ""`.
+
 ## Dark mode
 
 ```yaml

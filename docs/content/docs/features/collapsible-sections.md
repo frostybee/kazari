@@ -114,7 +114,9 @@ func main() {
 
 ### Force and suppress
 
-Use `collapse` to force threshold collapse regardless of line count. Use `nocollapse` to suppress threshold collapse for a specific block.
+Use `collapse` to force threshold collapse regardless of the threshold. Use `nocollapse` to suppress threshold collapse for a specific block.
+
+A block whose preview already shows every line does not collapse, even with `collapse`.
 
 Priority order: `nocollapse` > `collapse` > `collapseThreshold=N` > engine `LineThreshold`.
 
@@ -136,6 +138,8 @@ When a threshold-collapsed block has marked or focused lines beyond the normal p
 
 - **Within 2x cap**: marked or focused lines within `2 * PreviewLines` are shown as additional segments with one line of context on each side. Non-contiguous segments are separated by `⋮` gap indicators.
 - **Beyond 2x cap**: marked lines too far away are not shown. Instead, the expand button adds a count: `"Show 24 more lines (3 highlighted)"`. With a custom button text, the note is `"(+3 highlighted)"`.
+
+Added and removed lines of a [diff block with `lang=`](/features/diff-highlighting/) count as marked lines.
 
 This happens automatically when threshold-based collapse and line markers or focus lines are combined on the same block:
 

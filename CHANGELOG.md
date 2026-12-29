@@ -39,6 +39,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Collapse ranges with a trailing newline:** `Render` and `RenderWithMeta` now ignore newlines at the end of the code. A collapse range that reached the last line could produce broken HTML that showed a plain "Details" row instead of the "collapsed lines" row, and automatic collapse could start one line early.
 - **`:::` inside code groups:** A `:::` line inside a fenced code block no longer ends the code group.
 - **Hidden lines of collapsed blocks:** Lines shown by the expand button now keep their links, inline markers, labels, and wrap indentation.
+- **Line numbers in blocks with a file name comment:** `{4}`, `focus=`, `collapse=`, and Hugo's `hl_lines` now count the lines as you wrote them, including a comment such as `// main.go` that becomes the title. Before, they were off by one line or more. If you adjusted numbers to work around this, change them back. Blocks with `startLineNumber` keep using the displayed line numbers.
+- **Collapsed blocks inside code groups:** Long blocks in tabs now start collapsed, and the button hides and shows their lines.
+- **Expand button with nothing to show:** A block whose preview already shows every line no longer gets a "Show more" button.
+- **Highlighted lines in collapsed blocks:** The count on the expand button no longer includes lines past the end of the block, and it includes the added and removed lines of `diff` blocks with `lang=`. Markers outside the block have no effect, and huge ranges no longer slow down rendering.
+- **Dark theme font styles:** Italic, bold, and underlined code in dark mode now follows the dark theme instead of the light theme.
+- **Meta string values:** An unquoted value with a slash, such as `title=src/main.go`, no longer swallows the options after it. Quoted numbers such as `startLineNumber="5"` and `showLineNumbers=true` work, and a regex at the start is no longer taken as the language.
+- **Language names:** `languageAliases` keys match in any case, as documented, and `lang=` on `diff` blocks ignores case and accepts aliases.
+- **Themes in the config file:** Setting only `themes.light` or only `themes.dark` no longer clears the other one. Use `dark: ""` for a single theme.
+- **Empty config file:** A YAML config file that is empty or has only comments no longer causes an error.
+- **Links:** `@[text](url)` accepts URLs with parentheses, such as Wikipedia links, and covers the right words in `ansi` blocks.
+- **Terminal output:** `ansi` blocks show dim and inverse text, and no longer show control sequences such as `\x1b[K` as text.
+- **Code group tab labels without a language:** A tab for a block that starts with an option, such as `{1}`, is labeled with its title or "Code" instead of the option.
+- **Custom text for collapsed lines:** A `collapse.summary.plural` text without `%d` no longer ends in `%!(EXTRA int=3)`, and special characters in it are escaped.
 - **Toolbar tooltips:** The tooltip of the last toolbar button lines up with the edge of the button, so it no longer makes narrow pages scroll sideways.
 - **Terminal titles:** Long terminal titles keep a gap from the window dots and the buttons, and no longer run under the dots with `terminalDotStyle: minimal`.
 

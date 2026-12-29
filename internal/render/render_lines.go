@@ -388,24 +388,54 @@ func computeTokenStyle(tok MergedToken, lctx *lineContext, markerType *config.Ma
 		parts = append(parts, fmt.Sprintf("--sdbg:%s", tok.DarkBG))
 	}
 
-	if tok.FontStyle&config.FontStyleItalic != 0 {
-		parts = append(parts, "--sfs:italic")
+	// The dark theme uses the light theme's font style unless it has its own.
+	light := fontStyleValues(tok.FontStyle)
+	dark := light
+	if lctx.dualTheme {
+		dark = fontStyleValues(tok.DarkFontStyle)
 	}
-	if tok.FontStyle&config.FontStyleBold != 0 {
-		parts = append(parts, "--sfw:bold")
-	}
-	if tok.FontStyle&(config.FontStyleUnderline|config.FontStyleStrikethrough) != 0 {
-		var decs []string
-		if tok.FontStyle&config.FontStyleUnderline != 0 {
-			decs = append(decs, "underline")
+	for i, prop := range fontStyleProps {
+		if light[i] != "" {
+			parts = append(parts, prop.lightVar+":"+light[i])
 		}
-		if tok.FontStyle&config.FontStyleStrikethrough != 0 {
-			decs = append(decs, "line-through")
+		if dark[i] == light[i] {
+			continue
 		}
-		parts = append(parts, fmt.Sprintf("--std:%s", strings.Join(decs, " ")))
+		if dark[i] == "" {
+			dark[i] = prop.initial
+		}
+		parts = append(parts, prop.darkVar+":"+dark[i])
 	}
 
 	return html.EscapeString(strings.Join(parts, ";"))
+}
+
+// fontStyleProps lists the variables of a token's font style, weight, and
+// decoration, with the value that undoes the light theme's.
+var fontStyleProps = [3]struct{ lightVar, darkVar, initial string }{
+	{"--sfs", "--sdfs", "normal"},
+	{"--sfw", "--sdfw", "normal"},
+	{"--std", "--sdtd", "none"},
+}
+
+// fontStyleValues returns the CSS values for fontStyleProps, empty when unset.
+func fontStyleValues(style int) [3]string {
+	var values [3]string
+	if style&config.FontStyleItalic != 0 {
+		values[0] = "italic"
+	}
+	if style&config.FontStyleBold != 0 {
+		values[1] = "bold"
+	}
+	var decorations []string
+	if style&config.FontStyleUnderline != 0 {
+		decorations = append(decorations, "underline")
+	}
+	if style&config.FontStyleStrikethrough != 0 {
+		decorations = append(decorations, "line-through")
+	}
+	values[2] = strings.Join(decorations, " ")
+	return values
 }
 
 func adjustContrast(tokenColor, effectiveBG string, minContrast float64, cache map[string]string) string {

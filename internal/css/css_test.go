@@ -344,3 +344,13 @@ func TestGenerate_DisplayFixRules(t *testing.T) {
 		t.Error("the tab color default would block the fallback")
 	}
 }
+
+// The tabs wrapper is a .kazari-block that is never collapsed itself, so it
+// must not open the collapsed blocks inside it.
+func TestGenerate_CodeGroupDoesNotOpenCollapsedBlocks(t *testing.T) {
+	light, dark := colors()
+	out := Generate(defaultCfg(), light, dark)
+	if strings.Contains(out, ".kazari-block:not(.kz-collapsed) ") {
+		t.Error("rules for open blocks must leave out .kz-group")
+	}
+}

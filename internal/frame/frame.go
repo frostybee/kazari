@@ -3,6 +3,7 @@ package frame
 import (
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/frostybee/kazari/internal/config"
@@ -62,6 +63,13 @@ func DetectFrameType(code, lang string, frameDefault int) int {
 // Returns the extracted title and modified code (with comment line removed).
 // If no file name is found, returns ("", original code).
 func ExtractFileName(code, lang string) (string, string) {
+	title, modified, _ := SplitFileName(code, lang)
+	return title, modified
+}
+
+// SplitFileName does the same as ExtractFileName and also returns the numbers
+// of the removed lines, counted from 1 in ascending order.
+func SplitFileName(code, lang string) (string, string, []int) {
 	lines := strings.Split(code, "\n")
 	limit := 4
 	if len(lines) < limit {
@@ -71,34 +79,49 @@ func ExtractFileName(code, lang string) (string, string) {
 	for i := 0; i < limit; i++ {
 		trimmed := strings.TrimSpace(lines[i])
 		if title := extractFromComment(trimmed); title != "" {
-			modified := removeEmptyFrontmatter(removeLineFromCode(lines, i))
-			return title, modified
+			removed := fileNameLines(lines, i)
+			kept := make([]string, 0, len(lines))
+			for j, line := range lines {
+				if !slices.Contains(removed, j+1) {
+					kept = append(kept, line)
+				}
+			}
+			return title, strings.Join(kept, "\n"), removed
 		}
 	}
 
-	return "", code
+	return "", code, nil
 }
 
-// removeEmptyFrontmatter strips a frontmatter block that became empty after
-// the file name comment was removed: two adjacent delimiter lines at the top
-// of the code, plus one following blank line.
-func removeEmptyFrontmatter(code string) string {
-	lines := strings.Split(code, "\n")
-	if len(lines) < 2 {
-		return code
+// fileNameLines returns the numbers of the lines that go away with the file
+// name comment at the given index: the comment, one blank line after it, and a
+// frontmatter block at the top that is empty without the comment, together
+// with one blank line after that block.
+func fileNameLines(lines []string, comment int) []int {
+	isBlank := func(i int) bool { return strings.TrimSpace(lines[i]) == "" }
+
+	removed := []int{comment + 1}
+	if comment+1 < len(lines) && isBlank(comment+1) {
+		removed = append(removed, comment+2)
 	}
-	delim := strings.TrimSpace(lines[0])
-	if delim != "---" && delim != "+++" {
-		return code
+
+	var top []int // indexes of the first three lines that are left
+	for i := 0; i < len(lines) && len(top) < 3; i++ {
+		if !slices.Contains(removed, i+1) {
+			top = append(top, i)
+		}
 	}
-	if strings.TrimSpace(lines[1]) != delim {
-		return code
+	if len(top) >= 2 {
+		delim := strings.TrimSpace(lines[top[0]])
+		if (delim == "---" || delim == "+++") && strings.TrimSpace(lines[top[1]]) == delim {
+			removed = append(removed, top[0]+1, top[1]+1)
+			if len(top) == 3 && isBlank(top[2]) {
+				removed = append(removed, top[2]+1)
+			}
+		}
 	}
-	rest := lines[2:]
-	if len(rest) > 0 && strings.TrimSpace(rest[0]) == "" {
-		rest = rest[1:]
-	}
-	return strings.Join(rest, "\n")
+	slices.Sort(removed)
+	return removed
 }
 
 func hasFileIndicator(code string) bool {
@@ -213,19 +236,4 @@ func StripTerminalComments(code string) string {
 	}
 	result := strings.Join(kept, "\n")
 	return strings.TrimRight(result, "\n")
-}
-
-func removeLineFromCode(lines []string, index int) string {
-	result := make([]string, 0, len(lines)-1)
-	for i, line := range lines {
-		if i == index {
-			continue
-		}
-		// Skip leading empty line after removal
-		if i == index+1 && strings.TrimSpace(line) == "" {
-			continue
-		}
-		result = append(result, line)
-	}
-	return strings.Join(result, "\n")
 }

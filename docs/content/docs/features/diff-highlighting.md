@@ -113,6 +113,7 @@ Both the `diff` language and `lang=` are required for hybrid mode.
 - Without `lang=`, a `diff` block renders as plain diff syntax (TextMate grammar) with no Kazari ins/del markers.
 - `DiffLang` is not part of `BlockDefaults` or `LanguageDefaults`. Per-language defaults for diff are not possible.
 - No config file support for `DiffLang`.
-- Diff-derived markers are added after collapse resolution. Threshold-based collapse preview does not account for diff-derived ins/del lines when computing visible segments.
+- Added and removed lines count as marked lines when a long block collapses, so the preview extends to nearby ones. See [Marker-aware preview](/features/collapsible-sections/#marker-aware-preview).
+- `lang=` ignores case and accepts [language aliases](/features/syntax-highlighting/#language-aliases).
 - Filename comment extraction runs on raw (unstripped) code. A comment on a `+`/`-` line (e.g., `+// file.go`) is not detected as a filename because the prefix blocks the comment-pattern match.
 - Diff reuses all marker CSS variables (`--kz-ins-bg`, `--kz-del-bg`, `--kz-ins-indicator`, `--kz-del-indicator`, etc.). No diff-specific CSS or JS exists.

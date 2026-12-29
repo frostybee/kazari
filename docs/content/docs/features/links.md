@@ -27,6 +27,8 @@ Go API equivalent:
 html, err := engine.RenderWithMeta(code, `go title="main.go"`)
 ```
 
+A URL can contain pairs of parentheses, such as `https://en.wikipedia.org/wiki/Go_(game)`. Write an unpaired `)` as `%29`.
+
 ## Allowed URL schemes
 
 | URL form | Allowed |

@@ -210,36 +210,37 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 		return renderMermaidBlock(code), nil
 	}
 
-	code = e.preprocess(code, resolved)
+	resolved.DiffLang = e.cfg.ResolveLanguage(resolved.DiffLang)
 
-	// Collapse resolution must run on the preprocessed code. Preprocessing can
-	// remove a filename comment line, which shifts line counts and ranges.
+	code, removedLines := e.preprocess(code, resolved)
+	// Line numbers in the options count the lines as written, including a file
+	// name comment that became the title. A block that sets its first line
+	// number uses the displayed numbers instead.
+	if len(removedLines) > 0 && resolved.StartLineNumber == 1 {
+		collapseSpec = skipRemovedLines(resolved, collapseSpec, removedLines)
+	}
+
+	if resolved.Lang == "diff" && resolved.DiffLang != "" {
+		code = applyDiffPrefixes(code, resolved)
+	}
+
+	lineCount := strings.Count(code, "\n") + 1
+	keepExistingLines(resolved, lineCount)
+
+	// Collapse resolution must run on the final code and markers. The steps
+	// above can remove lines and mark added and removed lines of a diff.
 	e.resolveCollapse(code, resolved, collapseSpec)
 
 	if resolved.Theme != "" && e.hl != nil {
 		e.applyThemeOverride(resolved)
 	}
 
-	lineCount := strings.Count(code, "\n") + 1
-
 	var rendered string
 	if resolved.Lang == "ansi" {
+		link.ShiftForStripped(resolved.Links, code, ansi.VisibleLen)
 		lines := ansi.Parse(code)
 		rendered = render.RenderBlock(lines, resolved, e.cfg)
 	} else {
-		if resolved.Lang == "diff" && resolved.DiffLang != "" {
-			stripped, diffMarkers := diff.ProcessDiffBlock(code)
-			link.ShiftForPrefix(resolved.Links, code, stripped)
-			code = stripped
-			resolved.Lang = resolved.DiffLang
-			// Diff markers count lines from 1. The renderer uses the displayed
-			// line numbers.
-			for _, m := range diffMarkers {
-				m.Lines = shiftLineRanges(m.Lines, resolved.StartLineNumber-1)
-				resolved.LineMarkers = append(resolved.LineMarkers, m)
-			}
-		}
-
 		if e.expandsTabs(resolved.Lang) {
 			link.ShiftForTabs(resolved.Links, code, e.cfg.TabWidth)
 		}
@@ -268,12 +269,92 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 	return rendered, nil
 }
 
-func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) string {
+// applyDiffPrefixes turns the prefixes of a diff into line markers and returns
+// the code without them. The block then has the language of the code.
+func applyDiffPrefixes(code string, resolved *config.ResolvedBlock) string {
+	stripped, diffMarkers := diff.ProcessDiffBlock(code)
+	link.ShiftForPrefix(resolved.Links, code, stripped)
+	resolved.Lang = resolved.DiffLang
+	// Diff markers count lines from 1. The renderer uses the displayed line
+	// numbers.
+	for _, m := range diffMarkers {
+		m.Lines = shiftLineRanges(m.Lines, resolved.StartLineNumber-1)
+		resolved.LineMarkers = append(resolved.LineMarkers, m)
+	}
+	return stripped
+}
+
+// skipRemovedLines moves markers, focus lines, and collapse ranges to the
+// lines they were written for, now that the given lines are gone. It returns
+// the adjusted collapse options.
+func skipRemovedLines(resolved *config.ResolvedBlock, spec *config.CollapseSpec, removed []int) *config.CollapseSpec {
+	adjust := func(ranges []config.LineRange) []config.LineRange {
+		var adjusted []config.LineRange
+		for _, r := range ranges {
+			start, end := r.Start, r.End
+			for _, line := range removed {
+				if line < r.Start {
+					start--
+				}
+				if line <= r.End {
+					end--
+				}
+			}
+			if start <= end {
+				adjusted = append(adjusted, config.LineRange{Start: start, End: end})
+			}
+		}
+		return adjusted
+	}
+	updateLineRanges(resolved, adjust)
+	if spec == nil {
+		return nil
+	}
+	adjusted := *spec
+	adjusted.Ranges = adjust(spec.Ranges)
+	return &adjusted
+}
+
+// keepExistingLines cuts markers and focus lines down to the lines that the
+// block has, so that counts are right and a huge range costs nothing.
+func keepExistingLines(resolved *config.ResolvedBlock, lineCount int) {
+	first := resolved.StartLineNumber
+	last := first + lineCount - 1
+	updateLineRanges(resolved, func(ranges []config.LineRange) []config.LineRange {
+		var existing []config.LineRange
+		for _, r := range ranges {
+			r = config.LineRange{Start: max(r.Start, first), End: min(r.End, last)}
+			if r.Start <= r.End {
+				existing = append(existing, r)
+			}
+		}
+		return existing
+	})
+}
+
+// updateLineRanges applies update to the ranges of every line marker and to
+// the focus lines. Markers without any line left are dropped.
+func updateLineRanges(resolved *config.ResolvedBlock, update func([]config.LineRange) []config.LineRange) {
+	var markers []config.LineMarker
+	for _, m := range resolved.LineMarkers {
+		if m.Lines = update(m.Lines); len(m.Lines) > 0 {
+			markers = append(markers, m)
+		}
+	}
+	resolved.LineMarkers = markers
+	resolved.FocusLines = update(resolved.FocusLines)
+}
+
+// preprocess prepares the code for highlighting. It also returns the numbers
+// of the lines that it removed for the title.
+func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) (string, []int) {
+	var removedLines []int
 	if e.cfg.FileNameExtraction && resolved.Title == "" {
-		title, modified := frame.ExtractFileName(code, resolved.Lang)
+		title, modified, removed := frame.SplitFileName(code, resolved.Lang)
 		if title != "" {
 			resolved.Title = title
 			code = modified
+			removedLines = removed
 		}
 	}
 
@@ -301,7 +382,7 @@ func (e *Engine) preprocess(code string, resolved *config.ResolvedBlock) string 
 	if resolved.Frame == config.FrameTerminal && e.cfg.TerminalCommentStripping {
 		resolved.RawCode = frame.StripTerminalComments(resolved.RawCode)
 	}
-	return code
+	return code, removedLines
 }
 
 func (e *Engine) splitOutputSection(code string, resolved *config.ResolvedBlock) string {

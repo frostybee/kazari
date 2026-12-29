@@ -197,12 +197,12 @@ func (r *codeGroupRenderer) renderCodeGroup(w util.BufWriter, source []byte, nod
 func deriveTabLabel(block *ast.FencedCodeBlock, source []byte) string {
 	lang, metaRest := extractMeta(block, source)
 
+	parsed := meta.Parse(lang + " " + metaRest)
+	lang = parsed.BlockOptions.Lang
+
 	// 1. Check for explicit title in meta string.
-	if metaRest != "" {
-		parsed := meta.Parse(lang + " " + metaRest)
-		if parsed.BlockOptions.Title != "" {
-			return parsed.BlockOptions.Title
-		}
+	if parsed.BlockOptions.Title != "" {
+		return parsed.BlockOptions.Title
 	}
 
 	// 2. Check for file name in code.

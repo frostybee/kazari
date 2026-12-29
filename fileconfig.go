@@ -3,7 +3,9 @@ package kazari
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 
 	"github.com/frostybee/edict"
 	"gopkg.in/yaml.v3"
@@ -67,9 +69,14 @@ type ProcessFileConfig struct {
 	MaxFileBytes  *int64  `yaml:"maxFileBytes" json:"maxFileBytes"`
 }
 
+// ThemesFileConfig names the page themes. An empty Dark means a single theme.
 type ThemesFileConfig struct {
 	Light string `yaml:"light" json:"light"`
 	Dark  string `yaml:"dark" json:"dark"`
+
+	// Set by ParseConfig for keys that the file leaves out, which must not
+	// clear the theme that the engine already has.
+	lightOmitted, darkOmitted bool
 }
 
 type DarkModeFileConfig struct {
@@ -272,12 +279,22 @@ func validateFileConfig(fc *FileConfig) error {
 // and validates the result.
 func ParseConfig(data []byte, format string) (*FileConfig, error) {
 	fc := &FileConfig{}
+	var present struct {
+		Themes struct {
+			Light *string `yaml:"light" json:"light"`
+			Dark  *string `yaml:"dark" json:"dark"`
+		} `yaml:"themes" json:"themes"`
+	}
 
 	switch format {
 	case "yaml":
 		dec := yaml.NewDecoder(bytes.NewReader(data))
 		dec.KnownFields(true)
-		if err := dec.Decode(fc); err != nil {
+		// A file that is empty or holds only comments has no document to read.
+		if err := dec.Decode(fc); err != nil && !errors.Is(err, io.EOF) {
+			return nil, fmt.Errorf("kazari: parsing YAML config: %w", err)
+		}
+		if err := yaml.Unmarshal(data, &present); err != nil {
 			return nil, fmt.Errorf("kazari: parsing YAML config: %w", err)
 		}
 	case "json":
@@ -286,8 +303,16 @@ func ParseConfig(data []byte, format string) (*FileConfig, error) {
 		if err := dec.Decode(fc); err != nil {
 			return nil, fmt.Errorf("kazari: parsing JSON config: %w", err)
 		}
+		if err := json.Unmarshal(data, &present); err != nil {
+			return nil, fmt.Errorf("kazari: parsing JSON config: %w", err)
+		}
 	default:
 		return nil, fmt.Errorf("kazari: unsupported config format %q, must be yaml or json", format)
+	}
+
+	if fc.Themes != nil {
+		fc.Themes.lightOmitted = present.Themes.Light == nil
+		fc.Themes.darkOmitted = present.Themes.Dark == nil
 	}
 
 	if err := validateFileConfig(fc); err != nil {

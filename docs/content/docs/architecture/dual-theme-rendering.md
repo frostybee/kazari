@@ -27,11 +27,12 @@ type MergedToken struct {
     DarkColor  string  // e.g. "#ff7b72"
     LightBG    string
     DarkBG     string
-    FontStyle  int     // bitmask: italic=1, bold=2, underline=4, strikethrough=8
+    FontStyle  int     // light theme bitmask: italic=1, bold=2, underline=4, strikethrough=8
+    DarkFontStyle int  // the same for the dark theme
 }
 ```
 
-`FontStyle` is always taken from the light theme. Both streams must span identical content: same lines, same character boundaries.
+Both streams must span identical content: same lines, same character boundaries.
 
 ## Token alignment
 
@@ -60,6 +61,7 @@ The naming conventions:
 | `--sfs` | Font style (`italic`) |
 | `--sfw` | Font weight (`bold`) |
 | `--std` | Text decoration (`underline`, `line-through`, or both) |
+| `--sdfs`, `--sdfw`, `--sdtd` | Dark theme values of the three above, only when they differ from the light theme |
 
 When only a single theme is configured (the dark theme is an empty string), only `--sl` is emitted. `--sd` is omitted entirely for single-theme blocks. The `hasDualTheme()` function (`internal/render/render_lines.go`) scans all tokens for at least one non-empty `DarkColor` before gating `--sd` emission.
 
@@ -103,6 +105,9 @@ The second rule is scoped to the dark mode context. With the default `SelectorMo
 .dark .kazari-block .kz-line span[style^="--"] {
     color: var(--sd, inherit);
     background-color: var(--sdbg, transparent);
+    font-style: var(--sdfs, var(--sfs, inherit));
+    font-weight: var(--sdfw, var(--sfw, inherit));
+    text-decoration: var(--sdtd, var(--std, inherit));
 }
 ```
 

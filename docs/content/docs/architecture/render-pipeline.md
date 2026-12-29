@@ -30,7 +30,7 @@ The cascade produces a fully resolved block with all layout properties settled. 
 
 Windows line endings (CRLF) are first converted to LF. Four steps then run in a fixed order on the source code. Each step may mutate the code string and the resolved block.
 
-**1. File name extraction** (`internal/frame/frame.go`). If `WithFileNameExtraction` is enabled and the block has no title, the first line is inspected for a filename comment pattern (e.g., `// main.go` or `# config.toml`). If found, the filename becomes the title and that line is removed from the code.
+**1. File name extraction** (`internal/frame/frame.go`). If `WithFileNameExtraction` is enabled and the block has no title, the first line is inspected for a filename comment pattern (e.g., `// main.go` or `# config.toml`). If found, the filename becomes the title and that line is removed from the code. Line markers, focus lines, and collapse ranges move with the lines they were written for, unless the block sets `startLineNumber`.
 
 **2. Link extraction** (`internal/link/link.go`). If `WithLinks` is enabled, `@[text](url)` annotations are scanned and removed from the code. The extracted link positions are stored for re-injection during token rendering.
 
@@ -38,9 +38,15 @@ Windows line endings (CRLF) are first converted to LF. Four steps then run in a 
 
 **4. Raw code snapshot.** Newlines at the end of the code are removed. The preprocessed code is saved as the copy-button source text. If the resolved frame is `FrameTerminal` and `WithTerminalCommentStripping` is enabled, shell comments are stripped from this snapshot (but preserved in the highlighted output).
 
+## Diff prefixes
+
+If the language is `diff` and a `lang=` meta token specifies the original language, the diff preprocessor strips `+`/`-`/space prefixes from each line, appends insertion and deletion line markers to the existing ones, and switches the block to that language.
+
+Markers and focus lines are then cut down to the lines that the block has.
+
 ## Collapse resolution
 
-Collapse resolution runs on the preprocessed code so that line counts are correct after any filename-comment removal.
+Collapse resolution runs on the final code and markers, so that line counts are correct after any filename comment removal and the preview takes diff lines into account. A block whose preview would already show every line does not collapse.
 
 **Threshold mode.** If the engine has a `CollapsibleConfig` and the line count exceeds the threshold (and the block is not explicitly disabled with `nocollapse`), threshold collapse activates. The resolver computes which lines remain visible in the collapsed state, anchoring preview segments around marked or focused lines so that highlighted content is not hidden behind the fold. A gradient overlay and expand button are added below the visible preview.
 
@@ -56,15 +62,13 @@ Override results are cached behind a read-write mutex (keyed by the override str
 
 ## Language routing
 
-After preprocessing and collapse resolution, the pipeline branches by language. Four routes are checked in order; the first match wins.
+After preprocessing and collapse resolution, the pipeline branches by language. Three routes are checked in order; the first match wins.
 
 **1. Mermaid pass-through.** If `WithMermaidPassThrough` is enabled and the language is `mermaid`, the code is HTML-escaped and returned as `<pre class="mermaid">`. No highlighting, framing, or other processing occurs.
 
-**2. ANSI.** If the language is `ansi`, the code is parsed for SGR escape sequences. Each escape maps to foreground/background colors and font style bits. The result is a set of token lines with explicit colors from the ANSI palette. No highlighter is called.
+**2. ANSI.** If the language is `ansi`, the code is parsed for SGR escape sequences, and other control sequences are removed. Each escape maps to foreground/background colors and font style bits. The result is a set of token lines with explicit colors from the ANSI palette. No highlighter is called.
 
-**3. Diff.** If the language is `diff` and a `lang=` meta token specifies the original language, the diff preprocessor strips `+`/`-`/space prefixes from each line and generates insertion/deletion line markers. The stripped code is then highlighted as the specified language (e.g., Go syntax in a unified diff). The generated markers are appended to any existing line markers.
-
-**4. Normal.** All other languages are tokenized through the highlighter.
+**3. Normal.** All other languages are tokenized through the highlighter.
 
 ## Tokenization and token merging
 
@@ -72,7 +76,7 @@ For dual-theme rendering, both light and dark token streams are needed. If the h
 
 Before tokenization, tabs are expanded to spaces according to `WithTabWidth`.
 
-The two token streams are merged into a single set of `MergedToken` lines (`token_merge.go`). Each merged token carries `Content`, `LightColor`, `DarkColor`, `LightBG`, `DarkBG`, and `FontStyle`. The light and dark arrays must have identical token boundaries (same line count and token count per line) for the merge to produce correct results. The `DualThemeTokenizer` contract guarantees this.
+The two token streams are merged into a single set of `MergedToken` lines (`token_merge.go`). Each merged token carries `Content`, `LightColor`, `DarkColor`, `LightBG`, `DarkBG`, `FontStyle`, and `DarkFontStyle`. The light and dark arrays must have identical token boundaries (same line count and token count per line) for the merge to produce correct results. The `DualThemeTokenizer` contract guarantees this.
 
 If the language is unknown, the engine logs a warning via `WarningHandler` and falls back to plaintext (no colors).
 
@@ -115,6 +119,7 @@ Tokens are rendered as `<span>` elements with inline CSS custom properties encod
 | `--sfs` | Font style (`italic`) |
 | `--sfw` | Font weight (`bold`) |
 | `--std` | Text decoration (`underline`, `line-through`, or both) |
+| `--sdfs`, `--sdfw`, `--sdtd` | Dark theme values of the three above, only when they differ from the light theme |
 
 The stylesheet picks these up via `var(--sl, inherit)` with `inherit` as the fallback for tokens that have no explicit color.
 

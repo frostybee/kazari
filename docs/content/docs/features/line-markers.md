@@ -38,6 +38,8 @@ func main() {
 
 Lines are 1-based and inclusive. Comma-separated values accept single numbers and ranges. A range like `4-6` covers lines 4, 5, and 6.
 
+Count every line between the fences. A [file name comment](/features/frames-and-titles/) counts too, although it moves to the title: in a block that starts with `// main.go`, `{2}` marks the line right below the comment. The line numbers that Kazari displays start after the comment. With `startLineNumber=N`, use the displayed line numbers instead. The same rules apply to `focus=` and `collapse=`.
+
 ## Insertion and deletion markers
 
 Use `ins=` and `del=` to mark lines as added or removed. Insertion lines show a green background with a `+` indicator. Deletion lines show red with a `-` indicator.

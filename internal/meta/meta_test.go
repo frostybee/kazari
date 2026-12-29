@@ -506,3 +506,65 @@ func TestParse_TitleBar(t *testing.T) {
 		}
 	}
 }
+
+func TestParse_SlashInValueIsNotRegex(t *testing.T) {
+	for _, value := range []string{"src/main.go", "/etc/hosts", "a/b/c"} {
+		r := Parse("go title=" + value + " showLineNumbers {1}")
+		if r.BlockOptions.Title != value || r.BlockOptions.LineNumbers == nil || len(r.LineMarkers) != 1 {
+			t.Errorf("title=%s: got title %q, line numbers %v, %d markers", value, r.BlockOptions.Title, r.BlockOptions.LineNumbers, len(r.LineMarkers))
+		}
+	}
+	r := Parse(`go ins=/a b\/c/ wrap`)
+	if len(r.InlineMarkers) != 1 || r.InlineMarkers[0].Text != "a b/c" || r.BlockOptions.Wrap == nil {
+		t.Errorf("a regex value must keep its spaces: %+v", r)
+	}
+}
+
+func TestParse_QuotedNumbers(t *testing.T) {
+	r := Parse(`go startLineNumber="5" hangingIndent='2' collapseThreshold="30"`)
+	if r.BlockOptions.StartLineNumber == nil || *r.BlockOptions.StartLineNumber != 5 {
+		t.Errorf("startLineNumber = %v", r.BlockOptions.StartLineNumber)
+	}
+	if r.BlockOptions.HangingIndent == nil || *r.BlockOptions.HangingIndent != 2 {
+		t.Errorf("hangingIndent = %v", r.BlockOptions.HangingIndent)
+	}
+	if r.Collapse == nil || r.Collapse.Threshold == nil || *r.Collapse.Threshold != 30 {
+		t.Errorf("collapse = %+v", r.Collapse)
+	}
+}
+
+func TestParse_BooleanValues(t *testing.T) {
+	for _, value := range []string{"", "=true", `="true"`} {
+		opts := Parse("go showLineNumbers" + value + " wrap" + value + " preserveIndent" + value +
+			" withOutput" + value + " outputCollapsed" + value).BlockOptions
+		for name, got := range map[string]*bool{
+			"showLineNumbers": opts.LineNumbers, "wrap": opts.Wrap, "preserveIndent": opts.PreserveIndent,
+			"withOutput": opts.WithOutput, "outputCollapsed": opts.OutputCollapsed,
+		} {
+			if got == nil || !*got {
+				t.Errorf("%s%s = %v, want true", name, value, got)
+			}
+		}
+	}
+	for _, value := range []string{"=false", `='false'`} {
+		opts := Parse("go showLineNumbers" + value + " preserveIndent" + value + " outputCollapsed" + value +
+			" wrap" + value + " withOutput" + value).BlockOptions
+		for name, got := range map[string]*bool{
+			"showLineNumbers": opts.LineNumbers, "preserveIndent": opts.PreserveIndent, "outputCollapsed": opts.OutputCollapsed,
+		} {
+			if got == nil || *got {
+				t.Errorf("%s%s = %v, want false", name, value, got)
+			}
+		}
+		if opts.Wrap != nil || opts.WithOutput != nil {
+			t.Errorf("wrap%s and withOutput%s must keep the engine setting", value, value)
+		}
+	}
+}
+
+func TestParse_RegexFirstIsNotLanguage(t *testing.T) {
+	r := Parse(`/ab+/ wrap`)
+	if r.BlockOptions.Lang != "" || len(r.InlineMarkers) != 1 {
+		t.Errorf("lang %q, inline markers %+v", r.BlockOptions.Lang, r.InlineMarkers)
+	}
+}

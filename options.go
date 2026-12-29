@@ -1,6 +1,10 @@
 package kazari
 
-import "github.com/frostybee/kazari/internal/config"
+import (
+	"strings"
+
+	"github.com/frostybee/kazari/internal/config"
+)
 
 // Option configures the Engine during construction.
 type Option func(*engineBuilder)
@@ -96,7 +100,7 @@ func WithLanguageAliases(m map[string]string) Option {
 			b.cfg.LanguageAliases = make(map[string]string)
 		}
 		for k, v := range m {
-			b.cfg.LanguageAliases[k] = v
+			b.cfg.LanguageAliases[strings.ToLower(k)] = v
 		}
 	}
 }

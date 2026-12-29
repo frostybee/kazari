@@ -12,7 +12,15 @@ func FileConfigToOptions(fc *FileConfig) ([]Option, error) {
 	var opts []Option
 
 	if fc.Themes != nil {
-		opts = append(opts, WithThemes(fc.Themes.Light, fc.Themes.Dark))
+		themes := *fc.Themes
+		opts = append(opts, func(b *engineBuilder) {
+			if !themes.lightOmitted {
+				b.cfg.LightTheme = themes.Light
+			}
+			if !themes.darkOmitted {
+				b.cfg.DarkTheme = themes.Dark
+			}
+		})
 	}
 
 	if fc.DarkMode != nil {

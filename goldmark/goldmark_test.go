@@ -304,7 +304,7 @@ func TestCSS_ExcludesCodeGroupStyles(t *testing.T) {
 	engine := newTestEngine()
 	css := engine.CSS()
 
-	if strings.Contains(css, "kz-group") {
+	if strings.Contains(css, "kz-group-tabs") {
 		t.Error("CSS should not include code group styles when disabled")
 	}
 }
@@ -435,6 +435,21 @@ func TestCodeGroup_CloserInsideFenceIsCode(t *testing.T) {
 		}
 		if !strings.HasSuffix(strings.TrimSpace(html), "<p>After</p>") {
 			t.Errorf("%s: text after the group is wrong:\n%s", fence, html)
+		}
+	}
+}
+
+func TestCodeGroup_LabelWithoutLanguage(t *testing.T) {
+	tests := []struct{ info, want string }{
+		{"{1}", ">Code</button>"},
+		{`title="Setup"`, ">Setup</button>"},
+		{`"text" wrap`, ">Code</button>"},
+		{"go {1}", ">Go</button>"},
+	}
+	for _, tt := range tests {
+		html := renderMarkdown(t, newTestEngine(), ":::code-group\n\n```"+tt.info+"\na := 1\n```\n\n:::\n", true)
+		if !strings.Contains(html, tt.want) {
+			t.Errorf("info %q: want label %s in:\n%s", tt.info, tt.want, html)
 		}
 	}
 }

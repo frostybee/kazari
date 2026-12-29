@@ -17,14 +17,16 @@ func mergeTokens(light, dark [][]Token) []render.TokenLine {
 			tokens := make([]render.MergedToken, len(lightLine))
 			for j, lt := range lightLine {
 				mt := render.MergedToken{
-					Content:    lt.Content,
-					LightColor: lt.Color,
-					LightBG:    lt.BgColor,
-					FontStyle:  lt.FontStyle,
+					Content:       lt.Content,
+					LightColor:    lt.Color,
+					LightBG:       lt.BgColor,
+					FontStyle:     lt.FontStyle,
+					DarkFontStyle: lt.FontStyle,
 				}
 				if darkLine != nil && j < len(darkLine) {
 					mt.DarkColor = darkLine[j].Color
 					mt.DarkBG = darkLine[j].BgColor
+					mt.DarkFontStyle = darkLine[j].FontStyle
 				}
 				tokens[j] = mt
 			}
@@ -55,12 +57,13 @@ func alignTokens(lightLine, darkLine []Token) []render.MergedToken {
 		}
 
 		result = append(result, render.MergedToken{
-			Content:    lt.Content[lo : lo+take],
-			LightColor: lt.Color,
-			DarkColor:  dt.Color,
-			LightBG:    lt.BgColor,
-			DarkBG:     dt.BgColor,
-			FontStyle:  lt.FontStyle,
+			Content:       lt.Content[lo : lo+take],
+			LightColor:    lt.Color,
+			DarkColor:     dt.Color,
+			LightBG:       lt.BgColor,
+			DarkBG:        dt.BgColor,
+			FontStyle:     lt.FontStyle,
+			DarkFontStyle: dt.FontStyle,
 		})
 
 		lo += take
@@ -80,10 +83,11 @@ func alignTokens(lightLine, darkLine []Token) []render.MergedToken {
 		content := lt.Content[lo:]
 		if content != "" {
 			result = append(result, render.MergedToken{
-				Content:    content,
-				LightColor: lt.Color,
-				LightBG:    lt.BgColor,
-				FontStyle:  lt.FontStyle,
+				Content:       content,
+				LightColor:    lt.Color,
+				LightBG:       lt.BgColor,
+				FontStyle:     lt.FontStyle,
+				DarkFontStyle: lt.FontStyle,
 			})
 		}
 		li++

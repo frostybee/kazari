@@ -132,12 +132,13 @@ func (m *MarkerEffectiveBGs) BG(mt MarkerType) string {
 
 // MergedToken holds both light and dark colors for a single token.
 type MergedToken struct {
-	Content    string
-	LightColor string
-	DarkColor  string
-	LightBG    string
-	DarkBG     string
-	FontStyle  int
+	Content       string
+	LightColor    string
+	DarkColor     string
+	LightBG       string
+	DarkBG        string
+	FontStyle     int // light theme, or the only theme
+	DarkFontStyle int
 }
 
 // TokenLine represents one line of merged tokens.

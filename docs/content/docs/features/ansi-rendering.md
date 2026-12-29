@@ -81,12 +81,15 @@ The block below demonstrates every color mode and font style that Kazari's ANSI 
 |---|---|
 | `0` (or empty params) | Reset all (clear color, background, and font style) |
 | `1` | Bold |
+| `2` | Dim (text color at 60% strength) |
 | `3` | Italic |
 | `4` | Underline |
+| `7` | Inverse (swaps text and background color) |
 | `9` | Strikethrough |
-| `22` | Remove bold |
+| `22` | Remove bold and dim |
 | `23` | Remove italic |
 | `24` | Remove underline |
+| `27` | Remove inverse |
 | `29` | Remove strikethrough |
 | `30`-`37` | Standard foreground color (8 colors) |
 | `38;5;N` | 256-color foreground (N = 0-255) |
@@ -99,9 +102,9 @@ The block below demonstrates every color mode and font style that Kazari's ANSI 
 | `90`-`97` | Bright foreground (8 colors) |
 | `100`-`107` | Bright background (8 colors) |
 
-SGR state persists across lines within a single block, matching real terminal behavior. A color set on one line remains active on the next line unless explicitly reset. Malformed sequences (those containing non-digit, non-semicolon characters before `m`) pass through as literal text.
+SGR state persists across lines within a single block, matching real terminal behavior. A color set on one line remains active on the next line unless explicitly reset. Incomplete or malformed sequences, such as `\x1b[12` at the end of a line, stay as literal text.
 
-The following SGR codes are not supported: dim (`2`), blink (`5`/`6`), reverse video (`7`), and hidden/conceal (`8`). Non-SGR escape sequences (CSI cursor movement, OSC sequences) are also not handled.
+Blink (`5`, `6`) and hidden text (`8`) have no effect. Other CSI sequences, such as erase line (`\x1b[K`) and cursor movement, are removed without being carried out, so output that redraws a line shows every version of it. OSC sequences are not handled and stay as literal text.
 
 ## Color modes
 

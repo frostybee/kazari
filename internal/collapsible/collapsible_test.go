@@ -284,12 +284,12 @@ func TestResolveCollapse(t *testing.T) {
 	})
 
 	t.Run("explicit collapse not blocked by labeled markers", func(t *testing.T) {
-		code := strings.Repeat("line\n", 4) + "line"
+		code := strings.Repeat("line\n", 9) + "line"
 		markers := []config.LineMarker{
 			{Type: config.MarkerMark, Lines: []config.LineRange{{Start: 2, End: 4}}, Label: "Step 1"},
 		}
 		spec := &config.CollapseSpec{Enabled: true}
-		result := ResolveCollapse(5, spec, cfg, code, markers, nil)
+		result := ResolveCollapse(10, spec, cfg, code, markers, nil)
 		if !result.Threshold {
 			t.Error("explicit collapse should override labeled markers guard")
 		}

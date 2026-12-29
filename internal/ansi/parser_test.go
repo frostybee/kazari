@@ -2,6 +2,8 @@ package ansi
 
 import (
 	"testing"
+
+	"github.com/frostybee/kazari/internal/config"
 )
 
 func TestParse_PlainText(t *testing.T) {
@@ -170,13 +172,13 @@ func TestParse_EmptyInput(t *testing.T) {
 }
 
 func TestParse_MalformedSequence(t *testing.T) {
-	lines := Parse("\x1b[Xmhello")
+	lines := Parse("\x1b[\x01mhello")
 	tokens := lines[0].Tokens
 	combined := ""
 	for _, tok := range tokens {
 		combined += tok.Content
 	}
-	if combined != "\x1b[Xmhello" {
+	if combined != "\x1b[\x01mhello" {
 		t.Errorf("malformed sequence should pass through, got %q", combined)
 	}
 }
@@ -281,5 +283,50 @@ func TestParse_BrightBackground(t *testing.T) {
 	}
 	if tok.DarkBG != "var(--kz-ansi-bright-red)" {
 		t.Errorf("dark bright red bg = %q, want var(--kz-ansi-bright-red)", tok.DarkBG)
+	}
+}
+
+func plainText(line config.TokenLine) string {
+	s := ""
+	for _, tok := range line.Tokens {
+		s += tok.Content
+	}
+	return s
+}
+
+func TestParse_OtherControlSequencesAreRemoved(t *testing.T) {
+	in := "\x1b[2K\x1b[1;1Hone\x1b[K \x1b[?25ltwo\x1b[?25h \x1b[4:3mthree\x1b[0m"
+	if got := plainText(Parse(in)[0]); got != "one two three" {
+		t.Errorf("text = %q", got)
+	}
+	if got := plainText(Parse("end\x1b[12")[0]); got != "end\x1b[12" {
+		t.Errorf("an unfinished sequence must stay, got %q", got)
+	}
+}
+
+func TestParse_Inverse(t *testing.T) {
+	toks := Parse("\x1b[31;42;7ma\x1b[27mb\x1b[0;7mc")[0].Tokens
+	want := [][2]string{
+		{"var(--kz-ansi-green)", "var(--kz-ansi-red)"},
+		{"var(--kz-ansi-red)", "var(--kz-ansi-green)"},
+		{"var(--kz-editor-bg)", "var(--kz-editor-fg)"},
+	}
+	for i, w := range want {
+		if toks[i].LightColor != w[0] || toks[i].DarkBG != w[1] {
+			t.Errorf("token %d: color %q on %q, want %q on %q", i, toks[i].LightColor, toks[i].DarkBG, w[0], w[1])
+		}
+	}
+}
+
+func TestParse_Dim(t *testing.T) {
+	toks := Parse("\x1b[1;2;31ma\x1b[22mb\x1b[39;2mc")[0].Tokens
+	if want := "color-mix(in srgb, var(--kz-ansi-red) 60%, transparent)"; toks[0].LightColor != want || toks[0].FontStyle != 2 {
+		t.Errorf("dim red = %+v", toks[0])
+	}
+	if toks[1].LightColor != "var(--kz-ansi-red)" || toks[1].FontStyle != 0 {
+		t.Errorf("22 must end dim and bold: %+v", toks[1])
+	}
+	if want := "color-mix(in srgb, var(--kz-editor-fg) 60%, transparent)"; toks[2].LightColor != want {
+		t.Errorf("dim default = %+v", toks[2])
 	}
 }

@@ -8,7 +8,9 @@ import (
 	"github.com/frostybee/kazari/internal/config"
 )
 
-var linkRe = regexp.MustCompile(`@\[([^\]]+)\]\(([^)]+)\)`)
+// The URL can hold pairs of parentheses, as in /wiki/Go_(game). Without a
+// matching pair it ends at the first closing parenthesis.
+var linkRe = regexp.MustCompile(`@\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+|[^)]+)\)`)
 
 func isSafeURL(raw string) bool {
 	trimmed := strings.TrimSpace(raw)
@@ -60,6 +62,14 @@ func ShiftForPrefix(links [][]config.LinkAnnotation, before, after string) {
 		}
 		links[i] = MoveBack(links[i], len(line)-len(stripped[i]))
 	}
+}
+
+// ShiftForStripped moves link offsets to match lines that lost invisible
+// characters. visibleLen returns the length that is left of a text.
+func ShiftForStripped(links [][]config.LinkAnnotation, code string, visibleLen func(string) int) {
+	forEachLinkedLine(links, code, func(line string, l *config.LinkAnnotation) {
+		l.Start, l.End = visibleLen(line[:l.Start]), visibleLen(line[:l.End])
+	})
 }
 
 // MoveBack returns the links moved n characters toward the line start.

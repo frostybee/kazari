@@ -70,7 +70,38 @@ func ResolveCollapse(
 		}
 	}
 
+	// A preview that already shows everything leaves nothing to expand.
+	if result.Threshold && !hidesLines(lineCount, result) {
+		result.Threshold = false
+		result.PreviewSegments = nil
+		result.BeyondCapCount = 0
+	}
+
 	return result
+}
+
+// hidesLines reports whether the preview leaves out a line. Lines in a
+// collapse range don't count, because their summary row stays visible.
+func hidesLines(lineCount int, result CollapseResult) bool {
+	line := 1
+	for line <= lineCount {
+		next := line
+		for _, seg := range result.PreviewSegments {
+			if seg.Start <= next && next <= seg.End {
+				next = seg.End + 1
+			}
+		}
+		for _, r := range result.Ranges {
+			if r.Start <= next && next <= r.End {
+				next = r.End + 1
+			}
+		}
+		if next == line {
+			return true
+		}
+		line = next
+	}
+	return false
 }
 
 // ShouldThresholdCollapse determines if threshold-based collapse applies.

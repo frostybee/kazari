@@ -317,8 +317,8 @@ func TestExtractFileName_FrontmatterCleanup(t *testing.T) {
 }
 
 func TestRemoveEmptyFrontmatter_MismatchedDelimiters(t *testing.T) {
-	code := "---\n+++\ncontent"
-	if got := removeEmptyFrontmatter(code); got != code {
+	want := "---\n+++\ncontent"
+	if _, got := ExtractFileName("---\n# a.md\n+++\ncontent", "md"); got != want {
 		t.Errorf("mismatched delimiters should be untouched, got %q", got)
 	}
 }

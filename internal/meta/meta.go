@@ -19,7 +19,7 @@ type ParseResult struct {
 }
 
 // Parse parses a fence info meta string into structured data.
-// The first bare word (no = or {) is treated as the language.
+// The first word is the language unless it is an option or a marker.
 func Parse(meta string) *ParseResult {
 	result := &ParseResult{}
 	tokens := tokenize(meta)
@@ -31,43 +31,13 @@ func Parse(meta string) *ParseResult {
 		case i == 0 && isBareLang(tok):
 			result.BlockOptions.Lang = tok
 
-		case tok == "showLineNumbers":
-			v := true
-			result.BlockOptions.LineNumbers = &v
-
-		case tok == "showLineNumbers=false":
-			v := false
-			result.BlockOptions.LineNumbers = &v
-
-		case tok == "wrap":
-			v := true
-			result.BlockOptions.Wrap = &v
-
-		case tok == "preserveIndent":
-			v := true
-			result.BlockOptions.PreserveIndent = &v
-
-		case tok == "preserveIndent=false":
-			v := false
-			result.BlockOptions.PreserveIndent = &v
+		case setBoolean(tok, &result.BlockOptions):
 
 		case strings.HasPrefix(tok, "hangingIndent="):
-			val := strings.TrimPrefix(tok, "hangingIndent=")
+			val := unquote(strings.TrimPrefix(tok, "hangingIndent="))
 			if n, err := strconv.Atoi(val); err == nil {
 				result.BlockOptions.HangingIndent = &n
 			}
-
-		case tok == "withOutput":
-			v := true
-			result.BlockOptions.WithOutput = &v
-
-		case tok == "outputCollapsed":
-			v := true
-			result.BlockOptions.OutputCollapsed = &v
-
-		case tok == "outputCollapsed=false":
-			v := false
-			result.BlockOptions.OutputCollapsed = &v
 
 		case strings.HasPrefix(tok, "outputLabel="):
 			result.BlockOptions.OutputLabel = unquote(strings.TrimPrefix(tok, "outputLabel="))
@@ -124,7 +94,7 @@ func Parse(meta string) *ParseResult {
 			result.BlockOptions.TitleBar = &tb
 
 		case strings.HasPrefix(tok, "startLineNumber="):
-			val := strings.TrimPrefix(tok, "startLineNumber=")
+			val := unquote(strings.TrimPrefix(tok, "startLineNumber="))
 			if n, err := strconv.Atoi(val); err == nil {
 				result.BlockOptions.StartLineNumber = &n
 			}
@@ -168,7 +138,7 @@ func Parse(meta string) *ParseResult {
 			result.Collapse.Style = &s
 
 		case strings.HasPrefix(tok, "collapseThreshold="):
-			val := strings.TrimPrefix(tok, "collapseThreshold=")
+			val := unquote(strings.TrimPrefix(tok, "collapseThreshold="))
 			if n, err := strconv.Atoi(val); err == nil && n > 0 {
 				if result.Collapse == nil {
 					result.Collapse = &config.CollapseSpec{}
@@ -215,6 +185,36 @@ func Parse(meta string) *ParseResult {
 	}
 
 	return result
+}
+
+// setBoolean handles the options that are on when they stand alone or have the
+// value true. The value false turns off the options that support it. Any other
+// value keeps the engine setting.
+func setBoolean(tok string, opts *config.BlockOptions) bool {
+	name, value, hasValue := strings.Cut(tok, "=")
+	var target **bool
+	canTurnOff := true
+	switch name {
+	case "showLineNumbers":
+		target = &opts.LineNumbers
+	case "wrap":
+		target = &opts.Wrap
+		canTurnOff = false
+	case "preserveIndent":
+		target = &opts.PreserveIndent
+	case "withOutput":
+		target = &opts.WithOutput
+		canTurnOff = false
+	case "outputCollapsed":
+		target = &opts.OutputCollapsed
+	default:
+		return false
+	}
+	on := !hasValue || unquote(value) == "true"
+	if on || (canTurnOff && unquote(value) == "false") {
+		*target = &on
+	}
+	return true
 }
 
 // parseMarkerToken handles ins="text", ins={lines}, ins={"label":lines}
@@ -362,7 +362,7 @@ func tokenize(meta string) []string {
 				if i < len(runes) {
 					i++ // closing quote
 				}
-			} else if runes[i] == '/' {
+			} else if runes[i] == '/' && isMarkerKey(string(runes[start:i])) {
 				i++
 				for i < len(runes) && runes[i] != '/' {
 					if runes[i] == '\\' {
@@ -398,11 +398,21 @@ func tokenize(meta string) []string {
 	return tokens
 }
 
+// isMarkerKey reports whether a slash right after s starts a regex. In other
+// values, such as title=src/main.go, a slash is just a character.
+func isMarkerKey(s string) bool {
+	switch s {
+	case "ins=", "del=", "add=", "rem=":
+		return true
+	}
+	return false
+}
+
 func isBareLang(tok string) bool {
 	if tok == "" {
 		return false
 	}
-	if strings.Contains(tok, "=") || strings.HasPrefix(tok, "{") || strings.HasPrefix(tok, "\"") || strings.HasPrefix(tok, "'") {
+	if strings.Contains(tok, "=") || strings.ContainsRune("{\"'/", rune(tok[0])) {
 		return false
 	}
 	return true
