@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **File icon size:** An emoji icon no longer overlaps the title, and a site-wide `box-sizing: border-box` reset no longer shrinks file icons.
 - **Corners of collapsed blocks:** The expand bar at the bottom of a collapsible block now has rounded corners that match the block.
 - **Blocks that start open:** With `defaultCollapsed: false`, the button below the code now says "Show less" on page load instead of "Show more".
+- **Collapsed blocks with `startLineNumber`:** A collapsed block whose line numbers start above 1 now shows its full preview instead of hiding some or all of it. `collapse={N-M}` ranges and nearby marked lines also follow the displayed line numbers in these blocks.
+- **Diff blocks with `startLineNumber`:** A `diff` block that uses `lang=` now marks the right added and removed lines when its line numbers do not start at 1.
 - **Toolbar tooltips:** The tooltip of the last toolbar button lines up with the edge of the button, so it no longer makes narrow pages scroll sideways.
 - **Terminal titles:** Long terminal titles keep a gap from the window dots and the buttons, and no longer run under the dots with `terminalDotStyle: minimal`.
 

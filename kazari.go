@@ -229,7 +229,12 @@ func (e *Engine) renderResolved(code string, resolved *config.ResolvedBlock, col
 			link.ShiftForPrefix(resolved.Links, code, stripped)
 			code = stripped
 			resolved.Lang = resolved.DiffLang
-			resolved.LineMarkers = append(resolved.LineMarkers, diffMarkers...)
+			// Diff markers count lines from 1. The renderer uses the displayed
+			// line numbers.
+			for _, m := range diffMarkers {
+				m.Lines = shiftLineRanges(m.Lines, resolved.StartLineNumber-1)
+				resolved.LineMarkers = append(resolved.LineMarkers, m)
+			}
 		}
 
 		if e.expandsTabs(resolved.Lang) {
@@ -357,13 +362,46 @@ func (e *Engine) EnableCodeGroups() {
 
 func (e *Engine) resolveCollapse(code string, resolved *config.ResolvedBlock, spec *config.CollapseSpec) {
 	lineCount := strings.Count(code, "\n") + 1
+
+	// Markers, focus lines, and collapse ranges use the displayed line numbers,
+	// and so does the renderer. ResolveCollapse counts lines from 1, so shift
+	// the numbers on the way in and shift its results back.
+	offset := resolved.StartLineNumber - 1
+	if spec != nil {
+		shifted := *spec
+		shifted.Ranges = shiftLineRanges(spec.Ranges, -offset)
+		spec = &shifted
+	}
+	markers := make([]config.LineMarker, len(resolved.LineMarkers))
+	for i, m := range resolved.LineMarkers {
+		m.Lines = shiftLineRanges(m.Lines, -offset)
+		markers[i] = m
+	}
 	result := collapsible.ResolveCollapse(
 		lineCount, spec, e.cfg.Collapsible, code,
-		resolved.LineMarkers, resolved.FocusLines,
+		markers, shiftLineRanges(resolved.FocusLines, -offset),
 	)
+	for i := range result.PreviewSegments {
+		result.PreviewSegments[i].Start += offset
+		result.PreviewSegments[i].End += offset
+	}
+	for i := range result.Ranges {
+		result.Ranges[i].Start += offset
+		result.Ranges[i].End += offset
+	}
+
 	resolved.CollapseThreshold = result.Threshold
 	resolved.CollapseSegments = result.PreviewSegments
 	resolved.CollapseBeyondCap = result.BeyondCapCount
 	resolved.CollapseRanges = result.Ranges
 	resolved.CollapseConfig = e.cfg.Collapsible
+}
+
+// shiftLineRanges returns a copy of ranges with offset added to every line.
+func shiftLineRanges(ranges []config.LineRange, offset int) []config.LineRange {
+	shifted := make([]config.LineRange, len(ranges))
+	for i, r := range ranges {
+		shifted[i] = config.LineRange{Start: r.Start + offset, End: r.End + offset}
+	}
+	return shifted
 }
