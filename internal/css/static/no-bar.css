@@ -10,7 +10,7 @@
   background: var(--kz-editor-bg);
 }
 .kazari-block .kz-no-bar .kz-terminal-header {
-  background: var(--kz-terminal-bg);
+  background: var(--kz-terminal-bg, var(--kz-editor-bg));
 }
 .kazari-block .kz-no-bar .kz-toolbar button,
 .kazari-block .kz-no-bar .kz-terminal-actions button {

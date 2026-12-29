@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Quieter code blocks by default:** Existing sites look different after upgrading. Editor blocks without a title no longer draw a title bar; titled blocks and terminal frames keep theirs. The copy button moves to the far right and stays visible, on frameless blocks too. The other buttons appear on hover or keyboard focus, and are always visible on touch devices. To restore the previous look, set `titleBar: always` and `toolbarButtons: always` in the config file, or pass `WithTitleBar(TitleBarAlways)` and `WithToolbarButtons(ToolbarButtonsAlways)`. Check any custom CSS or JavaScript that relies on the button order, on the buttons being direct children of `.kz-toolbar-right` or `.kz-terminal-actions`, or on the bar being drawn.
 - **Smaller HTML for highlighted code:** Neighboring pieces of code with the same style now share one `<span>`, and text in the block's most common color has none, so code blocks have far fewer elements. Colors and copied text stay the same. Check any custom CSS or post-render callback that expects a `<span>` around every token.
 
+### Fixed
+
+- **Title bar color on contrasting pages:** The page background no longer shows through title bars and output panels, so a dark code theme on a light page keeps a dark bar with a readable language label. Bars shift slightly on other pages too, because they now blend with the code background instead of the page. `--kz-toolbar-bg` and `--kz-terminal-titlebar-bg` work as before.
+- **Terminal colors with a per-block theme:** Terminal frames with `theme=` now use that theme's title bar and code background instead of the page theme's. `--kz-terminal-bg` and `--kz-terminal-titlebar-bg` still override them, but are no longer defined by default, so custom CSS that reads them needs a fallback such as `var(--kz-terminal-bg, var(--kz-editor-bg))`.
+
 ## [1.2.2] - 2026-12-24
 
 ### Changed

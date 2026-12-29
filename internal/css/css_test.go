@@ -224,6 +224,53 @@ func TestGenerate_StyleResetConditional(t *testing.T) {
 	}
 }
 
+// ruleBodies returns the declarations of every rule that ends its selector
+// list with this selector.
+func ruleBodies(css, selector string) string {
+	var bodies strings.Builder
+	for _, part := range strings.Split(css, "\n"+selector+" {")[1:] {
+		body, _, _ := strings.Cut(part, "}")
+		bodies.WriteString(body)
+	}
+	return bodies.String()
+}
+
+func TestGenerate_BarsHaveCodeBackdrop(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.Minify = false
+	cfg.OutputPanel = true
+	light, dark := colors()
+	out := strings.ReplaceAll(Generate(cfg, light, dark), "\r\n", "\n")
+
+	const terminalBG = "background: var(--kz-terminal-bg, var(--kz-editor-bg));"
+	tests := []struct{ selector, want string }{
+		{".kazari-block .frame", "background: var(--kz-editor-bg);"},
+		{".kazari-block .frame.is-terminal", terminalBG},
+		{".kazari-block .frame.is-terminal pre", terminalBG},
+		{".kazari-block .kz-no-bar .kz-terminal-header", terminalBG},
+		{".kazari-block:has(> .kz-output)", "background: var(--kz-editor-bg);"},
+		{".kazari-block .kz-toolbar", "background: var(--kz-toolbar-bg);"},
+		{".kazari-block .kz-terminal-header", "background: var(--kz-terminal-titlebar-bg, var(--kz-toolbar-bg));"},
+	}
+	for _, tt := range tests {
+		if body := ruleBodies(out, tt.selector); !strings.Contains(body, tt.want) {
+			t.Errorf("rule %q should contain %q, got:%s", tt.selector, tt.want, body)
+		}
+	}
+}
+
+// Defaults defined on :root would resolve there, so a terminal with its own
+// theme would inherit the colors of the page theme.
+func TestGenerate_TerminalDefaultsNotOnRoot(t *testing.T) {
+	light, dark := colors()
+	out := Generate(defaultCfg(), light, dark)
+	for _, name := range []string{"--kz-terminal-bg:", "--kz-terminal-titlebar-bg:"} {
+		if strings.Contains(out, name) {
+			t.Errorf("%s should be a fallback where it is used, not a root default", name)
+		}
+	}
+}
+
 func TestGenerateThemeOnly_NoStructural(t *testing.T) {
 	cfg := defaultCfg()
 	light, dark := colors()

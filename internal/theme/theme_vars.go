@@ -75,8 +75,6 @@ func buildStaticVars(cfg *config.Config) []struct{ name, value string } {
 		{"--kz-tooltip-offset", "6px"},
 		{"--kz-tooltip-shadow", "0 2px 6px rgba(0,0,0,0.25)"},
 		{"--kz-tooltip-arrow-size", "5px"},
-		{"--kz-terminal-bg", "var(--kz-editor-bg)"},
-		{"--kz-terminal-titlebar-bg", "var(--kz-toolbar-bg)"},
 		{"--kz-terminal-dot-red", "#ff5f57"},
 		{"--kz-terminal-dot-yellow", "#febc2e"},
 		{"--kz-terminal-dot-green", "#28c840"},

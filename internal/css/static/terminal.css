@@ -3,7 +3,7 @@
   align-items: center;
   min-width: 0;
   padding: var(--kz-terminal-header-padding);
-  background: var(--kz-terminal-titlebar-bg);
+  background: var(--kz-terminal-titlebar-bg, var(--kz-toolbar-bg));
   border-bottom: 1px solid var(--kz-toolbar-border);
   position: relative;
 }
