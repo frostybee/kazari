@@ -171,7 +171,6 @@ Word-wrap-specific behavior:
 
 - The button's initial `aria-pressed` state matches the block's resolved `Wrap` value at render time. A block rendered with `wrap` in the meta string starts with `aria-pressed="true"` and the button in its active state.
 - Toggling the button adds or removes the `wrap` class on `<pre>`. Wrapped lines keep their indentation, and follow `preserveIndent` and `hangingIndent`, whether or not the block was rendered with `wrap`. For a block rendered without `wrap`, the script sets `--kz-indent` on each line when the reader first turns wrapping on.
-- `frame=none` blocks never get a wrap toggle button. Only the floating copy button appears on frameless blocks. Wrap itself still works via meta string or config; there is no runtime toggle for it.
 - The button reuses copy button CSS variables (`--kz-copy-fg`, `--kz-copy-bg-hover`, etc.). There are no dedicated `--kz-wrap-*` variables.
 
 ## Configuration
@@ -200,7 +199,6 @@ See the [CSS Variables](/reference/css-variables/) reference for the complete li
 
 - Wrap is purely visual. The copy button always copies the original unprocessed code.
 - There is no `wrap=false` meta token, but `Options.Wrap` set to a `false` pointer value works as a per-block override in Go.
-- `frame=none` blocks get no wrap toggle button, though wrap itself still works via meta string or config.
 - `--kz-indent` is also used by collapsible section summary lines for alignment. The two computations are independent and do not interact.
 - Markers and line numbers compose with wrap with no special-casing. Whitespace splitting runs before marker and token rendering.
 - Tabs are expanded to spaces before the indent count, so `--kz-indent` is always a clean character count regardless of source tab usage.

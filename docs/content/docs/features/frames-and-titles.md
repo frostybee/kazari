@@ -70,7 +70,7 @@ Matching is case-insensitive.
 
 ### No frame
 
-Remove the frame entirely with `frame="none"`. No title bar, no toolbar. Only the copy button remains, floating in the top-right corner.
+Remove the frame entirely with `frame="none"`. The title bar, terminal dots, border, and shadow go away. The language badge, title, and buttons stay on the code background.
 
 ````
 ```go frame="none"
@@ -82,7 +82,7 @@ fmt.Println("no frame")
 fmt.Println("no frame")
 ```
 
-→ A bare code block with no title bar or toolbar.
+→ A code block with its language badge and buttons, and no frame around it.
 
 ### Forcing a frame type
 
@@ -215,7 +215,7 @@ fmt.Println("title without a bar")
 
 → The badge, title, and buttons stay in place on the code background, with no strip or divider behind them.
 
-Hiding the bar is lighter than `frame="none"`, which also removes the badge, title, terminal dots, border, and every button except copy. `frame="none"` takes priority over `titleBar`.
+Hiding the bar is lighter than `frame="none"`, which also removes the terminal dots, border, and shadow. `frame="none"` takes priority over `titleBar`, so these blocks never have a bar.
 
 With the default [`toolbarButtons: hover`](/features/toolbar/#button-visibility), a plain block shows only its language badge and the copy button. Set both options to `always` for a full title bar and every button on each framed block.
 

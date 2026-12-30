@@ -172,7 +172,7 @@ func renderWrapButton(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *
 	sb.WriteString("</button>")
 }
 
-// showsLineNumbersButton reports whether a framed block gets the button that
+// showsLineNumbersButton reports whether a block gets the button that
 // hides its line numbers. A block without numbers has nothing to hide.
 func showsLineNumbersButton(resolved *config.ResolvedBlock, cfg *config.Config) bool {
 	return cfg.LineNumbersButton && resolved.LineNumbers

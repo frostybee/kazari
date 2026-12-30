@@ -30,7 +30,7 @@ Every code block follows this hierarchy:
 
 ```
 .kazari-block                          Root container
-  └─ .frame[data-lang="go"]          Frame wrapper (editor or terminal)
+  └─ .frame[data-lang="go"]          Frame wrapper (every frame type)
       ├─ .kz-toolbar                 Toolbar (editor frames)
       │   ├─ .kz-toolbar-left        Language badge + title
       │   │   ├─ .kz-lang            Language label
@@ -54,7 +54,7 @@ Every code block follows this hierarchy:
                   └─ .kz-code           Line content (token spans)
 ```
 
-By default the root also has the `kz-hover-buttons` class. With `toolbarButtons: always`, that class and `.kz-toolbar-more` are absent, and `.kz-copy-btn` comes first in the button container, followed by the other buttons. When a block hides its title bar, `.frame` has the `kz-no-bar` class.
+By default the root also has the `kz-hover-buttons` class. With `toolbarButtons: always`, that class and `.kz-toolbar-more` are absent, and `.kz-copy-btn` comes first in the button container, followed by the other buttons. When a block hides its title bar, `.frame` has the `kz-no-bar` class. With `frame=none`, it also has the `kz-no-frame` class.
 
 Terminal frames use `.kz-terminal-header` instead of `.kz-toolbar`, with `.kz-terminal-actions` for buttons.
 

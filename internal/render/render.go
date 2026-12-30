@@ -38,19 +38,19 @@ func RenderBlock(lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.
 	}
 	sb.WriteString(fmt.Sprintf("<div%s>\n", attrs))
 
-	if resolved.Frame == config.FrameNone {
-		renderNoFrame(&sb, lines, resolved, cfg, dualTheme)
-	} else {
-		renderFramedBlock(&sb, lines, resolved, cfg, dualTheme)
-	}
+	renderFigure(&sb, lines, resolved, cfg, dualTheme)
 
 	sb.WriteString("</div>")
 	return sb.String()
 }
 
-// showsTitleBar reports whether a framed block draws its title bar. In auto
-// mode the bar appears only where it carries a title or terminal dots.
+// showsTitleBar reports whether a block draws its title bar. In auto mode the
+// bar appears only where it carries a title or terminal dots. The bar is part
+// of the frame, so frame=none never has one.
 func showsTitleBar(resolved *config.ResolvedBlock) bool {
+	if resolved.Frame == config.FrameNone {
+		return false
+	}
 	switch resolved.TitleBar {
 	case config.TitleBarNever:
 		return false
@@ -61,7 +61,9 @@ func showsTitleBar(resolved *config.ResolvedBlock) bool {
 	}
 }
 
-func renderFramedBlock(sb *strings.Builder, lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config, dualTheme bool) {
+// renderFigure writes the block itself. A block with frame=none uses the editor
+// markup too, with a class that takes the frame away.
+func renderFigure(sb *strings.Builder, lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config, dualTheme bool) {
 	if resolved.Frame == config.FrameTerminal {
 		renderTerminalFrame(sb, lines, resolved, cfg, dualTheme)
 		return
@@ -73,6 +75,9 @@ func renderFramedBlock(sb *strings.Builder, lines []TokenLine, resolved *config.
 	}
 	if !showsTitleBar(resolved) {
 		classes += " kz-no-bar"
+	}
+	if resolved.Frame == config.FrameNone {
+		classes += " kz-no-frame"
 	}
 	sb.WriteString(fmt.Sprintf("<figure class=\"%s\" data-lang=\"%s\">", classes, html.EscapeString(resolved.Lang)))
 
@@ -133,24 +138,6 @@ func renderTerminalFrame(sb *strings.Builder, lines []TokenLine, resolved *confi
 	}
 
 	sb.WriteString("</figure>\n")
-}
-
-func renderNoFrame(sb *strings.Builder, lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config, dualTheme bool) {
-	renderCollapseContentStart(sb, resolved)
-	renderPreCode(sb, lines, resolved, cfg, dualTheme)
-	renderCollapseContentEnd(sb, resolved)
-
-	if resolved.CollapseThreshold {
-		renderCollapseBar(sb, resolved, cfg)
-	}
-
-	if resolved.OutputText != "" {
-		renderOutputPanel(sb, resolved, cfg)
-	}
-
-	if cfg.CopyButton {
-		renderCopyButton(sb, resolved.RawCode, cfg)
-	}
 }
 
 func blockID(code string) string {

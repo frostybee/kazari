@@ -466,11 +466,21 @@ func TestRender_FrameNone(t *testing.T) {
 		t.Fatalf("Render() error: %v", err)
 	}
 
-	if strings.Contains(html, "<figure") {
-		t.Error("frame=none should not produce figure")
+	for _, want := range []string{"kz-no-frame", `<span class="kz-lang">Go</span>`, "kz-toolbar-more", "kz-copy-btn"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("frame=none should contain %q", want)
+		}
 	}
-	if strings.Contains(html, "kz-toolbar") {
-		t.Error("frame=none should not have toolbar")
+}
+
+func TestRender_FrameNone_KeepsFileNameComment(t *testing.T) {
+	hl := &mockHighlighter{lightTokens: [][]Token{{{Content: "x", Color: "#000"}}}}
+	html, err := newTestEngine(hl).RenderWithMeta("// main.go\nx", "go frame=none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html, `<span class="kz-title">main.go</span>`) {
+		t.Error("the file name taken from the code should show as the title")
 	}
 }
 
@@ -588,8 +598,8 @@ func TestRenderWithMeta_FrameOverride(t *testing.T) {
 		t.Fatalf("RenderWithMeta() error: %v", err)
 	}
 
-	if strings.Contains(html, "<figure") {
-		t.Error("frame=none via meta should not produce figure")
+	if !strings.Contains(html, "kz-no-frame") {
+		t.Error("frame=none via meta should remove the frame")
 	}
 }
 

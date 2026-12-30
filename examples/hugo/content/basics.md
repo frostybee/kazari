@@ -118,8 +118,8 @@ kazari process --config kazari.config.yaml public
 
 `frame` overrides detection entirely. `frame="terminal"` puts the window
 chrome back on the script above, `frame="code"` does the reverse, and
-`frame="none"` drops the chrome and leaves the highlighted code on its
-own.
+`frame="none"` drops the chrome and keeps the language badge and the
+buttons.
 
 ```bash {frame="terminal" title="deploy.sh"}
 #!/usr/bin/env bash

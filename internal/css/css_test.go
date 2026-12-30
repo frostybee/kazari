@@ -248,7 +248,6 @@ func TestGenerate_BarsHaveCodeBackdrop(t *testing.T) {
 		{".kazari-block .frame.is-terminal", terminalBG},
 		{".kazari-block .frame.is-terminal pre", terminalBG},
 		{".kazari-block .kz-no-bar .kz-terminal-header", terminalBG},
-		{".kazari-block:has(> .kz-output)", "background: var(--kz-editor-bg);"},
 		{".kazari-block .kz-toolbar", "background: var(--kz-toolbar-bg);"},
 		{".kazari-block .kz-terminal-header", "background: var(--kz-terminal-titlebar-bg, var(--kz-toolbar-bg));"},
 	}
@@ -293,7 +292,7 @@ func TestGenerateThemeOnly_NoStructural(t *testing.T) {
 func TestGenerate_ToolbarModesAlwaysIncluded(t *testing.T) {
 	light, dark := colors()
 	out := Generate(defaultCfg(), light, dark)
-	for _, want := range []string{".kz-no-bar", ".kz-hover-buttons", ".kz-toolbar-more"} {
+	for _, want := range []string{".kz-no-bar", ".kz-no-frame", ".kz-hover-buttons", ".kz-toolbar-more"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("CSS should always contain %q", want)
 		}

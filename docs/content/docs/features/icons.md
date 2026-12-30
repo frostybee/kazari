@@ -39,7 +39,7 @@ func main() {}
 
 The extension is derived from the last `.` in the title. A title without an extension or with a trailing dot emits no icon span.
 
-File icons appear only in editor frames. Terminal frames and no-frame blocks do not render the icon slot.
+File icons appear in editor frames and frameless blocks. Terminal frames do not render the icon slot.
 
 To display an image, target the `data-ext` attribute in your stylesheet:
 
@@ -186,7 +186,7 @@ Neither set of variables is emitted unless the corresponding feature is active. 
 ## Edge cases
 
 - No default icon images are included. Both systems emit empty HTML slots that the consumer styles.
-- Both icon types appear only in editor frames. Terminal frames and frameless blocks do not render icon slots.
+- Both icon types appear in editor frames and frameless blocks. Terminal frames do not render icon slots.
 - `WithLanguageBadge(false)` suppresses both icon and text regardless of `LangIconMode`.
 - The `data-lang` attribute uses the raw lowercase language name (e.g., `go`), not the display-cased name (e.g., Go).
 - `FileIconResolver` is Go-only. Functions cannot be serialized to YAML/JSON config files.

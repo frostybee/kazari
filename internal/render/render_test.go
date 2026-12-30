@@ -129,11 +129,14 @@ func TestRenderBlock_FrameNone(t *testing.T) {
 
 	out := RenderBlock(lines, r, cfg)
 
-	if strings.Contains(out, "<figure") {
-		t.Error("frame none should not have <figure>")
-	}
-	if !strings.Contains(out, "<pre") {
-		t.Error("frame none should have <pre>")
+	for _, want := range []string{
+		`<figure class="frame kz-no-bar kz-no-frame" data-lang="go">`,
+		`<span class="kz-lang">Go</span>`,
+		"kz-wrap-btn", "kz-fs-btn", "<pre",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("frame none should contain %q", want)
+		}
 	}
 }
 
@@ -906,12 +909,58 @@ func TestRenderBlock_TitleBar(t *testing.T) {
 }
 
 func TestRenderBlock_TitleBar_FrameNone(t *testing.T) {
+	for _, mode := range []int{config.TitleBarAlways, config.TitleBarAuto, config.TitleBarNever} {
+		r := resolved()
+		r.Lang = "bash"
+		r.Title = "setup.sh"
+		r.Frame = config.FrameNone
+		r.TitleBar = mode
+		out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg())
+		if !strings.Contains(out, "kz-no-bar") {
+			t.Errorf("title bar mode %d: frame none should never have a bar", mode)
+		}
+		if !strings.Contains(out, `<span class="kz-title">setup.sh</span>`) {
+			t.Errorf("title bar mode %d: the title should stay", mode)
+		}
+		if strings.Contains(out, "kz-terminal") {
+			t.Errorf("title bar mode %d: frame none should have no terminal header", mode)
+		}
+	}
+}
+
+func TestRenderBlock_FrameNone_Float(t *testing.T) {
 	r := resolved()
 	r.Frame = config.FrameNone
-	r.TitleBar = config.TitleBarNever
+	r.Lang = ""
+	if !strings.Contains(RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg()), "kz-toolbar-float") {
+		t.Error("frame none without a label or title should float its buttons")
+	}
+}
+
+func TestRenderBlock_FrameNone_CollapsedWithOutput(t *testing.T) {
+	r := resolved()
+	r.Frame = config.FrameNone
+	r.CollapseThreshold = true
+	r.OutputText = "done"
 	out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg())
-	if strings.Contains(out, "kz-no-bar") || strings.Contains(out, "kz-toolbar") {
-		t.Error("frame none should ignore the title bar setting")
+	last := -1
+	for _, part := range []string{"kz-collapse-toggle", "kz-collapse-content", "kz-collapse-bar", "kz-output", "</figure>"} {
+		at := strings.Index(out, part)
+		if at <= last {
+			t.Errorf("%q is missing or out of order", part)
+		}
+		last = at
+	}
+}
+
+func TestRenderBlock_KeepsFrameClass(t *testing.T) {
+	for _, frame := range []int{config.FrameCode, config.FrameTerminal} {
+		r := resolved()
+		r.Frame = frame
+		r.TitleBar = config.TitleBarNever
+		if strings.Contains(RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg()), "kz-no-frame") {
+			t.Error("titleBar=never should keep the frame")
+		}
 	}
 }
 
@@ -1015,7 +1064,7 @@ func TestRenderBlock_LineNumbersButton(t *testing.T) {
 		{"option off in terminal", false, true, config.FrameTerminal, false},
 		{"block without numbers", true, false, config.FrameCode, false},
 		{"terminal without numbers", true, false, config.FrameTerminal, false},
-		{"frame none", true, true, config.FrameNone, false},
+		{"frame none", true, true, config.FrameNone, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

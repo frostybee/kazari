@@ -91,7 +91,7 @@ var exampleDescriptions = map[string]string{
 	"terminal-title":        "Adds a descriptive session or command label to the terminal title bar.",
 	"terminal-minimal":      "Uses a compact engine-level dot style for a quieter terminal title bar.",
 	"classic-toolbar":       "Draws the title bar on every framed block and keeps every button visible, with copy first.",
-	"no-frame":              "Removes the surrounding window chrome while preserving syntax highlighting and code structure.",
+	"no-frame":              "Removes the surrounding window chrome and keeps the language badge and the buttons.",
 	"line-numbers":          "Adds a numbered gutter so readers can reference specific lines precisely.",
 	"line-numbers-start":    "Continues numbering from the source file's original location when showing an excerpt.",
 	"line-numbers-button":   "Adds a toolbar button that lets readers hide the line numbers and bring them back.",

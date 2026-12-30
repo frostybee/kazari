@@ -76,7 +76,7 @@ const (
 	FrameAuto     Frame = iota // auto-detect from language
 	FrameCode                  // editor frame
 	FrameTerminal              // terminal frame
-	FrameNone                  // no frame
+	FrameNone                  // no bar, dots, border, or shadow; the label, title, and buttons stay
 )
 
 // TerminalDotStyle determines how terminal frame dots are rendered.

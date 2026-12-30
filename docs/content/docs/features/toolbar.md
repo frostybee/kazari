@@ -28,7 +28,7 @@ For terminal frames, `WithTerminalCommentStripping(true)` (the default) excludes
 
 For `diff` blocks with `lang=`, the button copies only the new code. See [Copying](/features/diff-highlighting/#copying).
 
-On frameless blocks (`frame=none`), the copy button floats in the top-right corner, and is always visible by default. With `toolbarButtons: always`, it appears on hover and keyboard focus, and is always visible on touch devices. It is hidden in print.
+Frameless blocks (`frame=none`) have the same buttons as other blocks. Without a language badge or title, the buttons float in the top-right corner. They are hidden in print.
 
 ## Fullscreen button
 
@@ -76,7 +76,7 @@ kazari.WithLineNumbersButton(true)
 lineNumbersButton: true
 ```
 
-The button appears after the wrap toggle, in editor and terminal frames. Only blocks rendered with [line numbers](/features/line-numbers/) get it; `frame=none` blocks never do.
+The button appears after the wrap toggle, in every frame type. Only blocks rendered with [line numbers](/features/line-numbers/) get it.
 
 Line numbers start visible. Hiding them also removes the gutter divider and moves the code to the left. In a code group, only the current tab's block changes. The choice carries over into and out of fullscreen, and a page reload shows the numbers again.
 

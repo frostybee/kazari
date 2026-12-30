@@ -48,9 +48,7 @@ func TestExampleHugoSite(t *testing.T) {
 			// the only icon span on the page.
 			`<span class="kz-lang-icon" data-lang="go"></span>`,
 			`<figure class="frame is-terminal" data-lang="bash"`,
-			// frame="none" renders no figure at all, so the wrapper is the
-			// only evidence the block was upgraded.
-			`class="kazari-block`,
+			`<figure class="frame kz-no-bar kz-no-frame" data-lang="bash"`,
 			// The mermaid fence must survive untouched for a diagram
 			// renderer to claim it.
 			`language-mermaid`,

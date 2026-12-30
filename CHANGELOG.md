@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`frame=none` hides only the frame:** These blocks now keep the language badge, the title, and every toolbar button, and follow `toolbarButtons` like other blocks. The title bar, terminal dots, border, and shadow stay hidden. Existing `frame=none` blocks become one row taller. Their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`, so check custom CSS that relied on the missing `.frame`. To show only the code, turn off `languageBadge` and the button options for the engine.
+
+### Fixed
+
+- **File names on `frame=none` blocks:** A first line such as `// main.go` was removed from the code without being shown anywhere. It now appears as the title.
+
 ## [1.3.1] - 2026-12-29
 
 ### Fixed

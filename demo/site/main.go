@@ -139,11 +139,21 @@ func generateShowcase(outDir string, nuriHL, chromaHL kazari.Highlighter, svgPro
 	log.Println("Written: showcase-chroma.html")
 }
 
+// codeOnly leaves only the code and the copy button on blocks without a frame,
+// so the comparison pages compare nothing but the highlighting.
+func codeOnly(opts ...kazari.Option) []kazari.Option {
+	return append(opts,
+		kazari.WithLanguageBadge(false),
+		kazari.WithWrapButton(false),
+		kazari.WithFullscreenButton(false),
+	)
+}
+
 func generateNuriVsShiki(outDir string, nuriHL kazari.Highlighter) {
-	engine := kazari.New(
+	engine := kazari.New(codeOnly(
 		kazari.WithConfigDir(sourceDir()),
 		kazari.WithHighlighter(nuriHL),
-	)
+	)...)
 
 	noFrame := kazari.FrameNone
 	var rows strings.Builder
@@ -179,14 +189,14 @@ func generateNuriVsShiki(outDir string, nuriHL kazari.Highlighter) {
 }
 
 func generateNuriVsChroma(outDir string, nuriHL, chromaHL kazari.Highlighter) {
-	nuriEngine := kazari.New(
+	nuriEngine := kazari.New(codeOnly(
 		kazari.WithConfigDir(sourceDir()),
 		kazari.WithHighlighter(nuriHL),
-	)
-	chromaEngine := kazari.New(
+	)...)
+	chromaEngine := kazari.New(codeOnly(
 		kazari.WithConfigDir(sourceDir()),
 		kazari.WithHighlighter(chromaHL),
-	)
+	)...)
 
 	noFrame := kazari.FrameNone
 	var rows strings.Builder
@@ -286,17 +296,17 @@ func generateColorContrast(outDir string, rawHL, correctedHL kazari.Highlighter)
 	var baseCSS, baseJS string
 
 	for _, p := range pairs {
-		rawEngine := kazari.New(
+		rawEngine := kazari.New(codeOnly(
 			kazari.WithHighlighter(rawHL),
 			kazari.WithThemes(p.light, p.dark),
 			kazari.WithMinContrast(0),
 			kazari.WithMinify(true),
-		)
-		correctedEngine := kazari.New(
+		)...)
+		correctedEngine := kazari.New(codeOnly(
 			kazari.WithHighlighter(correctedHL),
 			kazari.WithThemes(p.light, p.dark),
 			kazari.WithMinify(true),
-		)
+		)...)
 
 		if baseCSS == "" {
 			baseCSS = rawEngine.CSS()
@@ -476,14 +486,14 @@ func fmtDur(d time.Duration) string {
 }
 
 func generateBenchmark(outDir string, nuriHL, chromaHL kazari.Highlighter, nuriInit, chromaInit time.Duration) {
-	nuriEngine := kazari.New(
+	nuriEngine := kazari.New(codeOnly(
 		kazari.WithConfigDir(sourceDir()),
 		kazari.WithHighlighter(nuriHL),
-	)
-	chromaEngine := kazari.New(
+	)...)
+	chromaEngine := kazari.New(codeOnly(
 		kazari.WithConfigDir(sourceDir()),
 		kazari.WithHighlighter(chromaHL),
-	)
+	)...)
 
 	noFrame := kazari.FrameNone
 	type benchResult struct {

@@ -38,7 +38,7 @@ Functional options configure the engine via `kazari.New()`, applied left to righ
 | `WithCopyButton(bool)` | `true` | `copyButton` | Copy-to-clipboard button |
 | `WithFullscreenButton(bool)` | `true` | `fullscreenButton` | Fullscreen expand button with font size controls |
 | `WithWrapButton(bool)` | `true` | `wrapButton` | Word wrap toggle button |
-| `WithLineNumbersButton(bool)` | `false` | `lineNumbersButton` | Button that hides and shows line numbers, on framed blocks that have them |
+| `WithLineNumbersButton(bool)` | `false` | `lineNumbersButton` | Button that hides and shows line numbers, on blocks that have them |
 | `WithThemeToggle(bool)` | `false` | `themeToggleButton` | Per-block light/dark theme toggle |
 | `WithToolbarButtons(ToolbarButtonsMode)` | `ToolbarButtonsHover` | `toolbarButtons` | Button visibility: `ToolbarButtonsAlways` or `ToolbarButtonsHover` |
 
