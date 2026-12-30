@@ -56,6 +56,64 @@ func TestMarkedLines_NameTheStartOfEachRun(t *testing.T) {
 	}
 }
 
+var numberedLine = regexp.MustCompile(`<div class="(kz-line[^"]*)"([^>]*)><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(-?\d+)<`)
+
+// Lines 4 to 10 are one run. Its word is spoken again after a collapsed range,
+// also when the range hides the first lines of the run.
+func TestMarkedLines_NameTheRunAgainAfterACollapsedRange(t *testing.T) {
+	e := newTestEngine(lettersHighlighter(12))
+	code := strings.Repeat("x\n", 11) + "x"
+	for _, style := range []string{"github", "collapsible-start", "collapsible-end", "collapsible-auto"} {
+		for meta, want := range map[string]string{
+			"ins={4-10} collapse={3-6}":                       "4 7",
+			"ins={4-10} collapse={6-7}":                       "4 6 8",
+			"ins={4-10} collapse={8-10}":                      "4 8",
+			"startLineNumber=21 ins={24-30} collapse={23-26}": "24 27",
+			"ins={4-10}": "4",
+		} {
+			meta = "go showLineNumbers " + meta + ` collapseStyle="` + style + `"`
+			var words []string
+			for _, m := range numberedLine.FindAllStringSubmatch(renderedBlock(t, e, code, meta), -1) {
+				if strings.Contains(m[2], `data-kz-mark="Added"`) {
+					words = append(words, m[3])
+				}
+			}
+			if got := strings.Join(words, " "); got != want {
+				t.Errorf("%s: word on lines %q, want %q", meta, got, want)
+			}
+		}
+	}
+}
+
+// In a "Show more" preview, a marked line that follows a hidden line must have
+// the word, whatever part of the run the preview shows.
+func TestMarkedLines_NameTheRunInACollapsedPreview(t *testing.T) {
+	e := newTestEngine(lettersHighlighter(24), WithCollapsible(CollapsibleConfig{LineThreshold: 10, PreviewLines: 5, DefaultCollapsed: true}))
+	code := strings.Repeat("x\n", 23) + "x"
+	for meta, want := range map[string]int{ // visible marked lines
+		"ins={8-9}":                      2,
+		"ins={7} ins={9-10}":             3,
+		"ins={4-20}":                     8,
+		"startLineNumber=21 ins={27-40}": 5,
+	} {
+		visible, spoken := 0, false // spoken: a visible line has said the word of this run
+		for _, m := range numberedLine.FindAllStringSubmatch(renderedBlock(t, e, code, "go showLineNumbers "+meta), -1) {
+			if strings.Contains(m[1], "kz-hidden") || !strings.Contains(m[1], " ins") {
+				spoken = false
+				continue
+			}
+			visible++
+			spoken = spoken || strings.Contains(m[2], "data-kz-mark")
+			if !spoken {
+				t.Errorf("%s: line %s follows a hidden line without the word", meta, m[3])
+			}
+		}
+		if visible != want {
+			t.Errorf("%s: %d visible marked lines, want %d", meta, visible, want)
+		}
+	}
+}
+
 func TestMarkedLines_StayOutOfTheCopiedCode(t *testing.T) {
 	mock := lettersHighlighter(2)
 	html := renderedBlock(t, newTestEngine(mock, WithCopyButton(true)), "a\nb", "go ins={1}")
