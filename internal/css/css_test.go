@@ -1,6 +1,7 @@
 package css
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -353,5 +354,47 @@ func TestGenerate_CodeGroupDoesNotOpenCollapsedBlocks(t *testing.T) {
 	out := Generate(defaultCfg(), light, dark)
 	if strings.Contains(out, ".kazari-block:not(.kz-collapsed) ") {
 		t.Error("rules for open blocks must leave out .kz-group")
+	}
+}
+
+func TestStatic_OpenSectionKeepsItsSummary(t *testing.T) {
+	css := readCSS("collapsible.css")
+	screen, print, ok := strings.Cut(css, "@media print")
+	if !ok {
+		t.Fatal("no print rules")
+	}
+	if regexp.MustCompile(`\[open\] > summary \{\s*display: none`).MatchString(screen) {
+		t.Error("an open section must keep the row that closes it")
+	}
+	if !strings.Contains(print, "details.kz-section[open] > summary") {
+		t.Error("print should leave the row of an open section out")
+	}
+	// display: none would leave the open summary without a name.
+	text := regexp.MustCompile(`details\[open\][^{]*\.text \{([^}]*)\}`).FindStringSubmatch(screen)
+	if text == nil || strings.Contains(text[1], "display") || !strings.Contains(text[1], "clip-path: inset(50%)") {
+		t.Errorf("the summary text should only be hidden visually, got %q", text)
+	}
+}
+
+func TestStatic_LabelBadgeIsSolid(t *testing.T) {
+	css := readCSS("markers.css")
+	for _, want := range []string{
+		"--cs-label-accent: var(--kz-mark-border);",
+		"--cs-label-accent: var(--kz-ins-border);",
+		"--cs-label-accent: var(--kz-del-border);",
+		"background: rgb(from var(--cs-label-accent) r g b / 1);",
+		"color: var(--kz-label-fg, oklch(from var(--cs-label-accent)",
+		"color: var(--kz-ins-indicator-color, var(--kz-ins-indicator-auto));",
+		"color: var(--kz-del-indicator-color, var(--kz-del-indicator-auto));",
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}
+
+func TestStatic_CodeAreaHasFocusRing(t *testing.T) {
+	if !strings.Contains(readCSS("base.css"), ".kazari-block pre:focus-visible {\n  outline: 2px solid var(--kz-focus-ring, currentColor);\n  outline-offset: -2px;") {
+		t.Error("a focused code area should have a ring that nothing clips")
 	}
 }

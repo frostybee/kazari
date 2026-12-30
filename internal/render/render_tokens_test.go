@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/config"
 )
 
@@ -184,5 +185,28 @@ func TestTokens_KeepsLineNumberWidth(t *testing.T) {
 	}, r)
 	if !strings.Contains(out, `<code style="--kz-ln-width:4ch;--kz-fg-light:#24292e;--kz-fg-dark:#e6edf3">`) {
 		t.Errorf("unexpected <code>: %s", out)
+	}
+}
+
+// The line that carries a label has a stronger background than the rest of
+// its range, so its text needs its own contrast adjustment.
+func TestTokens_LabeledLineUsesItsOwnBackground(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.MinContrast = 5.5
+	cfg.LightEditorBG = "#ffffff"
+	cfg.LightMarkerBGs = config.ComputeMarkerBGs("#ffffff")
+	r := resolved()
+	r.LineMarkers = []config.LineMarker{{Type: config.MarkerDel, Label: "Old", Lines: []config.LineRange{{Start: 1, End: 2}}}}
+	line := TokenLine{Tokens: []MergedToken{{Content: "x", LightColor: "#777777"}}}
+	out := RenderBlock([]TokenLine{line, line}, r, cfg)
+
+	colors := regexp.MustCompile(`--sl:(#[0-9a-f]+)`).FindAllStringSubmatch(out, -1)
+	if len(colors) != 2 {
+		t.Fatalf("want two colors, got %v in %s", colors, out)
+	}
+	for i, bg := range []string{cfg.LightMarkerBGs.LabelDel, cfg.LightMarkerBGs.Del} {
+		if ratio := color.GetColorContrast(colors[i][1], bg); ratio < 5.5 {
+			t.Errorf("line %d: %s on %s has contrast %.2f", i+1, colors[i][1], bg, ratio)
+		}
 	}
 }

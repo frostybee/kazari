@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/locale"
 )
 
@@ -111,23 +112,60 @@ var MarkerBGColors = map[MarkerType]string{
 	MarkerDel:  "rgba(248,81,73,0.12)",
 }
 
+// LabelBGColors maps marker types to the CSS rgba background values of the
+// line that carries the label of a range.
+var LabelBGColors = map[MarkerType]string{
+	MarkerMark: "rgba(255,200,0,0.35)",
+	MarkerIns:  "rgba(46,160,67,0.35)",
+	MarkerDel:  "rgba(248,81,73,0.35)",
+}
+
 // MarkerEffectiveBGs holds opaque hex backgrounds after compositing marker RGBA on editor BG.
 type MarkerEffectiveBGs struct {
 	Mark string
 	Ins  string
 	Del  string
+
+	// Backgrounds of the line that carries the label of a range.
+	LabelMark string
+	LabelIns  string
+	LabelDel  string
 }
 
-// BG returns the effective background for a given marker type.
-func (m *MarkerEffectiveBGs) BG(mt MarkerType) string {
+// ComputeMarkerBGs composites every marker background on an editor background.
+func ComputeMarkerBGs(editorBG string) *MarkerEffectiveBGs {
+	composite := func(rgba string) string {
+		return color.RGBAOnBackground(rgba, editorBG)
+	}
+	return &MarkerEffectiveBGs{
+		Mark:      composite(MarkerBGColors[MarkerMark]),
+		Ins:       composite(MarkerBGColors[MarkerIns]),
+		Del:       composite(MarkerBGColors[MarkerDel]),
+		LabelMark: composite(LabelBGColors[MarkerMark]),
+		LabelIns:  composite(LabelBGColors[MarkerIns]),
+		LabelDel:  composite(LabelBGColors[MarkerDel]),
+	}
+}
+
+// BG returns the effective background of a marked line. A labeled line is the
+// one that carries the label of its range.
+func (m *MarkerEffectiveBGs) BG(mt MarkerType, labeled bool) string {
+	line, label := m.Mark, m.LabelMark
 	switch mt {
 	case MarkerIns:
-		return m.Ins
+		line, label = m.Ins, m.LabelIns
 	case MarkerDel:
-		return m.Del
-	default:
-		return m.Mark
+		line, label = m.Del, m.LabelDel
 	}
+	if labeled {
+		return label
+	}
+	return line
+}
+
+// All returns the background of every kind of marked line.
+func (m *MarkerEffectiveBGs) All() []string {
+	return []string{m.Mark, m.Ins, m.Del, m.LabelMark, m.LabelIns, m.LabelDel}
 }
 
 // MergedToken holds both light and dark colors for a single token.
@@ -159,9 +197,9 @@ type BlockDefaults struct {
 type CollapseStyle int
 
 const (
-	CollapseGithub           CollapseStyle = iota // default — one-way expand, summary disappears
-	CollapseCollapsibleStart                      // re-collapsible, summary above content
-	CollapseCollapsibleEnd                        // re-collapsible, summary below content
+	CollapseGithub           CollapseStyle = iota // default; summary above content, only its icon stays while open
+	CollapseCollapsibleStart                      // summary above content
+	CollapseCollapsibleEnd                        // summary below content
 	CollapseCollapsibleAuto                       // auto: end if section reaches last line, else start
 )
 

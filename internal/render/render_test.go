@@ -737,15 +737,15 @@ func TestBuildTokenStyle_PrefersResolvedMarkerBGs(t *testing.T) {
 	overrideResolved := resolved()
 	overrideResolved.LightMarkerBGs = &config.MarkerEffectiveBGs{Mark: "#000000", Ins: "#000000", Del: "#000000"}
 
-	mt := config.MarkerMark
+	mark := &lineMark{kind: config.MarkerMark}
 	tok := MergedToken{Content: "x", LightColor: "#888888"}
 
 	pageStyle := buildTokenStyle(tok, &lineContext{
 		resolved: baseResolved, cfg: cfg, contrastCache: map[string]string{},
-	}, &mt)
+	}, mark)
 	overrideStyle := buildTokenStyle(tok, &lineContext{
 		resolved: overrideResolved, cfg: cfg, contrastCache: map[string]string{},
-	}, &mt)
+	}, mark)
 
 	if pageStyle == overrideStyle {
 		t.Errorf("contrast adjustment should differ between page and override marker backgrounds, both produced %q", pageStyle)
@@ -1212,5 +1212,28 @@ func TestRenderBlock_LineNumbersButton_OnlyTerminalButton(t *testing.T) {
 	r.LineNumbers = false
 	if strings.Contains(RenderBlock(lines, r, cfg), "kz-terminal-actions") {
 		t.Error("a terminal without any button should not have an actions container")
+	}
+}
+
+func TestRenderBlock_ScrollLabel(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.OutputPanel = true
+	for _, tt := range []struct{ title, lang, want string }{
+		{`a "b".go`, "go", "a &#34;b&#34;.go, scrollable"},
+		{"", "go", "Go, scrollable"},
+		{"", "", "Code, scrollable"},
+	} {
+		r := resolved()
+		r.Title, r.Lang, r.OutputText = tt.title, tt.lang, "done"
+		out := RenderBlock([]TokenLine{simpleLine("x", "#000000")}, r, cfg)
+		if want := `data-language="` + tt.lang + `" data-kz-scroll-label="` + tt.want + `">`; !strings.Contains(out, want) {
+			t.Errorf("missing %s in %s", want, out)
+		}
+		if want := `<pre class="kz-output-pre" data-kz-scroll-label="Output, scrollable">`; !strings.Contains(out, want) {
+			t.Errorf("missing %s in %s", want, out)
+		}
+		if strings.Contains(out, "tabindex") {
+			t.Errorf("only the script may add a tab stop: %s", out)
+		}
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/config"
 	"github.com/frostybee/kazari/internal/link"
+	"github.com/frostybee/kazari/internal/locale"
 	"github.com/frostybee/kazari/internal/marker"
 )
 
@@ -49,7 +50,7 @@ func renderPreCode(sb *strings.Builder, lines []TokenLine, resolved *config.Reso
 	if resolved.Wrap {
 		preClass = " class=\"wrap\""
 	}
-	sb.WriteString(fmt.Sprintf("<pre%s data-language=\"%s\">", preClass, html.EscapeString(resolved.Lang)))
+	sb.WriteString(fmt.Sprintf("<pre%s data-language=\"%s\"%s>", preClass, html.EscapeString(resolved.Lang), scrollLabelAttr(codeName(resolved, cfg), cfg)))
 
 	lnWidth := 0
 	if resolved.LineNumbers {
@@ -97,6 +98,24 @@ func renderPreCode(sb *strings.Builder, lines []TokenLine, resolved *config.Reso
 	sb.WriteString("</code></pre>")
 }
 
+// codeName returns what a reader knows the code by: its title or its language.
+func codeName(resolved *config.ResolvedBlock, cfg *config.Config) string {
+	switch {
+	case resolved.Title != "":
+		return resolved.Title
+	case resolved.Lang != "":
+		return displayLang(resolved.Lang)
+	default:
+		return cfg.UIStrings.CodeGroupFallback
+	}
+}
+
+// scrollLabelAttr carries the accessible name that the script gives a code
+// area while its lines are too long to fit.
+func scrollLabelAttr(name string, cfg *config.Config) string {
+	return fmt.Sprintf(" data-kz-scroll-label=\"%s\"", html.EscapeString(locale.FormatScrollLabel(cfg.UIStrings, name)))
+}
+
 func renderCodeOpen(sb *strings.Builder, lctx *lineContext, lnWidth int) {
 	classes := ""
 	if lctx.hasFocus {
@@ -116,11 +135,17 @@ func renderCodeOpen(sb *strings.Builder, lctx *lineContext, lnWidth int) {
 	}
 }
 
-func resolveMarkerClasses(lineNum int, lctx *lineContext) (extraClasses string, markerType *config.MarkerType, labelAttr string) {
+// lineMark is the marker of a line. The line that carries the label of a range
+// has a stronger background than the others.
+type lineMark struct {
+	kind    config.MarkerType
+	labeled bool
+}
+
+func resolveMarkerClasses(lineNum int, lctx *lineContext) (extraClasses string, mark *lineMark, labelAttr string) {
 	if entry, ok := lctx.resolvedMarkers[lineNum]; ok && entry.HasMark {
 		extraClasses = " highlight"
-		mt := entry.Type
-		markerType = &mt
+		mark = &lineMark{kind: entry.Type, labeled: entry.Label != ""}
 		switch entry.Type {
 		case config.MarkerMark:
 			extraClasses += " mark"
@@ -144,7 +169,7 @@ func resolveMarkerClasses(lineNum int, lctx *lineContext) (extraClasses string, 
 // collapsed preview hides, and empty for the others.
 func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineContext, hiddenClass string) {
 	classes := "kz-line" + hiddenClass
-	extraClasses, markerType, labelAttr := resolveMarkerClasses(lineNum, lctx)
+	extraClasses, mark, labelAttr := resolveMarkerClasses(lineNum, lctx)
 	classes += extraClasses
 
 	tokens := line.Tokens
@@ -196,15 +221,15 @@ func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineCont
 				continue
 			}
 			if !hasInlineMarker(at) {
-				run.add(at.Token, markerType)
+				run.add(at.Token, mark)
 				continue
 			}
 			run.flush()
-			renderAnnotatedToken(sb, at, lctx, markerType)
+			renderAnnotatedToken(sb, at, lctx, mark)
 		}
 		run.flush()
 	} else {
-		renderTokens(sb, tokens, lctx, markerType)
+		renderTokens(sb, tokens, lctx, mark)
 	}
 	sb.WriteString("</div></div>")
 }
@@ -261,7 +286,7 @@ func hasInlineMarker(at marker.TokenWithSegments) bool {
 }
 
 // renderAnnotatedToken writes a token that has at least one inline marker or link.
-func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx *lineContext, markerType *config.MarkerType) {
+func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx *lineContext, mark *lineMark) {
 	allOneSegmentSpanning := len(at.Segments) == 1 && at.Segments[0].Marker != nil &&
 		(at.Segments[0].Marker.OpenStart || at.Segments[0].Marker.OpenEnd)
 
@@ -271,7 +296,7 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 		if isLinkOnly {
 			escapedLink := html.EscapeString(seg.Marker.Link)
 			sb.WriteString(fmt.Sprintf("<a class=\"kz-link\" href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">", escapedLink))
-			style := buildTokenStyle(at.Token, lctx, markerType)
+			style := buildTokenStyle(at.Token, lctx, mark)
 			if style != "" {
 				sb.WriteString(fmt.Sprintf("<span style=\"%s\">", style))
 			} else {
@@ -291,7 +316,7 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 			sb.WriteString(fmt.Sprintf("<a class=\"kz-link\" href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">", escapedLink))
 		}
 		sb.WriteString(markerOpenTag(seg.Marker))
-		style := buildTokenStyle(at.Token, lctx, markerType)
+		style := buildTokenStyle(at.Token, lctx, mark)
 		if style != "" {
 			sb.WriteString(fmt.Sprintf("<span style=\"%s\">", style))
 		} else {
@@ -309,7 +334,7 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 		return
 	}
 
-	style := buildTokenStyle(at.Token, lctx, markerType)
+	style := buildTokenStyle(at.Token, lctx, mark)
 	if style != "" {
 		sb.WriteString(fmt.Sprintf("<span style=\"%s\">", style))
 	} else {
@@ -348,14 +373,14 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 	sb.WriteString("</span>")
 }
 
-func computeTokenStyle(tok MergedToken, lctx *lineContext, markerType *config.MarkerType) string {
+func computeTokenStyle(tok MergedToken, lctx *lineContext, mark *lineMark) string {
 	var parts []string
 
 	lightColor := tok.LightColor
 	darkColor := tok.DarkColor
 
 	if lctx.cfg.MinContrast > 0 {
-		if markerType != nil {
+		if mark != nil {
 			lightBGs := lctx.cfg.LightMarkerBGs
 			if lctx.resolved.LightMarkerBGs != nil {
 				lightBGs = lctx.resolved.LightMarkerBGs
@@ -365,10 +390,10 @@ func computeTokenStyle(tok MergedToken, lctx *lineContext, markerType *config.Ma
 				darkBGs = lctx.resolved.DarkMarkerBGs
 			}
 			if lightColor != "" && lightBGs != nil {
-				lightColor = adjustContrast(lightColor, lightBGs.BG(*markerType), lctx.cfg.MinContrast, lctx.contrastCache)
+				lightColor = adjustContrast(lightColor, lightBGs.BG(mark.kind, mark.labeled), lctx.cfg.MinContrast, lctx.contrastCache)
 			}
 			if darkColor != "" && darkBGs != nil {
-				darkColor = adjustContrast(darkColor, darkBGs.BG(*markerType), lctx.cfg.MinContrast, lctx.contrastCache)
+				darkColor = adjustContrast(darkColor, darkBGs.BG(mark.kind, mark.labeled), lctx.cfg.MinContrast, lctx.contrastCache)
 			}
 		} else {
 			lightBG := lctx.cfg.LightEditorBG

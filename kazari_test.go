@@ -766,12 +766,16 @@ func TestJS_ContainsFullscreenHandler(t *testing.T) {
 	}
 }
 
-func TestJS_EmptyWhenNoFeatures(t *testing.T) {
+func TestJS_OnlyKeyboardScrollingWhenNoFeatures(t *testing.T) {
 	hl := &mockHighlighter{themeInfo: ThemeInfo{FG: "#24292f", BG: "#ffffff"}}
 	engine := New(WithHighlighter(hl), WithCopyButton(false), WithFullscreenButton(false), WithWrapButton(false))
 
-	if engine.JS() != "" {
-		t.Error("JS should be empty when no features enabled")
+	js := engine.JS()
+	if !strings.Contains(js, "data-kz-scroll-label") {
+		t.Error("JS should always let the keyboard scroll long lines")
+	}
+	if strings.Contains(js, "kz-copy-btn") || strings.Contains(js, "kz-wrap-btn") {
+		t.Error("JS should leave out the features that are off")
 	}
 }
 

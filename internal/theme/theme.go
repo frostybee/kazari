@@ -18,6 +18,24 @@ type ThemeColors struct {
 	FoldBG       string
 }
 
+// Text colors for a theme that has none of its own.
+const (
+	defaultLightFG = "#24292f"
+	defaultDarkFG  = "#e6edf3"
+)
+
+// WithDefaultText returns the colors with a text color that suits the editor
+// background when the theme does not set one.
+func (tc ThemeColors) WithDefaultText() ThemeColors {
+	if tc.EditorFG == "" && tc.EditorBG != "" {
+		tc.EditorFG = defaultDarkFG
+		if color.IsLight(tc.EditorBG) {
+			tc.EditorFG = defaultLightFG
+		}
+	}
+	return tc
+}
+
 func GenerateVars(cfg *config.Config, light, dark ThemeColors) string {
 	var sb strings.Builder
 
@@ -137,16 +155,19 @@ func blockOverridableVars(tc ThemeColors, cfg *config.Config) []struct{ name, va
 		{"--kz-editor-bg", tc.EditorBG},
 		{"--kz-editor-fg", tc.EditorFG},
 	}
-	if tc.LineNumberFG != "" {
-		vars = append(vars, nv("--kz-ln-fg", tc.LineNumberFG))
+	lineNumberFG, highlightFG := tc.LineNumberFG, defaultDarkFG
+	if color.IsLight(tc.EditorBG) {
+		highlightFG = defaultLightFG
+		if lineNumberFG == "" {
+			lineNumberFG = "#6e7781"
+		}
+	} else if lineNumberFG == "" {
+		lineNumberFG = "#6e7681"
 	}
+	vars = append(vars, readableVars(tc.EditorBG, lineNumberFG, highlightFG, cfg)...)
 
 	if color.IsLight(tc.EditorBG) {
-		if tc.LineNumberFG == "" {
-			vars = append(vars, nv("--kz-ln-fg", "#6e7781"))
-		}
 		vars = append(vars,
-			nv("--kz-ln-highlight-fg", "#24292f"),
 			nv("--kz-gutter-border-color", "rgba(0,0,0,0.1)"),
 			nv("--kz-toolbar-bg", "rgba(229, 231, 235, 0.15)"),
 			nv("--kz-toolbar-border", "rgba(209, 213, 219, 0.5)"),
@@ -165,11 +186,7 @@ func blockOverridableVars(tc ThemeColors, cfg *config.Config) []struct{ name, va
 			)
 		}
 	} else {
-		if tc.LineNumberFG == "" {
-			vars = append(vars, nv("--kz-ln-fg", "#6e7681"))
-		}
 		vars = append(vars,
-			nv("--kz-ln-highlight-fg", "#e6edf3"),
 			nv("--kz-gutter-border-color", "rgba(255,255,255,0.1)"),
 			nv("--kz-toolbar-bg", "rgba(39, 39, 42, 0.6)"),
 			nv("--kz-toolbar-border", "rgba(63, 63, 70, 0.4)"),
@@ -201,8 +218,43 @@ func blockOverridableVars(tc ThemeColors, cfg *config.Config) []struct{ name, va
 	return vars
 }
 
-// collapseButtonContrast is the WCAG AA contrast ratio for normal text.
-const collapseButtonContrast = 4.5
+// textContrast is the WCAG AA contrast ratio for normal text.
+const textContrast = 4.5
+
+// Colors of the diff signs before any contrast correction.
+const (
+	insSignColor = "rgba(46,160,67,0.8)"
+	delSignColor = "rgba(248,81,73,0.8)"
+)
+
+// readableVars returns the colors of line numbers and diff signs. Unless
+// contrast correction is off, they are readable on the lines they appear on.
+func readableVars(editorBG, lineNumberFG, highlightFG string, cfg *config.Config) []struct{ name, value string } {
+	insSign, delSign := insSignColor, delSignColor
+	if cfg.MinContrast > 0 && editorBG != "" {
+		bgs := config.ComputeMarkerBGs(editorBG)
+		lineNumberFG = color.EnsureVisibleContrast(lineNumberFG, 1, []string{editorBG}, textContrast)
+		highlightFG = color.EnsureVisibleContrast(highlightFG, lineNumberHighlightOpacity, bgs.All(), textContrast)
+		insSign = readableSign(insSign, bgs.Ins)
+		delSign = readableSign(delSign, bgs.Del)
+	}
+	return []struct{ name, value string }{
+		{"--kz-ln-fg", lineNumberFG},
+		{"--kz-ln-highlight-fg", highlightFG},
+		{"--kz-ins-indicator-auto", insSign},
+		{"--kz-del-indicator-auto", delSign},
+	}
+}
+
+// readableSign starts from the solid color when the translucent one is too
+// faint, which keeps the green and red vivid.
+func readableSign(rgba, lineBG string) string {
+	hex, err := color.RGBAToHex(rgba)
+	if err != nil || color.VisibleContrast(hex, 1, lineBG) >= textContrast {
+		return rgba
+	}
+	return color.EnsureContrastOnBackground(color.OnBackground(color.SetAlpha(hex, 1), lineBG), lineBG, textContrast)
+}
 
 // collapseButtonVars derives the expand button colors from the theme, so the
 // button suits any theme and stays opaque over the faded code. fill and edge
@@ -217,7 +269,7 @@ func collapseButtonVars(tc ThemeColors, defaultFG string, fill, edge float64) []
 	return []struct{ name, value string }{
 		// The hover background is the closer of the two to the text color, so
 		// text that is readable there is readable on both.
-		{"--kz-collapse-btn-fg", color.EnsureContrastOnBackground(fg, hoverBG, collapseButtonContrast)},
+		{"--kz-collapse-btn-fg", color.EnsureContrastOnBackground(fg, hoverBG, textContrast)},
 		{"--kz-collapse-btn-bg", blend(fill)},
 		{"--kz-collapse-btn-hover-bg", hoverBG},
 		{"--kz-collapse-btn-border", blend(edge)},

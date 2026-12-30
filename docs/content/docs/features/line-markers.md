@@ -211,13 +211,13 @@ html, err := engine.Render(code, kazari.Options{
 | `--kz-ins-bg` | Insertion line background |
 | `--kz-ins-border` | Insertion line left accent color |
 | `--kz-ins-indicator` | Insertion gutter indicator (default `"+"`) |
-| `--kz-ins-indicator-color` | Insertion indicator color |
+| `--kz-ins-indicator-color` | Insertion indicator color. When unset, a green that is readable on the line |
 | `--kz-del-bg` | Deletion line background |
 | `--kz-del-border` | Deletion line left accent color |
 | `--kz-del-indicator` | Deletion gutter indicator (default `"-"`) |
-| `--kz-del-indicator-color` | Deletion indicator color |
+| `--kz-del-indicator-color` | Deletion indicator color. When unset, a red that is readable on the line |
 | `--kz-diff-indicator-margin` | Diff indicator left margin |
-| `--kz-label-fg` | Label badge text color |
+| `--kz-label-fg` | Label badge text color. When unset, dark or white, whichever suits the badge |
 | `--kz-label-font-size` | Label badge font size |
 | `--kz-label-radius` | Label badge border radius |
 | `--kz-label-padding` | Label badge padding |
@@ -230,6 +230,7 @@ See the [CSS Variables](/reference/css-variables/) reference for the complete li
 ## Edge cases
 
 - The left accent border uses `box-shadow: inset` rather than CSS `border-left` to avoid layout shift.
+- The label badge uses the solid form of its marker's border color, so `--kz-mark-border`, `--kz-ins-border`, and `--kz-del-border` color the badge too.
 - Labeled lines have a stronger background than unlabeled lines of the same type (`--kz-label-mark-bg` vs `--kz-mark-bg`).
 - On highlighted lines, line numbers become more prominent (brighter color, higher opacity). See [Line Numbers](/features/line-numbers/) for details.
 - Line markers are purely visual. They do not affect the copied code.

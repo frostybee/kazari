@@ -165,13 +165,17 @@ Default: `false`. Config file key: `themedSelection`.
 
 ## Minimum contrast
 
-`WithMinContrast` sets a WCAG contrast ratio floor for token foreground colors against the editor background:
+`WithMinContrast` sets a WCAG contrast ratio floor for token foreground colors. Each color is measured on the background behind it: the editor background, or the marker background on a marked line.
 
 ```go
 kazari.WithMinContrast(4.5)
 ```
 
-Default: `5.5`. Valid range: `0` to `21`. Set to `0` to disable contrast adjustment entirely. Config file key: `minContrast`.
+Default: `5.5`. Valid range: `0` to `21`. Config file key: `minContrast`.
+
+Line numbers and the `+` and `-` signs of diff lines are kept at 4.5:1, whatever ratio is set. Set the ratio to `0` to turn off every adjustment and keep the theme's own colors.
+
+A theme without a text color gets `#24292f` on a light background and `#e6edf3` on a dark one.
 
 ## Multi-engine pages
 

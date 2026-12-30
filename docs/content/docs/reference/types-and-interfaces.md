@@ -311,9 +311,9 @@ Combine with bitwise OR to target both: `AdjustBackgrounds | AdjustForegrounds`.
 type CollapseStyle int
 
 const (
-    CollapseGithub          CollapseStyle = iota // one-way expand, summary disappears
-    CollapseCollapsibleStart                     // re-collapsible, summary above content
-    CollapseCollapsibleEnd                       // re-collapsible, summary below content
+    CollapseGithub          CollapseStyle = iota // summary above content, only its icon stays while open
+    CollapseCollapsibleStart                     // summary above content
+    CollapseCollapsibleEnd                       // summary below content
     CollapseCollapsibleAuto                      // auto: end if section reaches last line, else start
 )
 ```

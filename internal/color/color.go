@@ -153,20 +153,75 @@ func OnBackground(color, background string) string {
 	if a >= 1.0 {
 		return color
 	}
+	if out, ok := composite(r, g, b, a, background); ok {
+		return out
+	}
+	return color
+}
+
+// RGBAOnBackground is OnBackground for a CSS rgba() color. It keeps the exact
+// alpha, which a hex color would round. An invalid color shows the background.
+func RGBAOnBackground(rgba, background string) string {
+	r, g, b, a, err := ParseRGBA(rgba)
+	if err != nil {
+		return background
+	}
+	if out, ok := composite(r, g, b, a, background); ok {
+		return out
+	}
+	return background
+}
+
+func composite(r, g, b, a float64, background string) (string, bool) {
 	br, bg, bb, _, err := ParseHex(background)
 	if err != nil {
-		return color
+		return "", false
 	}
-	outR := r*a + br*(1-a)
-	outG := g*a + bg*(1-a)
-	outB := b*a + bb*(1-a)
-	return ToHex(outR, outG, outB)
+	return ToHex(r*a+br*(1-a), g*a+bg*(1-a), b*a+bb*(1-a)), true
 }
 
 // EnsureContrastOnBackground adjusts a color's luminance to meet the minimum
 // contrast ratio against the given background. Returns the adjusted hex color.
 func EnsureContrastOnBackground(color, bg string, minContrast float64) string {
-	if GetColorContrast(color, bg) >= minContrast {
+	return ensureContrast(color, minContrast, func(candidate string) float64 {
+		return GetColorContrast(candidate, bg)
+	})
+}
+
+// EnsureVisibleContrast is EnsureContrastOnBackground for text that a reader
+// sees through opacity and possibly on several backgrounds. The alpha of the
+// color counts too, so a faint color is changed as little as possible. The
+// result meets the ratio on every background, or comes as close as black or
+// white can.
+func EnsureVisibleContrast(color string, opacity float64, bgs []string, minContrast float64) string {
+	if len(bgs) > 0 && VisibleContrast(color, opacity, bgs...) < minContrast {
+		color = OnBackground(color, bgs[0])
+	}
+	return ensureContrast(color, minContrast, func(candidate string) float64 {
+		return VisibleContrast(candidate, opacity, bgs...)
+	})
+}
+
+// VisibleContrast returns the lowest contrast ratio of a color over the given
+// backgrounds, after its own alpha and an extra opacity are applied.
+func VisibleContrast(color string, opacity float64, bgs ...string) float64 {
+	r, g, b, alpha, err := ParseHex(color)
+	if err != nil {
+		return 1
+	}
+	lowest := 21.0
+	for _, bg := range bgs {
+		if visible, ok := composite(r, g, b, alpha*opacity, bg); ok {
+			lowest = min(lowest, GetColorContrast(visible, bg))
+		}
+	}
+	return lowest
+}
+
+// ensureContrast moves a color toward white, then toward black, until ratio
+// reports the minimum contrast for it.
+func ensureContrast(color string, minContrast float64, ratio func(string) float64) string {
+	if ratio(color) >= minContrast {
 		return color
 	}
 
@@ -192,14 +247,14 @@ func EnsureContrastOnBackground(color, bg string, minContrast float64) string {
 				cb = b * (1 - step)
 			}
 			candidate := ToHex(clamp01(cr), clamp01(cg), clamp01(cb))
-			if GetColorContrast(candidate, bg) >= minContrast {
+			if ratio(candidate) >= minContrast {
 				return candidate
 			}
 		}
 	}
 
 	// Neither direction reached the threshold; return whichever extreme has higher contrast.
-	if GetColorContrast("#000000", bg) > GetColorContrast("#ffffff", bg) {
+	if ratio("#000000") > ratio("#ffffff") {
 		return "#000000"
 	}
 	return "#ffffff"

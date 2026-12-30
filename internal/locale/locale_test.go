@@ -196,3 +196,19 @@ func TestResolve_LineNumbersLabels(t *testing.T) {
 		t.Errorf("overridden labels = %q, %q", s.LineNumbersHideLabel, s.LineNumbersShowLabel)
 	}
 }
+
+func TestFormatScrollLabel(t *testing.T) {
+	for loc, want := range map[string]string{
+		"en-US": "main.go, scrollable",
+		"fr-FR": "main.go, défilable",
+		"ja-JP": "main.go（スクロール可能）",
+	} {
+		if got := FormatScrollLabel(Resolve(loc, nil), "main.go"); got != want {
+			t.Errorf("%s: got %q, want %q", loc, got, want)
+		}
+	}
+	s := Resolve("en-US", map[string]string{"scroll.label": "Code"})
+	if got := FormatScrollLabel(s, "main.go"); got != "Code" {
+		t.Errorf("override: got %q", got)
+	}
+}

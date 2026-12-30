@@ -2,10 +2,15 @@ package theme
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/frostybee/kazari/internal/config"
 	"github.com/frostybee/kazari/internal/svgutil"
 )
+
+// lineNumberHighlightOpacity is the default opacity of the line numbers on
+// marked lines.
+const lineNumberHighlightOpacity = 0.9
 
 func buildStaticVars(cfg *config.Config) []struct{ name, value string } {
 	vars := []struct{ name, value string }{
@@ -38,12 +43,9 @@ func buildStaticVars(cfg *config.Config) []struct{ name, value string } {
 		{"--kz-del-indicator", "'-'"},
 		{"--kz-mark-accent-margin", "0rem"},
 		{"--kz-diff-indicator-margin", "0.3rem"},
-		{"--kz-ins-indicator-color", "rgba(46,160,67,0.8)"},
-		{"--kz-del-indicator-color", "rgba(248,81,73,0.8)"},
 		{"--kz-label-mark-bg", "rgba(255,200,0,0.35)"},
 		{"--kz-label-ins-bg", "rgba(46,160,67,0.35)"},
 		{"--kz-label-del-bg", "rgba(248,81,73,0.35)"},
-		{"--kz-label-fg", "#ffffff"},
 		{"--kz-label-padding", "0.1rem 0.3rem"},
 		{"--kz-label-font-size", "0.75rem"},
 		{"--kz-label-radius", "0.2rem"},
@@ -80,7 +82,7 @@ func buildStaticVars(cfg *config.Config) []struct{ name, value string } {
 		{"--kz-terminal-dot-green", "#28c840"},
 		{"--kz-ln-width", "2ch"},
 		{"--kz-ln-opacity", "1"},
-		{"--kz-ln-highlight-opacity", "0.8"},
+		{"--kz-ln-highlight-opacity", strconv.FormatFloat(lineNumberHighlightOpacity, 'g', -1, 64)},
 		{"--kz-ansi-black", "#000000"},
 		{"--kz-ansi-red", "#cc0000"},
 		{"--kz-ansi-green", "#4e9a06"},

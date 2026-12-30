@@ -29,12 +29,9 @@
   --kz-del-indicator: '-';
   --kz-mark-accent-margin: 0rem;
   --kz-diff-indicator-margin: 0.3rem;
-  --kz-ins-indicator-color: rgba(46,160,67,0.8);
-  --kz-del-indicator-color: rgba(248,81,73,0.8);
   --kz-label-mark-bg: rgba(255,200,0,0.35);
   --kz-label-ins-bg: rgba(46,160,67,0.35);
   --kz-label-del-bg: rgba(248,81,73,0.35);
-  --kz-label-fg: #ffffff;
   --kz-label-padding: 0.1rem 0.3rem;
   --kz-label-font-size: 0.75rem;
   --kz-label-radius: 0.2rem;
@@ -71,7 +68,7 @@
   --kz-terminal-dot-green: #28c840;
   --kz-ln-width: 2ch;
   --kz-ln-opacity: 1;
-  --kz-ln-highlight-opacity: 0.8;
+  --kz-ln-highlight-opacity: 0.9;
   --kz-ansi-black: #000000;
   --kz-ansi-red: #cc0000;
   --kz-ansi-green: #4e9a06;
@@ -119,8 +116,11 @@
   --kz-scrollbar-track: transparent;
   --kz-fs-font-scale: 1;
   --kz-editor-bg: #f7f7f7;
-  --kz-ln-fg: #7f7f7f;
+  --kz-editor-fg: #24292f;
+  --kz-ln-fg: #6c6c6c;
   --kz-ln-highlight-fg: #24292f;
+  --kz-ins-indicator-auto: #237832;
+  --kz-del-indicator-auto: #ae3933;
   --kz-gutter-border-color: rgba(0,0,0,0.1);
   --kz-toolbar-bg: rgba(229, 231, 235, 0.15);
   --kz-toolbar-border: rgba(209, 213, 219, 0.5);
@@ -142,8 +142,10 @@
 :root.dark {
   --kz-editor-bg: #0d1117;
   --kz-editor-fg: #e6edf3;
-  --kz-ln-fg: #6e7681;
+  --kz-ln-fg: #757d87;
   --kz-ln-highlight-fg: #e6edf3;
+  --kz-ins-indicator-auto: #2ea043ff;
+  --kz-del-indicator-auto: #f85149ff;
   --kz-gutter-border-color: rgba(255,255,255,0.1);
   --kz-toolbar-bg: rgba(39, 39, 42, 0.6);
   --kz-toolbar-border: rgba(63, 63, 70, 0.4);
@@ -164,10 +166,10 @@
 }
 .kazari-block .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .dark .kazari-block .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
-.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
+.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
 .kazari-block {
   position: relative;
   margin: 1rem 0;
@@ -220,6 +222,11 @@
 .kazari-block button:focus-visible {
   outline: 2px solid var(--kz-focus-ring, currentColor);
   outline-offset: 2px;
+}
+/* The ring is drawn inside the code area, where no rounded box can clip it. */
+.kazari-block pre:focus-visible {
+  outline: 2px solid var(--kz-focus-ring, currentColor);
+  outline-offset: -2px;
 }
 .kazari-block [role="tab"]:focus-visible {
   outline: 2px solid var(--kz-focus-ring, currentColor);
@@ -288,7 +295,7 @@
 }
 .kazari-block .kz-line.ins .kz-code::before {
   content: var(--kz-ins-indicator);
-  color: var(--kz-ins-indicator-color);
+  color: var(--kz-ins-indicator-color, var(--kz-ins-indicator-auto));
   position: absolute;
   left: 0;
   margin-left: var(--kz-diff-indicator-margin);
@@ -297,7 +304,7 @@
 }
 .kazari-block .kz-line.del .kz-code::before {
   content: var(--kz-del-indicator);
-  color: var(--kz-del-indicator-color);
+  color: var(--kz-del-indicator-color, var(--kz-del-indicator-auto));
   position: absolute;
   left: 0;
   margin-left: var(--kz-diff-indicator-margin);
@@ -329,7 +336,8 @@
   left: 0;
   margin-left: 0;
   z-index: 1;
-  color: var(--kz-label-fg);
+  color: var(--kz-label-fg, #ffffff);
+  background: var(--cs-label-accent);
   padding: var(--kz-label-padding);
   font-size: var(--kz-label-font-size);
   border-radius: var(--kz-label-radius);
@@ -337,13 +345,22 @@
   pointer-events: none;
 }
 .kazari-block .kz-line.mark.tm-label .kz-code::before {
-  background: var(--kz-mark-border);
+  --cs-label-accent: var(--kz-mark-border);
 }
 .kazari-block .kz-line.ins.tm-label .kz-code::before {
-  background: var(--kz-ins-border);
+  --cs-label-accent: var(--kz-ins-border);
 }
 .kazari-block .kz-line.del.tm-label .kz-code::before {
-  background: var(--kz-del-border);
+  --cs-label-accent: var(--kz-del-border);
+}
+/* The badge is the solid form of the accent color, with dark or white text by
+   its lightness, so a changed accent color keeps a readable label. Browsers
+   without relative colors show the accent color as it is. */
+@supports (color: rgb(from white r g b / 1)) {
+  .kazari-block .kz-line.tm-label .kz-code::before {
+    color: var(--kz-label-fg, oklch(from var(--cs-label-accent) clamp(0.1776, (0.6 - l) * 1000, 1) 0 0 / 1));
+    background: rgb(from var(--cs-label-accent) r g b / 1);
+  }
 }
 /* Inline text markers */
 .kazari-block mark,
@@ -524,7 +541,7 @@
     gap: 0.25rem;
   }
 }
-/* Title bar hidden by titleBar: auto or never. The label row keeps its place
+/* Title bar hidden by titleBar: auto or never, or by frame=none. The label row keeps its place
    and shares the code background, so the block reads as one surface. */
 .kazari-block .kz-no-bar .kz-toolbar,
 .kazari-block .kz-no-bar .kz-terminal-header {
@@ -561,6 +578,10 @@
   padding-inline: 0.25rem 0.5rem;
   background: var(--kz-editor-bg);
 }
+/* Every button turned off: no strip to draw. */
+.kazari-block .kz-no-bar .kz-toolbar-float .kz-toolbar-right:empty {
+  display: none;
+}
 /* In hover mode the strip covers only the copy button until the others show. */
 .kazari-block.kz-hover-buttons .kz-no-bar .kz-toolbar-float .kz-toolbar-right {
   padding-inline-start: 0;
@@ -576,6 +597,17 @@
 .kazari-block .kz-no-bar .kz-toolbar-float + .kz-collapse-content pre {
   border-start-start-radius: var(--kz-radius);
   border-start-end-radius: var(--kz-radius);
+}
+/* frame=none also drops the shadow and the border. The extra class outranks
+   the shadow that fullscreen adds. */
+.kazari-block .frame.kz-no-bar.kz-no-frame {
+  border: none;
+  box-shadow: none;
+}
+@media print {
+  .kazari-block .kz-no-frame .kz-toolbar-right {
+    display: none;
+  }
 }
 .kazari-block [data-tooltip] {
   position: relative;
@@ -615,8 +647,7 @@
 /* The last button sits at the edge of the block, where a centered tooltip can
    reach past the page and make it scroll sideways, even while hidden. */
 .kazari-block .kz-toolbar-right > [data-tooltip]:last-of-type::after,
-.kazari-block .kz-terminal-actions > [data-tooltip]:last-of-type::after,
-.kazari-block:not(:has(.frame)) .kz-copy-btn::after {
+.kazari-block .kz-terminal-actions > [data-tooltip]:last-of-type::after {
   left: auto;
   right: 0;
   transform: none;
@@ -795,31 +826,6 @@
 .kazari-block .kz-copy-icon {
   width: 1.25rem;
   height: 1.25rem;
-}
-.kazari-block:not(:has(.frame)) .kz-copy-btn {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  opacity: 0;
-  transition: opacity 0.15s ease, background 0.2s ease, color 0.2s ease;
-  z-index: 1;
-}
-.kazari-block:not(:has(.frame)):hover .kz-copy-btn,
-.kazari-block:not(:has(.frame)) .kz-copy-btn:focus-visible {
-  opacity: 1;
-}
-.kazari-block:not(:has(.frame)) .kz-copy-btn.copied {
-  opacity: 1;
-}
-@media (hover: none) {
-  .kazari-block:not(:has(.frame)) .kz-copy-btn {
-    opacity: 1;
-  }
-}
-@media print {
-  .kazari-block:not(:has(.frame)) .kz-copy-btn {
-    display: none;
-  }
 }
 .kazari-block .kz-fs-btn {
   display: flex;
@@ -1014,13 +1020,14 @@
 
 .kazari-block .kz-collapse-gradient {
     position: absolute;
-    bottom: 0;
+    /* Covers the last two lines of code. It ends above the bottom padding, so
+       the scrollbar of long lines stays visible. */
+    bottom: var(--kz-code-padding-block);
     left: 0;
     right: 0;
-    /* The bottom padding plus the last two lines of code. */
     font-size: var(--kz-font-size);
     line-height: var(--kz-line-height);
-    height: calc(var(--kz-code-padding-block) + 2lh);
+    height: 2lh;
     background: linear-gradient(
         to bottom,
         var(--kz-collapse-gradient-start),
@@ -1030,6 +1037,11 @@
     pointer-events: none;
     transition: opacity var(--kz-collapse-transition);
     z-index: 1;
+}
+/* Leaves the sides of the focus ring visible. */
+.kazari-block pre:focus-visible ~ .kz-collapse-gradient {
+    left: 2px;
+    right: 2px;
 }
 
 .kazari-block .kz-collapse-bar {
@@ -1049,10 +1061,6 @@
 .kazari-block .kz-collapse-bar:has(~ .kz-output) {
     border-radius: 0;
 }
-.kazari-block > .kz-collapse-content > pre {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-}
 
 /* While closed, the bar takes no space, so the button sits over the faded
    lines. Clicks beside the button still reach the code. */
@@ -1064,11 +1072,12 @@
     pointer-events: none;
 }
 .kazari-block.kz-collapsed .kz-collapse-btn {
-    margin-bottom: 0.5rem;
+    /* Clears the scrollbar of long lines. */
+    margin-bottom: 0.75rem;
     pointer-events: auto;
 }
 /* The code is then what closes the block, unless an output panel follows. */
-.kazari-block.kz-collapsed .kz-collapse-content:not(:has(~ .kz-output)) > :is(pre, .kz-collapse-gradient) {
+.kazari-block.kz-collapsed .kz-collapse-content:not(:has(~ .kz-output)) > pre {
     border-bottom-left-radius: var(--kz-radius);
     border-bottom-right-radius: var(--kz-radius);
 }
@@ -1255,6 +1264,26 @@
     margin-left: 1em;
 }
 
+/* An open section keeps its summary row, so it can be closed again. The text
+   leaves the row but still names the control for screen readers. */
+.kazari-block details[open] > summary .collapse {
+    display: inline-block;
+}
+
+.kazari-block details[open] > summary .expand {
+    display: none;
+}
+
+.kazari-block details[open] > summary .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 /* Common open section styles */
 .kazari-block .kz-section[open],
 .kazari-block .kz-section details[open] + .content-lines {
@@ -1266,15 +1295,11 @@
 
 /* --- GitHub style (details is outer element) --- */
 
-.kazari-block details.kz-section[open] > summary {
-    display: none;
-}
-
 .kazari-block details.kz-section[open] {
     background-color: var(--kz-collapse-open-bg);
 }
 
-/* --- Collapsible-start / collapsible-end styles (re-collapsible) --- */
+/* --- Collapsible-start / collapsible-end styles --- */
 
 .kazari-block .kz-section:is(.collapsible-start, .collapsible-end) {
     display: flex;
@@ -1286,15 +1311,6 @@
 }
 
 .kazari-block .kz-section:is(.collapsible-start, .collapsible-end) .content-lines {
-    display: none;
-}
-
-.kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details[open] .collapse {
-    display: inline-block;
-}
-
-.kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details[open] .expand,
-.kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details[open] .text {
     display: none;
 }
 
@@ -1337,6 +1353,7 @@
     .kazari-block .kz-gap {
         display: none !important;
     }
+    .kazari-block details.kz-section[open] > summary,
     .kazari-block .kz-section:is(.collapsible-start, .collapsible-end) details {
         display: none !important;
     }
@@ -1406,17 +1423,16 @@
 .kazari-block .kz-group-panels .kz-no-bar .kz-toolbar-float + .kz-collapse-content pre {
   border-radius: 0;
 }
-/* A block without a frame has no backdrop for its translucent output panel. */
-.kazari-block:has(> .kz-output) {
-    background: var(--kz-editor-bg);
-    border-radius: var(--kz-radius) var(--kz-radius) 0 0;
-}
 .kazari-block .kz-output {
     background: var(--kz-output-bg, var(--kz-editor-bg));
     color: var(--kz-output-fg, var(--kz-editor-fg));
     padding: 0;
     margin: 0;
     opacity: var(--kz-output-opacity, 0.7);
+}
+/* The faded panel would fade the focus ring too. */
+.kazari-block .kz-output:has(pre:focus-visible) {
+    opacity: 1;
 }
 .kazari-block .kz-output-header {
     background: var(--kz-output-header-bg, var(--kz-toolbar-bg));
@@ -1519,10 +1535,6 @@
     opacity: 1;
   }
 }
-/* Blocks without a frame have only the copy button. */
-.kazari-block.kz-hover-buttons:not(:has(.frame)) .kz-copy-btn {
-  opacity: 1;
-}
 }
 
 @layer kazari {
@@ -1556,12 +1568,9 @@
   --kz-del-indicator: '-';
   --kz-mark-accent-margin: 0rem;
   --kz-diff-indicator-margin: 0.3rem;
-  --kz-ins-indicator-color: rgba(46,160,67,0.8);
-  --kz-del-indicator-color: rgba(248,81,73,0.8);
   --kz-label-mark-bg: rgba(255,200,0,0.35);
   --kz-label-ins-bg: rgba(46,160,67,0.35);
   --kz-label-del-bg: rgba(248,81,73,0.35);
-  --kz-label-fg: #ffffff;
   --kz-label-padding: 0.1rem 0.3rem;
   --kz-label-font-size: 0.75rem;
   --kz-label-radius: 0.2rem;
@@ -1598,7 +1607,7 @@
   --kz-terminal-dot-green: #28c840;
   --kz-ln-width: 2ch;
   --kz-ln-opacity: 1;
-  --kz-ln-highlight-opacity: 0.8;
+  --kz-ln-highlight-opacity: 0.9;
   --kz-ansi-black: #000000;
   --kz-ansi-red: #cc0000;
   --kz-ansi-green: #4e9a06;
@@ -1643,8 +1652,11 @@
   --kz-terminal-dots-opacity: 0.15;
   --kz-terminal-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Ccircle cx='8' cy='8' r='8'/%3E%3Ccircle cx='30' cy='8' r='8'/%3E%3Ccircle cx='52' cy='8' r='8'/%3E%3C/svg%3E");
   --kz-editor-bg: #f7f7f7;
-  --kz-ln-fg: #7f7f7f;
+  --kz-editor-fg: #24292f;
+  --kz-ln-fg: #6c6c6c;
   --kz-ln-highlight-fg: #24292f;
+  --kz-ins-indicator-auto: #237832;
+  --kz-del-indicator-auto: #ae3933;
   --kz-gutter-border-color: rgba(0,0,0,0.1);
   --kz-toolbar-bg: rgba(229, 231, 235, 0.15);
   --kz-toolbar-border: rgba(209, 213, 219, 0.5);
@@ -1664,8 +1676,10 @@
 :root.dark {
   --kz-editor-bg: #0d1117;
   --kz-editor-fg: #e6edf3;
-  --kz-ln-fg: #6e7681;
+  --kz-ln-fg: #757d87;
   --kz-ln-highlight-fg: #e6edf3;
+  --kz-ins-indicator-auto: #2ea043ff;
+  --kz-del-indicator-auto: #f85149ff;
   --kz-gutter-border-color: rgba(255,255,255,0.1);
   --kz-toolbar-bg: rgba(39, 39, 42, 0.6);
   --kz-toolbar-border: rgba(63, 63, 70, 0.4);
@@ -1684,10 +1698,10 @@
 }
 .kazari-block .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-terminal-dots-fg: var(--kz-ovl-terminal-dots-fg); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-terminal-dots-fg: var(--kz-ovl-terminal-dots-fg); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .dark .kazari-block .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
-.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); --kz-terminal-dots-fg: var(--kz-ovd-terminal-dots-fg, var(--kz-ovl-terminal-dots-fg)); }
+.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); --kz-terminal-dots-fg: var(--kz-ovd-terminal-dots-fg, var(--kz-ovl-terminal-dots-fg)); }
 }
 
 @layer kazari {
@@ -1721,12 +1735,9 @@
   --kz-del-indicator: '-';
   --kz-mark-accent-margin: 0rem;
   --kz-diff-indicator-margin: 0.3rem;
-  --kz-ins-indicator-color: rgba(46,160,67,0.8);
-  --kz-del-indicator-color: rgba(248,81,73,0.8);
   --kz-label-mark-bg: rgba(255,200,0,0.35);
   --kz-label-ins-bg: rgba(46,160,67,0.35);
   --kz-label-del-bg: rgba(248,81,73,0.35);
-  --kz-label-fg: #ffffff;
   --kz-label-padding: 0.1rem 0.3rem;
   --kz-label-font-size: 0.75rem;
   --kz-label-radius: 0.2rem;
@@ -1763,7 +1774,7 @@
   --kz-terminal-dot-green: #28c840;
   --kz-ln-width: 2ch;
   --kz-ln-opacity: 1;
-  --kz-ln-highlight-opacity: 0.8;
+  --kz-ln-highlight-opacity: 0.9;
   --kz-ansi-black: #000000;
   --kz-ansi-red: #cc0000;
   --kz-ansi-green: #4e9a06;
@@ -1806,8 +1817,11 @@
   --kz-scrollbar-track: transparent;
   --kz-fs-font-scale: 1;
   --kz-editor-bg: #f7f7f7;
-  --kz-ln-fg: #7f7f7f;
+  --kz-editor-fg: #24292f;
+  --kz-ln-fg: #6c6c6c;
   --kz-ln-highlight-fg: #24292f;
+  --kz-ins-indicator-auto: #237832;
+  --kz-del-indicator-auto: #ae3933;
   --kz-gutter-border-color: rgba(0,0,0,0.1);
   --kz-toolbar-bg: rgba(229, 231, 235, 0.15);
   --kz-toolbar-border: rgba(209, 213, 219, 0.5);
@@ -1826,8 +1840,10 @@
 .kazari-customizer.dark {
   --kz-editor-bg: #0d1117;
   --kz-editor-fg: #e6edf3;
-  --kz-ln-fg: #6e7681;
+  --kz-ln-fg: #757d87;
   --kz-ln-highlight-fg: #e6edf3;
+  --kz-ins-indicator-auto: #2ea043ff;
+  --kz-del-indicator-auto: #f85149ff;
   --kz-gutter-border-color: rgba(255,255,255,0.1);
   --kz-toolbar-bg: rgba(39, 39, 42, 0.6);
   --kz-toolbar-border: rgba(63, 63, 70, 0.4);
@@ -1845,10 +1861,10 @@
 }
 .kazari-block .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .dark .kazari-block .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
-.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
+.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
 }
 
 @layer kazari {
@@ -1882,12 +1898,9 @@
   --kz-del-indicator: '-';
   --kz-mark-accent-margin: 0rem;
   --kz-diff-indicator-margin: 0.3rem;
-  --kz-ins-indicator-color: rgba(46,160,67,0.8);
-  --kz-del-indicator-color: rgba(248,81,73,0.8);
   --kz-label-mark-bg: rgba(255,200,0,0.35);
   --kz-label-ins-bg: rgba(46,160,67,0.35);
   --kz-label-del-bg: rgba(248,81,73,0.35);
-  --kz-label-fg: #ffffff;
   --kz-label-padding: 0.1rem 0.3rem;
   --kz-label-font-size: 0.75rem;
   --kz-label-radius: 0.2rem;
@@ -1924,7 +1937,7 @@
   --kz-terminal-dot-green: #28c840;
   --kz-ln-width: 2ch;
   --kz-ln-opacity: 1;
-  --kz-ln-highlight-opacity: 0.8;
+  --kz-ln-highlight-opacity: 0.9;
   --kz-ansi-black: #000000;
   --kz-ansi-red: #cc0000;
   --kz-ansi-green: #4e9a06;
@@ -1967,8 +1980,11 @@
   --kz-scrollbar-track: transparent;
   --kz-fs-font-scale: 1;
   --kz-editor-bg: #defffe;
-  --kz-ln-fg: #7f7f7f;
+  --kz-editor-fg: #24292f;
+  --kz-ln-fg: #727272;
   --kz-ln-highlight-fg: #24292f;
+  --kz-ins-indicator-auto: #237832;
+  --kz-del-indicator-auto: #ae3933;
   --kz-gutter-border-color: rgba(0,0,0,0.1);
   --kz-toolbar-bg: rgba(229, 231, 235, 0.15);
   --kz-toolbar-border: rgba(209, 213, 219, 0.5);
@@ -1987,8 +2003,10 @@
 .kazari-tinted.dark {
   --kz-editor-bg: #001515;
   --kz-editor-fg: #e6edf3;
-  --kz-ln-fg: #6e7681;
+  --kz-ln-fg: #757d87;
   --kz-ln-highlight-fg: #e6edf3;
+  --kz-ins-indicator-auto: #2ea043ff;
+  --kz-del-indicator-auto: #f85149ff;
   --kz-gutter-border-color: rgba(255,255,255,0.1);
   --kz-toolbar-bg: rgba(39, 39, 42, 0.6);
   --kz-toolbar-border: rgba(63, 63, 70, 0.4);
@@ -2006,10 +2024,10 @@
 }
 .kazari-block .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .dark .kazari-block .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
-.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
+.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
 }
 
 @layer kazari {
@@ -2043,12 +2061,9 @@
   --kz-del-indicator: '-';
   --kz-mark-accent-margin: 0rem;
   --kz-diff-indicator-margin: 0.3rem;
-  --kz-ins-indicator-color: rgba(46,160,67,0.8);
-  --kz-del-indicator-color: rgba(248,81,73,0.8);
   --kz-label-mark-bg: rgba(255,200,0,0.35);
   --kz-label-ins-bg: rgba(46,160,67,0.35);
   --kz-label-del-bg: rgba(248,81,73,0.35);
-  --kz-label-fg: #ffffff;
   --kz-label-padding: 0.1rem 0.3rem;
   --kz-label-font-size: 0.75rem;
   --kz-label-radius: 0.2rem;
@@ -2085,7 +2100,7 @@
   --kz-terminal-dot-green: #28c840;
   --kz-ln-width: 2ch;
   --kz-ln-opacity: 1;
-  --kz-ln-highlight-opacity: 0.8;
+  --kz-ln-highlight-opacity: 0.9;
   --kz-ansi-black: #000000;
   --kz-ansi-red: #cc0000;
   --kz-ansi-green: #4e9a06;
@@ -2128,8 +2143,11 @@
   --kz-scrollbar-track: transparent;
   --kz-fs-font-scale: 1;
   --kz-editor-bg: #f7f7f7;
-  --kz-ln-fg: #7f7f7f;
+  --kz-editor-fg: #24292f;
+  --kz-ln-fg: #6c6c6c;
   --kz-ln-highlight-fg: #24292f;
+  --kz-ins-indicator-auto: #237832;
+  --kz-del-indicator-auto: #ae3933;
   --kz-gutter-border-color: rgba(0,0,0,0.1);
   --kz-toolbar-bg: rgba(229, 231, 235, 0.15);
   --kz-toolbar-border: rgba(209, 213, 219, 0.5);
@@ -2148,8 +2166,10 @@
 .kazari-scoped.dark {
   --kz-editor-bg: #0d1117;
   --kz-editor-fg: #e6edf3;
-  --kz-ln-fg: #6e7681;
+  --kz-ln-fg: #757d87;
   --kz-ln-highlight-fg: #e6edf3;
+  --kz-ins-indicator-auto: #2ea043ff;
+  --kz-del-indicator-auto: #f85149ff;
   --kz-gutter-border-color: rgba(255,255,255,0.1);
   --kz-toolbar-bg: rgba(39, 39, 42, 0.6);
   --kz-toolbar-border: rgba(63, 63, 70, 0.4);
@@ -2167,10 +2187,10 @@
 }
 .kazari-block .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .dark .kazari-block .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
-.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
+.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
 }
 
 @layer kazari {
@@ -2204,12 +2224,9 @@
   --kz-del-indicator: '-';
   --kz-mark-accent-margin: 0rem;
   --kz-diff-indicator-margin: 0.3rem;
-  --kz-ins-indicator-color: rgba(46,160,67,0.8);
-  --kz-del-indicator-color: rgba(248,81,73,0.8);
   --kz-label-mark-bg: rgba(255,200,0,0.35);
   --kz-label-ins-bg: rgba(46,160,67,0.35);
   --kz-label-del-bg: rgba(248,81,73,0.35);
-  --kz-label-fg: #ffffff;
   --kz-label-padding: 0.1rem 0.3rem;
   --kz-label-font-size: 0.75rem;
   --kz-label-radius: 0.2rem;
@@ -2246,7 +2263,7 @@
   --kz-terminal-dot-green: #28c840;
   --kz-ln-width: 2ch;
   --kz-ln-opacity: 1;
-  --kz-ln-highlight-opacity: 0.8;
+  --kz-ln-highlight-opacity: 0.9;
   --kz-ansi-black: #000000;
   --kz-ansi-red: #cc0000;
   --kz-ansi-green: #4e9a06;
@@ -2289,8 +2306,11 @@
   --kz-scrollbar-track: transparent;
   --kz-fs-font-scale: 1;
   --kz-editor-bg: #f7f7f7;
-  --kz-ln-fg: #7f7f7f;
+  --kz-editor-fg: #24292f;
+  --kz-ln-fg: #6c6c6c;
   --kz-ln-highlight-fg: #24292f;
+  --kz-ins-indicator-auto: #237832;
+  --kz-del-indicator-auto: #ae3933;
   --kz-gutter-border-color: rgba(0,0,0,0.1);
   --kz-toolbar-bg: rgba(229, 231, 235, 0.15);
   --kz-toolbar-border: rgba(209, 213, 219, 0.5);
@@ -2309,8 +2329,10 @@
 :root.dark {
   --kz-editor-bg: #0d1117;
   --kz-editor-fg: #e6edf3;
-  --kz-ln-fg: #6e7681;
+  --kz-ln-fg: #757d87;
   --kz-ln-highlight-fg: #e6edf3;
+  --kz-ins-indicator-auto: #2ea043ff;
+  --kz-del-indicator-auto: #f85149ff;
   --kz-gutter-border-color: rgba(255,255,255,0.1);
   --kz-toolbar-bg: rgba(39, 39, 42, 0.6);
   --kz-toolbar-border: rgba(63, 63, 70, 0.4);
@@ -2328,19 +2350,19 @@
 }
 .kazari-block .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .dark .kazari-block .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .dark .kazari-block .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
-.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
-.kazari-block[data-kz-theme="dark"] { --kz-editor-bg: #0d1117; --kz-editor-fg: #e6edf3; --kz-ln-fg: #6e7681; --kz-ln-highlight-fg: #e6edf3; --kz-gutter-border-color: rgba(255,255,255,0.1); --kz-toolbar-bg: rgba(39, 39, 42, 0.6); --kz-toolbar-border: rgba(63, 63, 70, 0.4); --kz-lang-fg: #a1a1aa; --kz-copy-fg: #d4d4d8; --kz-copy-fg-hover: #ffffff; --kz-copy-bg-hover: rgba(63, 63, 70, 0.8); --kz-collapse-btn-fg: #e6edf3; --kz-collapse-btn-bg: #34393f; --kz-collapse-btn-hover-bg: #454a50; --kz-collapse-btn-border: #52575d; --kz-collapse-btn-border-hover: #6c7278; --kz-scrollbar-thumb: rgba(255, 255, 255, 0.15); --kz-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3); --kz-collapse-gradient-end: var(--kz-editor-bg); }
-.kazari-block[data-kz-theme="light"] { --kz-editor-bg: #f7f7f7; --kz-ln-fg: #7f7f7f; --kz-ln-highlight-fg: #24292f; --kz-gutter-border-color: rgba(0,0,0,0.1); --kz-toolbar-bg: rgba(229, 231, 235, 0.15); --kz-toolbar-border: rgba(209, 213, 219, 0.5); --kz-lang-fg: #4b5563; --kz-copy-fg: #4b5563; --kz-copy-fg-hover: #111827; --kz-copy-bg-hover: rgba(156, 163, 175, 0.2); --kz-collapse-btn-fg: #24292f; --kz-collapse-btn-bg: #dcdcdd; --kz-collapse-btn-hover-bg: #cbcccd; --kz-collapse-btn-border: #bcbdbf; --kz-collapse-btn-border-hover: #a3a5a7; --kz-scrollbar-thumb: rgba(0, 0, 0, 0.2); --kz-scrollbar-thumb-hover: rgba(0, 0, 0, 0.35); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.dark .kazari-block.kz-themed { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); }
+.kazari-block[data-kz-theme="dark"] { --kz-editor-bg: #0d1117; --kz-editor-fg: #e6edf3; --kz-ln-fg: #757d87; --kz-ln-highlight-fg: #e6edf3; --kz-ins-indicator-auto: #2ea043ff; --kz-del-indicator-auto: #f85149ff; --kz-gutter-border-color: rgba(255,255,255,0.1); --kz-toolbar-bg: rgba(39, 39, 42, 0.6); --kz-toolbar-border: rgba(63, 63, 70, 0.4); --kz-lang-fg: #a1a1aa; --kz-copy-fg: #d4d4d8; --kz-copy-fg-hover: #ffffff; --kz-copy-bg-hover: rgba(63, 63, 70, 0.8); --kz-collapse-btn-fg: #e6edf3; --kz-collapse-btn-bg: #34393f; --kz-collapse-btn-hover-bg: #454a50; --kz-collapse-btn-border: #52575d; --kz-collapse-btn-border-hover: #6c7278; --kz-scrollbar-thumb: rgba(255, 255, 255, 0.15); --kz-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block[data-kz-theme="light"] { --kz-editor-bg: #f7f7f7; --kz-editor-fg: #24292f; --kz-ln-fg: #6c6c6c; --kz-ln-highlight-fg: #24292f; --kz-ins-indicator-auto: #237832; --kz-del-indicator-auto: #ae3933; --kz-gutter-border-color: rgba(0,0,0,0.1); --kz-toolbar-bg: rgba(229, 231, 235, 0.15); --kz-toolbar-border: rgba(209, 213, 219, 0.5); --kz-lang-fg: #4b5563; --kz-copy-fg: #4b5563; --kz-copy-fg-hover: #111827; --kz-copy-bg-hover: rgba(156, 163, 175, 0.2); --kz-collapse-btn-fg: #24292f; --kz-collapse-btn-bg: #dcdcdd; --kz-collapse-btn-hover-bg: #cbcccd; --kz-collapse-btn-border: #bcbdbf; --kz-collapse-btn-border-hover: #a3a5a7; --kz-scrollbar-thumb: rgba(0, 0, 0, 0.2); --kz-scrollbar-thumb-hover: rgba(0, 0, 0, 0.35); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .kazari-block[data-kz-theme] { --kz-terminal-bg: var(--kz-editor-bg); --kz-terminal-titlebar-bg: var(--kz-toolbar-bg); }
 .kazari-block[data-kz-theme="dark"] .kz-line span[style^="--"] { color: var(--sd, inherit); background-color: var(--sdbg, transparent); font-style: var(--sdfs, var(--sfs, inherit)); font-weight: var(--sdfw, var(--sfw, inherit)); text-decoration: var(--sdtd, var(--std, inherit)); }
 .kazari-block[data-kz-theme="dark"] .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-dark, inherit); }
 .kazari-block[data-kz-theme="light"] .kz-line span[style^="--"] { color: var(--sl, inherit); background-color: var(--slbg, transparent); font-style: var(--sfs, inherit); font-weight: var(--sfw, inherit); text-decoration: var(--std, inherit); }
 .kazari-block[data-kz-theme="light"] .kz-line:not(.kz-gap):not(summary *) .kz-code { color: var(--kz-fg-light, inherit); }
-.kazari-block.kz-themed[data-kz-theme="dark"] { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); --kz-collapse-gradient-end: var(--kz-editor-bg); }
-.kazari-block.kz-themed[data-kz-theme="light"] { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed[data-kz-theme="dark"] { --kz-editor-bg: var(--kz-ovd-editor-bg, var(--kz-ovl-editor-bg)); --kz-editor-fg: var(--kz-ovd-editor-fg, var(--kz-ovl-editor-fg)); --kz-ln-fg: var(--kz-ovd-ln-fg, var(--kz-ovl-ln-fg)); --kz-ln-highlight-fg: var(--kz-ovd-ln-highlight-fg, var(--kz-ovl-ln-highlight-fg)); --kz-ins-indicator-auto: var(--kz-ovd-ins-indicator-auto, var(--kz-ovl-ins-indicator-auto)); --kz-del-indicator-auto: var(--kz-ovd-del-indicator-auto, var(--kz-ovl-del-indicator-auto)); --kz-gutter-border-color: var(--kz-ovd-gutter-border-color, var(--kz-ovl-gutter-border-color)); --kz-toolbar-bg: var(--kz-ovd-toolbar-bg, var(--kz-ovl-toolbar-bg)); --kz-toolbar-border: var(--kz-ovd-toolbar-border, var(--kz-ovl-toolbar-border)); --kz-lang-fg: var(--kz-ovd-lang-fg, var(--kz-ovl-lang-fg)); --kz-copy-fg: var(--kz-ovd-copy-fg, var(--kz-ovl-copy-fg)); --kz-copy-fg-hover: var(--kz-ovd-copy-fg-hover, var(--kz-ovl-copy-fg-hover)); --kz-copy-bg-hover: var(--kz-ovd-copy-bg-hover, var(--kz-ovl-copy-bg-hover)); --kz-collapse-btn-fg: var(--kz-ovd-collapse-btn-fg, var(--kz-ovl-collapse-btn-fg)); --kz-collapse-btn-bg: var(--kz-ovd-collapse-btn-bg, var(--kz-ovl-collapse-btn-bg)); --kz-collapse-btn-hover-bg: var(--kz-ovd-collapse-btn-hover-bg, var(--kz-ovl-collapse-btn-hover-bg)); --kz-collapse-btn-border: var(--kz-ovd-collapse-btn-border, var(--kz-ovl-collapse-btn-border)); --kz-collapse-btn-border-hover: var(--kz-ovd-collapse-btn-border-hover, var(--kz-ovl-collapse-btn-border-hover)); --kz-scrollbar-thumb: var(--kz-ovd-scrollbar-thumb, var(--kz-ovl-scrollbar-thumb)); --kz-scrollbar-thumb-hover: var(--kz-ovd-scrollbar-thumb-hover, var(--kz-ovl-scrollbar-thumb-hover)); --kz-collapse-gradient-end: var(--kz-editor-bg); }
+.kazari-block.kz-themed[data-kz-theme="light"] { --kz-editor-bg: var(--kz-ovl-editor-bg); --kz-editor-fg: var(--kz-ovl-editor-fg); --kz-ln-fg: var(--kz-ovl-ln-fg); --kz-ln-highlight-fg: var(--kz-ovl-ln-highlight-fg); --kz-ins-indicator-auto: var(--kz-ovl-ins-indicator-auto); --kz-del-indicator-auto: var(--kz-ovl-del-indicator-auto); --kz-gutter-border-color: var(--kz-ovl-gutter-border-color); --kz-toolbar-bg: var(--kz-ovl-toolbar-bg); --kz-toolbar-border: var(--kz-ovl-toolbar-border); --kz-lang-fg: var(--kz-ovl-lang-fg); --kz-copy-fg: var(--kz-ovl-copy-fg); --kz-copy-fg-hover: var(--kz-ovl-copy-fg-hover); --kz-copy-bg-hover: var(--kz-ovl-copy-bg-hover); --kz-collapse-btn-fg: var(--kz-ovl-collapse-btn-fg); --kz-collapse-btn-bg: var(--kz-ovl-collapse-btn-bg); --kz-collapse-btn-hover-bg: var(--kz-ovl-collapse-btn-hover-bg); --kz-collapse-btn-border: var(--kz-ovl-collapse-btn-border); --kz-collapse-btn-border-hover: var(--kz-ovl-collapse-btn-border-hover); --kz-scrollbar-thumb: var(--kz-ovl-scrollbar-thumb); --kz-scrollbar-thumb-hover: var(--kz-ovl-scrollbar-thumb-hover); --kz-collapse-gradient-end: var(--kz-editor-bg); }
 .kazari-block .kz-theme-toggle-btn {
   display: flex;
   align-items: center;

@@ -14,9 +14,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`frame=none` hides only the frame:** These blocks now keep the language badge, the title, and every toolbar button, and follow `toolbarButtons` like other blocks. The title bar, terminal dots, border, and shadow stay hidden. Existing `frame=none` blocks become one row taller. Their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`, so check custom CSS that relied on the missing `.frame`. To keep only the copy button, use `frame=none copyOnly`.
+- **Readable line numbers and diff signs:** Line numbers and the `+` and `-` signs now reach a contrast of 4.5:1 with every bundled theme, in light and dark. Most of them become darker or lighter than before. Colors you set with `--kz-ln-fg`, `--kz-ins-indicator-color`, or `--kz-del-indicator-color` still win, and `minContrast: 0` keeps the theme's own colors. The two sign variables no longer have a default value, so custom CSS that reads them needs a fallback. The default of `--kz-ln-highlight-opacity` is now `0.9`.
+- **Readable range labels:** The badge of a labeled range is now a solid color with dark or white text, whichever is easier to read. It uses the solid form of `--kz-mark-border`, `--kz-ins-border`, or `--kz-del-border`. `--kz-label-fg` still sets the text color, but no longer has a default value.
+- **`JS()` is never empty:** It always contains the script that lets the keyboard scroll long lines. A page that left the script out because all buttons were off needs it for that.
 
 ### Fixed
 
+- **Scrolling long lines with the keyboard:** A code area or output panel that is wider than its block can now be reached with Tab and scrolled with the arrow keys. It has a visible focus ring, and a label for screen readers with the title or language. Blocks that fit are not extra tab stops. Change the label with the `scroll.label` UI string key.
+- **Closing a `collapse={N-M}` section again:** With the default `github` style, the row disappeared when a section opened. The section could not be closed, and keyboard focus was lost. The row now stays as a slim line with a collapse icon.
+- **Names of open sections:** Screen readers now announce the text of an open section, such as "5 collapsed lines", in every collapse style.
+- **Contrast on labeled lines:** The code on the first line of a labeled range is now measured against the stronger background of that line, so it meets `minContrast` too.
+- **Themes without a text color:** A block with `theme=` set to a theme such as Chroma's `github` lost all colors of that theme. It now gets a dark or light text color that suits the background.
 - **File names on `frame=none` blocks:** A first line such as `// main.go` was removed from the code without being shown anywhere. It now appears as the title.
 
 ## [1.3.1] - 2026-12-29

@@ -27,7 +27,7 @@ func renderOutputPanel(sb *strings.Builder, resolved *config.ResolvedBlock, cfg 
 	sb.WriteString("</button>")
 	sb.WriteString("</div>")
 
-	sb.WriteString("<pre class=\"kz-output-pre\">")
+	sb.WriteString(fmt.Sprintf("<pre class=\"kz-output-pre\"%s>", scrollLabelAttr(label, cfg)))
 	sb.WriteString(html.EscapeString(resolved.OutputText))
 	sb.WriteString("</pre>")
 	sb.WriteString("</div>")

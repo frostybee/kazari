@@ -79,7 +79,7 @@ func TestExampleHugoSite(t *testing.T) {
 			// hook translated the camelCase keys.
 			`<div class="kz-output">`,
 			`<div class="kz-output-header">`,
-			`<pre class="kz-output-pre">`,
+			`<pre class="kz-output-pre"`,
 			`>Console</button>`,
 			`<div class="kz-output kz-output-hidden">`,
 		},

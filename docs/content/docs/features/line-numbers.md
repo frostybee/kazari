@@ -146,10 +146,10 @@ Config file keys: `lineNumbers` (engine-wide), `defaults.lineNumbers`, `language
 |---|---|---|
 | `--kz-ln-width` | `2ch` | Minimum number width (auto-expanded for 3+ digits) |
 | `--kz-ln-padding-inline` | `2ch` | Horizontal padding around numbers |
-| `--kz-ln-fg` | Theme-derived | Number text color |
+| `--kz-ln-fg` | Theme-derived | Number text color, at least 4.5:1 on the code background |
 | `--kz-ln-opacity` | `1` | Number opacity |
 | `--kz-ln-highlight-fg` | Theme-derived | Number color on highlighted lines |
-| `--kz-ln-highlight-opacity` | `0.8` | Number opacity on highlighted lines |
+| `--kz-ln-highlight-opacity` | `0.9` | Number opacity on highlighted lines |
 | `--kz-gutter-border-width` | `1px` | Gutter right border width |
 | `--kz-gutter-border-color` | Theme-derived | Gutter right border color |
 

@@ -144,7 +144,7 @@ locale: "en-US"
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `tabWidth` | `int` | `2` | Spaces per tab for indentation calculation |
-| `minContrast` | `float` | `5.5` | Minimum WCAG contrast ratio for syntax colors. Set to `0` to disable |
+| `minContrast` | `float` | `5.5` | Minimum WCAG contrast ratio for syntax colors. `0` turns it off, along with the adjustment of line numbers and diff signs |
 | `cascadeLayer` | `string` | `"kazari"` | CSS `@layer` name for the generated stylesheet |
 | `themeCSSRoot` | `string` | `":root"` | CSS selector for emitting theme variables |
 | `terminalDotStyle` | `string` | `"colored"` | Terminal frame dot style: `colored` or `minimal` |

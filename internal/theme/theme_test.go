@@ -90,8 +90,8 @@ func TestCollapseButtonVars(t *testing.T) {
 		}
 		fg := got["--kz-collapse-btn-fg"]
 		for _, bg := range []string{"--kz-collapse-btn-bg", "--kz-collapse-btn-hover-bg"} {
-			if ratio := color.GetColorContrast(fg, got[bg]); ratio < collapseButtonContrast {
-				t.Errorf("%s: text on %s has contrast %.2f, want at least %.1f", name, bg, ratio, collapseButtonContrast)
+			if ratio := color.GetColorContrast(fg, got[bg]); ratio < textContrast {
+				t.Errorf("%s: text on %s has contrast %.2f, want at least %.1f", name, bg, ratio, textContrast)
 			}
 			if got[bg] == tc.EditorBG {
 				t.Errorf("%s: %s should differ from the code background", name, bg)
@@ -679,6 +679,69 @@ func TestGenerateVars_ANSIPaletteVars(t *testing.T) {
 		needle := c.varName + ": " + c.expected
 		if !strings.Contains(css, needle) {
 			t.Errorf("CSS should contain %q", needle)
+		}
+	}
+}
+
+// --- Readable line numbers and diff signs ---
+
+func TestReadableVars_FollowMinContrast(t *testing.T) {
+	cfg := testConfig()
+	tc := ThemeColors{EditorBG: "#ffffff", EditorFG: "#24292e", LineNumberFG: "#1b1f234d"}
+	vars := func() map[string]string {
+		got := map[string]string{}
+		for _, v := range blockOverridableVars(tc, cfg) {
+			got[v.name] = v.value
+		}
+		return got
+	}
+
+	on := vars()
+	if ratio := color.VisibleContrast(on["--kz-ln-fg"], 1, tc.EditorBG); ratio < textContrast {
+		t.Errorf("line numbers have contrast %.2f", ratio)
+	}
+	if ratio := color.VisibleContrast(on["--kz-ins-indicator-auto"], 1, config.ComputeMarkerBGs(tc.EditorBG).Ins); ratio < textContrast {
+		t.Errorf("plus sign has contrast %.2f", ratio)
+	}
+
+	cfg.MinContrast = 0
+	off := vars()
+	for name, want := range map[string]string{
+		"--kz-ln-fg":              tc.LineNumberFG,
+		"--kz-ln-highlight-fg":    "#24292f",
+		"--kz-ins-indicator-auto": insSignColor,
+		"--kz-del-indicator-auto": delSignColor,
+	} {
+		if off[name] != want {
+			t.Errorf("minContrast 0: %s = %s, want %s", name, off[name], want)
+		}
+	}
+}
+
+// A default for these would hide the computed colors, and a site that sets
+// them must win on blocks with their own theme too.
+func TestGenerateVars_LeavesSiteColorsUnset(t *testing.T) {
+	cfg := testConfig()
+	css := GenerateVars(cfg, lightColors, darkColors) + TokenSwitchingCSS(cfg) + BlockOverrideStyle(cfg, darkColors, lightColors)
+	for _, name := range []string{"--kz-label-fg:", "ins-indicator-color:", "del-indicator-color:"} {
+		if strings.Contains(css, name) {
+			t.Errorf("%s should have no default", name)
+		}
+	}
+	if !strings.Contains(css, "--kz-ovd-ins-indicator-auto:") {
+		t.Error("a per block theme should bring its own sign colors")
+	}
+}
+
+func TestWithDefaultText(t *testing.T) {
+	for _, tt := range []struct{ bg, fg, want string }{
+		{"#f7f7f7", "", "#24292f"},
+		{"#0d1117", "", "#e6edf3"},
+		{"#0d1117", "#abcdef", "#abcdef"},
+		{"", "", ""},
+	} {
+		if got := (ThemeColors{EditorBG: tt.bg, EditorFG: tt.fg}).WithDefaultText().EditorFG; got != tt.want {
+			t.Errorf("bg %q, fg %q: got %q, want %q", tt.bg, tt.fg, got, tt.want)
 		}
 	}
 }

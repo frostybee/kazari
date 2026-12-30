@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/frostybee/kazari/internal/config"
+	"github.com/frostybee/kazari/internal/minify"
 )
 
 func defaultCfg() *config.Config {
@@ -77,9 +78,8 @@ func TestGenerate_NothingEnabled(t *testing.T) {
 	cfg.Collapsible = nil
 	cfg.CodeGroups = false
 
-	out := Generate(cfg)
-	if out != "" {
-		t.Errorf("expected empty output when no JS features enabled, got %d bytes", len(out))
+	if out := Generate(cfg); out != readJS("scroll-focus.js") && out != minify.JS(readJS("scroll-focus.js")) {
+		t.Errorf("expected only the keyboard scrolling script, got %s", out)
 	}
 }
 

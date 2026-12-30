@@ -32,6 +32,7 @@ type UIStrings struct {
 	ThemeToggleLabel         string
 	ThemeToggleAnnouncement  string
 	OutputLabel              string
+	ScrollLabel              string // name of a code area that scrolls sideways, with %s for the title or language
 }
 
 var locales = map[string]UIStrings{
@@ -62,6 +63,7 @@ var locales = map[string]UIStrings{
 		ThemeToggleLabel:         "Toggle theme",
 		ThemeToggleAnnouncement:  "Theme toggled",
 		OutputLabel:              "Output",
+		ScrollLabel:              "%s, scrollable",
 	},
 	"fr-FR": {
 		CopyLabel:             "Copier",
@@ -90,6 +92,7 @@ var locales = map[string]UIStrings{
 		ThemeToggleLabel:         "Basculer le thème",
 		ThemeToggleAnnouncement:  "Thème basculé",
 		OutputLabel:              "Sortie",
+		ScrollLabel:              "%s, défilable",
 	},
 	"ja-JP": {
 		CopyLabel:             "コピー",
@@ -118,6 +121,7 @@ var locales = map[string]UIStrings{
 		ThemeToggleLabel:         "テーマ切替",
 		ThemeToggleAnnouncement:  "テーマを切り替えました",
 		OutputLabel:              "出力",
+		ScrollLabel:              "%s（スクロール可能）",
 	},
 }
 
@@ -199,6 +203,8 @@ func applyOverride(s *UIStrings, key, val string) {
 		s.ThemeToggleAnnouncement = val
 	case "output.label":
 		s.OutputLabel = val
+	case "scroll.label":
+		s.ScrollLabel = val
 	}
 }
 
@@ -239,4 +245,10 @@ func FormatCollapsedLines(s *UIStrings, count int) string {
 		return s.CollapsedLineSingular
 	}
 	return withCount(s.CollapsedLinePlural, count)
+}
+
+// FormatScrollLabel returns the accessible name of a code area that scrolls
+// sideways. name is what the reader knows it by, such as its title.
+func FormatScrollLabel(s *UIStrings, name string) string {
+	return strings.ReplaceAll(s.ScrollLabel, "%s", name)
 }

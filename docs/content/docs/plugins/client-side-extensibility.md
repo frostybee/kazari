@@ -254,6 +254,7 @@ document.addEventListener('click', function(e) {
 | `.kazari-block` | `data-lines` | Line count (e.g., `"15"`) |
 | `.frame` | `data-lang` | Language identifier (e.g., `"javascript"`) |
 | `pre` | `data-language` | Language identifier |
+| `pre` | `data-kz-scroll-label` | `aria-label` that the script sets while the code is wider than its block |
 | `.kz-copy-btn` | `data-code` | Source code (newlines as `\x7f`) |
 | `.kz-copy-btn` | `data-copied` | Success message text |
 | `.kz-wrap-btn` | `data-enable` | "Enable word wrap" label |

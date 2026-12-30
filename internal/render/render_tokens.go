@@ -17,21 +17,21 @@ var defaultStyleVars = strings.NewReplacer("--sl:", "--kz-fg-light:", "--sd:", "
 type styleKey struct {
 	token  config.MergedToken // Content is always empty
 	marked bool
-	marker config.MarkerType
+	mark   lineMark
 }
 
 // buildTokenStyle returns the escaped inline style of a token, or "" when it has none.
-func buildTokenStyle(tok MergedToken, lctx *lineContext, markerType *config.MarkerType) string {
+func buildTokenStyle(tok MergedToken, lctx *lineContext, mark *lineMark) string {
 	tok.Content = ""
 	key := styleKey{token: tok}
-	if markerType != nil {
+	if mark != nil {
 		key.marked = true
-		key.marker = *markerType
+		key.mark = *mark
 	}
 	if style, ok := lctx.styleCache[key]; ok {
 		return style
 	}
-	style := computeTokenStyle(tok, lctx, markerType)
+	style := computeTokenStyle(tok, lctx, mark)
 	if lctx.styleCache != nil {
 		lctx.styleCache[key] = style
 	}
@@ -47,8 +47,8 @@ type tokenRun struct {
 	open  bool
 }
 
-func (r *tokenRun) add(tok MergedToken, markerType *config.MarkerType) {
-	style := buildTokenStyle(tok, r.lctx, markerType)
+func (r *tokenRun) add(tok MergedToken, mark *lineMark) {
+	style := buildTokenStyle(tok, r.lctx, mark)
 	if !r.open || style != r.style {
 		r.flush()
 		r.style = style
@@ -72,11 +72,11 @@ func (r *tokenRun) flush() {
 }
 
 // renderTokens writes a line's tokens without inline markers or links.
-func renderTokens(sb *strings.Builder, tokens []MergedToken, lctx *lineContext, markerType *config.MarkerType) {
+func renderTokens(sb *strings.Builder, tokens []MergedToken, lctx *lineContext, mark *lineMark) {
 	run := tokenRun{sb: sb, lctx: lctx}
 	for _, tok := range tokens {
 		if tok.Content != "" {
-			run.add(tok, markerType)
+			run.add(tok, mark)
 		}
 	}
 	run.flush()
@@ -91,7 +91,7 @@ func findDefaultStyle(lines []TokenLine, lctx *lineContext) string {
 	counts := make(map[string]int)
 	best := ""
 	for i, line := range lines {
-		_, markerType, _ := resolveMarkerClasses(lctx.resolved.StartLineNumber+i, lctx)
+		_, mark, _ := resolveMarkerClasses(lctx.resolved.StartLineNumber+i, lctx)
 		prev := ""
 		for _, tok := range line.Tokens {
 			if tok.Content == "" {
@@ -100,7 +100,7 @@ func findDefaultStyle(lines []TokenLine, lctx *lineContext) string {
 			if tok.LightColor == "" || (lctx.dualTheme && tok.DarkColor == "") {
 				return ""
 			}
-			style := buildTokenStyle(tok, lctx, markerType)
+			style := buildTokenStyle(tok, lctx, mark)
 			if style == prev {
 				continue
 			}

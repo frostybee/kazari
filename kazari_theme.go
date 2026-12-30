@@ -5,7 +5,6 @@ import (
 	"log"
 	"strings"
 
-	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/config"
 	"github.com/frostybee/kazari/internal/render"
 	"github.com/frostybee/kazari/internal/theme"
@@ -170,29 +169,12 @@ func (e *Engine) buildOverrideEntry(lightName, darkName string) overrideEntry {
 	if e.cfg.MinContrast > 0 {
 		if light.EditorBG != "" {
 			entry.lightEditorBG = light.EditorBG
-			entry.lightBGs = computeMarkerBGs(light.EditorBG)
+			entry.lightBGs = config.ComputeMarkerBGs(light.EditorBG)
 		}
 		if dark.EditorBG != "" {
 			entry.darkEditorBG = dark.EditorBG
-			entry.darkBGs = computeMarkerBGs(dark.EditorBG)
+			entry.darkBGs = config.ComputeMarkerBGs(dark.EditorBG)
 		}
 	}
 	return entry
-}
-
-func computeMarkerBGs(editorBG string) *config.MarkerEffectiveBGs {
-	return &config.MarkerEffectiveBGs{
-		Mark: compositeMarkerBG(config.MarkerMark, editorBG),
-		Ins:  compositeMarkerBG(config.MarkerIns, editorBG),
-		Del:  compositeMarkerBG(config.MarkerDel, editorBG),
-	}
-}
-
-func compositeMarkerBG(mt config.MarkerType, editorBG string) string {
-	rgba := config.MarkerBGColors[mt]
-	hex, err := color.RGBAToHex(rgba)
-	if err != nil {
-		return editorBG
-	}
-	return color.OnBackground(hex, editorBG)
 }

@@ -290,3 +290,25 @@ func TestIntegration_CSS(t *testing.T) {
 		t.Error("expected --kz- CSS variables in CSS output")
 	}
 }
+
+// Chroma's github style has no text color. A block that uses it must still
+// get its own colors, in either mode.
+func TestThemeWithoutTextColorKeepsBlockColors(t *testing.T) {
+	engine := kazari.New(kazari.WithHighlighter(New()), kazari.WithThemes("monokai", "dracula"))
+	for meta, want := range map[string]string{
+		`go theme="github,dracula"`: "--kz-ovl-editor-bg:#f7f7f7;--kz-ovl-editor-fg:#24292f",
+		`go theme="dracula,github"`: "--kz-ovd-editor-bg:#f7f7f7;--kz-ovd-editor-fg:#24292f",
+	} {
+		html, err := engine.RenderWithMeta("x := 1", meta)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(html, want) {
+			t.Errorf("%s: missing %s in %s", meta, want, html)
+		}
+	}
+	page := kazari.New(kazari.WithHighlighter(New()), kazari.WithThemes("github", ""), kazari.WithMinify(false))
+	if !strings.Contains(page.CSS(), "--kz-editor-fg: #24292f;") {
+		t.Error("the page theme should get a text color")
+	}
+}

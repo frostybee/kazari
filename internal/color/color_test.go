@@ -394,3 +394,38 @@ func absDiff(a, b float64) float64 {
 	}
 	return b - a
 }
+
+func TestEnsureVisibleContrast(t *testing.T) {
+	// The github-light line number color is a dark gray at 30% opacity.
+	faint := "#1b1f234d"
+	if got := VisibleContrast(faint, 1, "#ffffff"); got > 2 {
+		t.Fatalf("alpha is ignored: contrast %.2f", got)
+	}
+	fixed := EnsureVisibleContrast(faint, 1, []string{"#ffffff"}, 4.5)
+	if got := GetColorContrast(fixed, "#ffffff"); got < 4.5 || got > 6 {
+		t.Errorf("%s has contrast %.2f, want just above 4.5", fixed, got)
+	}
+	if got := EnsureVisibleContrast("#1b1f23cc", 1, []string{"#ffffff"}, 4.5); got != "#1b1f23cc" {
+		t.Errorf("a readable color changed to %s", got)
+	}
+
+	bgs := []string{"#24292e", "#705f1e"}
+	fixed = EnsureVisibleContrast("#888888", 0.9, bgs, 4.5)
+	for _, bg := range bgs {
+		if got := VisibleContrast(fixed, 0.9, bg); got < 4.5 {
+			t.Errorf("%s on %s has contrast %.2f", fixed, bg, got)
+		}
+	}
+	if got := EnsureVisibleContrast("#custom", 1, bgs, 4.5); got != "#custom" {
+		t.Errorf("a color that is not hex changed to %s", got)
+	}
+}
+
+func TestRGBAOnBackground(t *testing.T) {
+	if got := RGBAOnBackground("rgba(255,200,0,0.35)", "#ffffff"); got != "#ffeca6" {
+		t.Errorf("got %s", got)
+	}
+	if got := RGBAOnBackground("red", "#ffffff"); got != "#ffffff" {
+		t.Errorf("an invalid color should show the background, got %s", got)
+	}
+}

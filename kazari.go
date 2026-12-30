@@ -89,11 +89,11 @@ func New(opts ...Option) *Engine {
 	if e.cfg.MinContrast > 0 {
 		if e.lightColors.EditorBG != "" {
 			e.cfg.LightEditorBG = e.lightColors.EditorBG
-			e.cfg.LightMarkerBGs = computeMarkerBGs(e.lightColors.EditorBG)
+			e.cfg.LightMarkerBGs = config.ComputeMarkerBGs(e.lightColors.EditorBG)
 		}
 		if e.darkColors.EditorBG != "" {
 			e.cfg.DarkEditorBG = e.darkColors.EditorBG
-			e.cfg.DarkMarkerBGs = computeMarkerBGs(e.darkColors.EditorBG)
+			e.cfg.DarkMarkerBGs = config.ComputeMarkerBGs(e.darkColors.EditorBG)
 		}
 	}
 
@@ -119,7 +119,7 @@ func extractThemeColors(hl Highlighter, themeName string, adj *ThemeAdjustments,
 		SelectionBG:  ti.SelectionBG,
 		LineNumberFG: ti.LineNumberFG,
 		FoldBG:       ti.FoldBG,
-	}, true
+	}.WithDefaultText(), true
 }
 
 // applyThemeAdjustments tints the selected extracted colors in OKLCH space,
@@ -442,7 +442,8 @@ func (e *Engine) ThemeCSS() string {
 	return css.GenerateThemeOnly(e.cfg, e.lightColors, e.darkColors)
 }
 
-// JS returns the JavaScript module for this engine configuration.
+// JS returns the JavaScript module for this engine configuration. It is never
+// empty: the script that makes long lines reachable by keyboard is always there.
 func (e *Engine) JS() string {
 	return js.Generate(e.cfg)
 }

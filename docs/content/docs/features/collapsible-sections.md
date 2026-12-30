@@ -245,14 +245,12 @@ Set the collapse style per block with `collapseStyle=` or globally via `Collapsi
 
 | Style | Meta value | Behavior |
 |---|---|---|
-| GitHub | `collapseStyle="github"` (default) | One-way expand: summary disappears when opened |
-| Start | `collapseStyle="collapsible-start"` | Re-collapsible, summary above content |
-| End | `collapseStyle="collapsible-end"` | Re-collapsible, summary below content |
+| GitHub | `collapseStyle="github"` (default) | Summary above content; its text leaves the row while open |
+| Start | `collapseStyle="collapsible-start"` | Summary above content, with its text always visible |
+| End | `collapseStyle="collapsible-end"` | Summary below content, with its text always visible |
 | Auto | `collapseStyle="collapsible-auto"` | End if range reaches the last line, Start otherwise |
 
-The GitHub style uses native `<details>` toggling. Once expanded, the summary row is hidden via CSS and there is no UI to re-collapse the section.
-
-The Start and End styles also use `<details>` but keep the summary visible as a toggle. Clicking the summary expands or collapses the content. The End style achieves "summary below content" through CSS `flex-direction: column-reverse`, not DOM reordering.
+Every style uses a native `<details>` element, and clicking the summary row expands or collapses the content. While a GitHub style section is open, its row holds only the collapse icon, so the code reads with little interruption. The Start and End styles keep the text next to the icon. The End style achieves "summary below content" through CSS `flex-direction: column-reverse`, not DOM reordering.
 
 The Auto style resolves per range. In a block with multiple ranges, one range at the end of the block gets the End style while other ranges get the Start style.
 
@@ -484,7 +482,7 @@ These variables are always part of `CSS()`. See the [CSS Variables](/reference/c
 
 ## Accessibility
 
-**Range-based sections** use native `<details>/<summary>` elements. Keyboard navigation works out of the box: Tab to focus the summary, Enter or Space to toggle. Screen readers announce the summary text (e.g., "5 collapsed lines"). Expand and collapse icons are decorative CSS pseudo-elements, not announced.
+**Range-based sections** use native `<details>/<summary>` elements. Keyboard navigation works out of the box: Tab to focus the summary, Enter or Space to toggle. Focus stays on the summary when a section opens or closes. Screen readers announce the summary text (e.g., "5 collapsed lines") in both states, including where the GitHub style leaves the text out visually. Expand and collapse icons are decorative CSS pseudo-elements, not announced.
 
 **Threshold-based collapse** uses `aria-expanded` on both the bottom bar button and the toolbar chevron. An `aria-live="polite"` region announces state changes to screen readers. Custom announcement text is configurable via `ExpandedAnnouncement` and `CollapsedAnnouncement` in `CollapsibleConfig`.
 

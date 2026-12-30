@@ -48,10 +48,10 @@ func Generate(cfg *config.Config) string {
 		sb.WriteString(readJS("output.js"))
 	}
 
+	// Never gated: long lines need a keyboard on every engine.
+	sb.WriteString(readJS("scroll-focus.js"))
+
 	content := sb.String()
-	if content == "" {
-		return ""
-	}
 
 	if cfg.Minify {
 		return minify.JS(content)

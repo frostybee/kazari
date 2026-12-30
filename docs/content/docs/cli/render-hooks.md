@@ -98,7 +98,7 @@ The hook writes that into the built HTML:
 
 `kazari process` reads the attribute and renders a collapsed section in place of lines 5 through 9. Multiple ranges accept either separator: `collapse="3-4 8-12"` and `collapse="3-4,8-12"` produce the same result. A single line is `collapse="7"`.
 
-The section opens once and stays open. For a section the reader can close again, add a style:
+While the section is open, its row shows only an icon that closes it again. To keep the row's text visible, add a style:
 
 ````
 ```go {collapse="5-9" collapsestyle="collapsible-start"}

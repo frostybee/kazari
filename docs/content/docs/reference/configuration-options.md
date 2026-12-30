@@ -19,7 +19,7 @@ Functional options configure the engine via `kazari.New()`, applied left to righ
 | `WithThemeCSSRoot(string)` | `":root"` | `themeCSSRoot` | CSS selector scope for theme variable declarations |
 | `WithThemedScrollbars(bool)` | `true` | `themedScrollbars` | Apply theme-derived scrollbar colors |
 | `WithThemedSelectionColors(bool)` | `false` | `themedSelection` | Apply theme `SelectionBG` to text selection |
-| `WithMinContrast(float64)` | `5.5` | `minContrast` | WCAG contrast ratio floor for token colors on marker backgrounds (0 to 21) |
+| `WithMinContrast(float64)` | `5.5` | `minContrast` | WCAG contrast ratio floor for token colors (0 to 21). `0` also turns off the adjustment of line numbers and diff signs |
 
 `WithDarkMode` accepts a value from one of three constructors: `SelectorMode(selector)`, `MediaQueryMode()`, or `BothMode(selector)`. The selector parameter accepts any CSS selector appendable to `:root`, such as class selectors (`.dark`) or attribute selectors (`[data-theme="dark"]`). See [Themes & Dark Mode](/styling/themes-and-dark-mode/) for details on each strategy.
 

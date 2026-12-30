@@ -123,7 +123,7 @@ Tokens are rendered as `<span>` elements with inline CSS custom properties encod
 
 The stylesheet picks these up via `var(--sl, inherit)` with `inherit` as the fallback for tokens that have no explicit color.
 
-**Contrast enforcement.** When `WithMinContrast` is set, each token's foreground color is checked against the effective background. On a marked line, the marker's opaque composite color is the background; on a normal line, the editor background is used. If the WCAG contrast ratio falls below the threshold, the token color is adjusted. Results are memoized per block.
+**Contrast enforcement.** When `WithMinContrast` is set, each token's foreground color is checked against the effective background. On a marked line, the marker's opaque composite color is the background, with the stronger color of a labeled line taken into account; on a normal line, the editor background is used. If the WCAG contrast ratio falls below the threshold, the token color is adjusted. Results are memoized per block.
 
 **Annotated tokens.** When inline markers or links are present on a line, tokens are segmented at marker and link boundaries. Marker segments are wrapped in `<mark>`, `<ins>`, or `<del>` elements. Link segments are wrapped in `<a class="kz-link">`. When a marker spans multiple tokens, intermediate segments receive `open-start` and `open-end` classes for continuous visual styling.
 

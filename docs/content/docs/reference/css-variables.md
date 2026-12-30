@@ -107,10 +107,10 @@ These variables apply to the copy, fullscreen, wrap, and theme toggle buttons.
 |----------|---------|-------------|
 | `--kz-ln-width` | `2ch` | Line number column width (widens dynamically for 3+ digit counts) |
 | `--kz-ln-padding-inline` | `2ch` | Inline padding inside each line number cell |
-| `--kz-ln-fg` | light: `#6e7781` / dark: `#6e7681` | Line number text color (overridden by theme `LineNumberFG` if present) |
-| `--kz-ln-opacity` | `0.9` | Line number opacity |
-| `--kz-ln-highlight-fg` | light: `#24292f` / dark: `#e6edf3` | Line number color on highlighted rows |
-| `--kz-ln-highlight-opacity` | `0.8` | Line number opacity on highlighted rows |
+| `--kz-ln-fg` | From the theme | Line number text color, at least 4.5:1 on the code background |
+| `--kz-ln-opacity` | `1` | Line number opacity |
+| `--kz-ln-highlight-fg` | light: `#24292f` / dark: `#e6edf3` | Line number color on highlighted rows, adjusted when its contrast would fall below 4.5:1 |
+| `--kz-ln-highlight-opacity` | `0.9` | Line number opacity on highlighted rows |
 | `--kz-gutter-border-width` | `1px` | Width of the border between gutter and code |
 | `--kz-gutter-border-color` | light: `rgba(0,0,0,0.1)` / dark: `rgba(255,255,255,0.1)` | Gutter border color |
 
@@ -125,11 +125,11 @@ These variables apply to the copy, fullscreen, wrap, and theme toggle buttons.
 | `--kz-ins-bg` | `rgba(46,160,67,0.12)` | Inserted line background |
 | `--kz-ins-border` | `rgba(46,160,67,0.5)` | Inserted line left accent bar color |
 | `--kz-ins-indicator` | `'+'` | Diff indicator character for inserted lines |
-| `--kz-ins-indicator-color` | `rgba(46,160,67,0.8)` | Diff indicator color for inserted lines |
+| `--kz-ins-indicator-color` | unset | Diff indicator color for inserted lines. When unset, a green with at least 4.5:1 on the line |
 | `--kz-del-bg` | `rgba(248,81,73,0.12)` | Deleted line background |
 | `--kz-del-border` | `rgba(248,81,73,0.5)` | Deleted line left accent bar color |
 | `--kz-del-indicator` | `'-'` | Diff indicator character for deleted lines |
-| `--kz-del-indicator-color` | `rgba(248,81,73,0.8)` | Diff indicator color for deleted lines |
+| `--kz-del-indicator-color` | unset | Diff indicator color for deleted lines. When unset, a red with at least 4.5:1 on the line |
 | `--kz-diff-indicator-margin` | `0.3rem` | Left margin for diff indicator pseudo-elements |
 
 ## Labeled range markers
@@ -139,7 +139,7 @@ These variables apply to the copy, fullscreen, wrap, and theme toggle buttons.
 | `--kz-label-mark-bg` | `rgba(255,200,0,0.35)` | Labeled mark range line background |
 | `--kz-label-ins-bg` | `rgba(46,160,67,0.35)` | Labeled ins range line background |
 | `--kz-label-del-bg` | `rgba(248,81,73,0.35)` | Labeled del range line background |
-| `--kz-label-fg` | `#ffffff` | Label badge text color |
+| `--kz-label-fg` | unset | Label badge text color. When unset, dark or white, whichever suits the badge. The badge uses the solid form of the marker's border color, such as `--kz-ins-border` |
 | `--kz-label-padding` | `0.1rem 0.3rem` | Label badge padding |
 | `--kz-label-font-size` | `0.75rem` | Label badge font size |
 | `--kz-label-radius` | `0.2rem` | Label badge border radius |
