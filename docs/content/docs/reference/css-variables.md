@@ -78,9 +78,9 @@ These variables apply to the copy, fullscreen, wrap, and theme toggle buttons.
 | `--kz-copy-fg` | light: `#4b5563` / dark: `#d4d4d8` | Button icon color |
 | `--kz-copy-fg-hover` | light: `#111827` / dark: `#ffffff` | Button icon color on hover |
 | `--kz-copy-bg-hover` | light: `rgba(156,163,175,0.2)` / dark: `rgba(63,63,70,0.8)` | Button background on hover |
-| `--kz-copy-success-bg` | `rgba(34,197,94,0.9)` | Copy button background on success |
+| `--kz-copy-success-bg` | `#15803d` | Copy button background on success |
 | `--kz-copy-success-fg` | `#ffffff` | Copy button icon color on success |
-| `--kz-copy-success-border` | `rgba(34,197,94,0.8)` | Copy button border on success |
+| `--kz-copy-success-border` | `#15803d` | Copy button border on success |
 
 ## Tooltip
 
@@ -162,7 +162,7 @@ These variables apply to the copy, fullscreen, wrap, and theme toggle buttons.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--kz-focus-dimmed-opacity` | `0.35` | Opacity for non-focused lines when focus is active |
+| `--kz-focus-dimmed-opacity` | `0.7` | Opacity for non-focused lines when focus is active |
 
 ## Terminal frame
 
@@ -330,9 +330,9 @@ Emitted when `WithLanguageIconMode` is not `LangIconNone`.
 
 ## ANSI colors
 
-Standard 16-color ANSI palette for `lang="ansi"` blocks. See [ANSI Rendering](/features/ansi-rendering/).
+Standard 16-color ANSI palette for `lang="ansi"` blocks. The stylesheet does not set these variables. When one is unset, Kazari uses the color below, corrected to reach `minContrast`. See [ANSI Rendering](/features/ansi-rendering/).
 
-| Variable | Default | Description |
+| Variable | Color when unset | Description |
 |----------|---------|-------------|
 | `--kz-ansi-black` | `#000000` | Color 0 (black) |
 | `--kz-ansi-red` | `#cc0000` | Color 1 (red) |

@@ -65,6 +65,7 @@ Nuri and Chroma give you colored tokens, but not a finished code block. Kazari b
 
 **Accessibility**
 - Automatic WCAG contrast enforcement: token colors adjusted per-token to meet a configurable minimum ratio (default 5.5:1)
+- Windows high contrast mode support
 - ARIA labels, live regions, screen reader announcements
 - `all: revert` style reset isolates blocks from page CSS
 

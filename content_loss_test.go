@@ -123,7 +123,7 @@ func TestHiddenLines_KeepLineFeatures(t *testing.T) {
 	meta := `go wrap showLineNumbers collapse "TODO" {"Note": 7}`
 	html := mustRenderMeta(t, newStrictEngine(collapsible, WithLinks(true)), code, meta)
 
-	hidden := regexp.MustCompile(`<div class="kz-line kz-hidden[^"]*tm-label">.*TODO.*`).FindString(html)
+	hidden := regexp.MustCompile(`<div class="kz-line kz-hidden[^"]*tm-label"[^>]*>.*TODO.*`).FindString(html)
 	if hidden == "" {
 		t.Fatalf("no hidden labeled line in:\n%s", html)
 	}

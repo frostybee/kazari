@@ -12,7 +12,8 @@ import (
 // RenderBlock produces the full HTML for a code block.
 func RenderBlock(lines []TokenLine, resolved *config.ResolvedBlock, cfg *config.Config) string {
 	var sb strings.Builder
-	dualTheme := hasDualTheme(lines)
+	// A terminal token can have a background and no text color.
+	dualTheme := hasDualTheme(lines) || (resolved.Lang == "ansi" && cfg.DarkTheme != "")
 	resolved.CollapseHidden = countHiddenLines(len(lines), resolved)
 
 	wrapperClass := "kazari-block"

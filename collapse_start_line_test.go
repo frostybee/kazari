@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var shownLine = regexp.MustCompile(`class="kz-line( kz-hidden)?[^"]*"><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(-?\d+)<`)
+var shownLine = regexp.MustCompile(`class="kz-line( kz-hidden)?[^"]*"[^>]*><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(-?\d+)<`)
 
 // visibleNumbers lists the displayed numbers of the lines that are not hidden.
 func visibleNumbers(html string) string {

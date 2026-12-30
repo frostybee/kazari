@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-Focus lines dim everything except the specified lines, drawing attention to the code that matters. Non-focused lines fade to reduced opacity while focused lines remain fully visible.
+Focus lines dim everything except the specified lines, drawing attention to the code that matters. Non-focused lines fade to reduced opacity while focused lines remain fully visible. The whole block returns to full opacity while the pointer is over it or keyboard focus is inside it.
 
 ## Focus a range
 
@@ -139,9 +139,9 @@ There is no engine-level default for focus. It is always a per-block setting.
 
 | Variable | Default | Description |
 |---|---|---|
-| `--kz-focus-dimmed-opacity` | `0.35` | Opacity of non-focused lines |
+| `--kz-focus-dimmed-opacity` | `0.7` | Opacity of non-focused lines |
 
-Lower values create more contrast between focused and unfocused lines.
+Lower values make the focused lines stand out more, but make the other lines harder to read. Touch screens have no hover, so readers there see the dimmed lines as they are.
 
 See the [CSS Variables](/reference/css-variables/) reference for the complete list.
 

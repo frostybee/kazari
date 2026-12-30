@@ -5,6 +5,7 @@ import (
 	"html"
 	"strings"
 
+	"github.com/frostybee/kazari/internal/ansi"
 	"github.com/frostybee/kazari/internal/color"
 	"github.com/frostybee/kazari/internal/config"
 	"github.com/frostybee/kazari/internal/link"
@@ -165,6 +166,30 @@ func resolveMarkerClasses(lineNum int, lctx *lineContext) (extraClasses string, 
 	return
 }
 
+// markWordAttr carries the word that screen readers hear where a run of marked
+// lines starts. The stylesheet shows it as generated text, which is never
+// selected or copied.
+func markWordAttr(lineNum int, mark *lineMark, lctx *lineContext) string {
+	if mark == nil {
+		return ""
+	}
+	prev := lctx.resolvedMarkers[lineNum-1]
+	section, inSection := lctx.inCollapseRange(lineNum)
+	prevSection, prevInSection := lctx.inCollapseRange(lineNum - 1)
+	sameSection := inSection == prevInSection && section == prevSection
+	if prev.HasMark && prev.Type == mark.kind && !mark.labeled && sameSection {
+		return ""
+	}
+	word := lctx.cfg.UIStrings.MarkedLines
+	switch mark.kind {
+	case config.MarkerIns:
+		word = lctx.cfg.UIStrings.AddedLines
+	case config.MarkerDel:
+		word = lctx.cfg.UIStrings.RemovedLines
+	}
+	return fmt.Sprintf(" data-kz-mark=\"%s\"", html.EscapeString(word))
+}
+
 // renderLine writes one line. hiddenClass is " kz-hidden" for the lines that a
 // collapsed preview hides, and empty for the others.
 func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineContext, hiddenClass string) {
@@ -188,7 +213,7 @@ func renderLine(sb *strings.Builder, line TokenLine, lineNum int, lctx *lineCont
 		}
 	}
 
-	sb.WriteString(fmt.Sprintf("<div class=\"%s\">", classes))
+	sb.WriteString(fmt.Sprintf("<div class=\"%s\"%s>", classes, markWordAttr(lineNum, mark, lctx)))
 	if lctx.resolved.LineNumbers {
 		sb.WriteString(fmt.Sprintf("<div class=\"kz-gutter\"><div class=\"kz-ln\" aria-hidden=\"true\">%d</div></div>", lineNum))
 	}
@@ -373,6 +398,59 @@ func renderAnnotatedToken(sb *strings.Builder, at marker.TokenWithSegments, lctx
 	sb.WriteString("</span>")
 }
 
+// lightSurface returns the light colors behind the tokens of a line. A theme
+// of the block wins over the theme of the page.
+func (lctx *lineContext) lightSurface(mark *lineMark) ansi.Surface {
+	on := ansi.Surface{EditorFG: lctx.cfg.LightEditorFG, EditorBG: lctx.cfg.LightEditorBG}
+	if r := lctx.resolved; r.LightEditorBG != "" {
+		on = ansi.Surface{EditorFG: r.LightEditorFG, EditorBG: r.LightEditorBG}
+	}
+	markers := lctx.cfg.LightMarkerBGs
+	if lctx.resolved.LightMarkerBGs != nil {
+		markers = lctx.resolved.LightMarkerBGs
+	}
+	on.LineBG = lineBG(on.EditorBG, markers, mark)
+	return on
+}
+
+func (lctx *lineContext) darkSurface(mark *lineMark) ansi.Surface {
+	on := ansi.Surface{EditorFG: lctx.cfg.DarkEditorFG, EditorBG: lctx.cfg.DarkEditorBG}
+	if r := lctx.resolved; r.DarkEditorBG != "" {
+		on = ansi.Surface{EditorFG: r.DarkEditorFG, EditorBG: r.DarkEditorBG}
+	}
+	markers := lctx.cfg.DarkMarkerBGs
+	if lctx.resolved.DarkMarkerBGs != nil {
+		markers = lctx.resolved.DarkMarkerBGs
+	}
+	on.LineBG = lineBG(on.EditorBG, markers, mark)
+	return on
+}
+
+func lineBG(editorBG string, markers *config.MarkerEffectiveBGs, mark *lineMark) string {
+	if mark == nil || markers == nil {
+		return editorBG
+	}
+	return markers.BG(mark.kind, mark.labeled)
+}
+
+// readableColor corrects the text color of a token. Only the tokens of an ANSI
+// block are measured on a background of their own.
+func (lctx *lineContext) readableColor(tokenColor, tokenBG string, on ansi.Surface) string {
+	if lctx.resolved.Lang != "ansi" {
+		if tokenColor == "" || on.LineBG == "" {
+			return tokenColor
+		}
+		return adjustContrast(tokenColor, on.LineBG, lctx.cfg.MinContrast, lctx.contrastCache)
+	}
+	key := strings.Join([]string{tokenColor, tokenBG, on.EditorBG, on.LineBG}, "|")
+	if hit, ok := lctx.contrastCache[key]; ok {
+		return hit
+	}
+	readable := ansi.Readable(tokenColor, tokenBG, on, lctx.cfg.MinContrast)
+	lctx.contrastCache[key] = readable
+	return readable
+}
+
 func computeTokenStyle(tok MergedToken, lctx *lineContext, mark *lineMark) string {
 	var parts []string
 
@@ -380,37 +458,8 @@ func computeTokenStyle(tok MergedToken, lctx *lineContext, mark *lineMark) strin
 	darkColor := tok.DarkColor
 
 	if lctx.cfg.MinContrast > 0 {
-		if mark != nil {
-			lightBGs := lctx.cfg.LightMarkerBGs
-			if lctx.resolved.LightMarkerBGs != nil {
-				lightBGs = lctx.resolved.LightMarkerBGs
-			}
-			darkBGs := lctx.cfg.DarkMarkerBGs
-			if lctx.resolved.DarkMarkerBGs != nil {
-				darkBGs = lctx.resolved.DarkMarkerBGs
-			}
-			if lightColor != "" && lightBGs != nil {
-				lightColor = adjustContrast(lightColor, lightBGs.BG(mark.kind, mark.labeled), lctx.cfg.MinContrast, lctx.contrastCache)
-			}
-			if darkColor != "" && darkBGs != nil {
-				darkColor = adjustContrast(darkColor, darkBGs.BG(mark.kind, mark.labeled), lctx.cfg.MinContrast, lctx.contrastCache)
-			}
-		} else {
-			lightBG := lctx.cfg.LightEditorBG
-			if lctx.resolved.LightEditorBG != "" {
-				lightBG = lctx.resolved.LightEditorBG
-			}
-			darkBG := lctx.cfg.DarkEditorBG
-			if lctx.resolved.DarkEditorBG != "" {
-				darkBG = lctx.resolved.DarkEditorBG
-			}
-			if lightColor != "" && lightBG != "" {
-				lightColor = adjustContrast(lightColor, lightBG, lctx.cfg.MinContrast, lctx.contrastCache)
-			}
-			if darkColor != "" && darkBG != "" {
-				darkColor = adjustContrast(darkColor, darkBG, lctx.cfg.MinContrast, lctx.contrastCache)
-			}
-		}
+		lightColor = lctx.readableColor(lightColor, tok.LightBG, lctx.lightSurface(mark))
+		darkColor = lctx.readableColor(darkColor, tok.DarkBG, lctx.darkSurface(mark))
 	}
 
 	if lightColor != "" {

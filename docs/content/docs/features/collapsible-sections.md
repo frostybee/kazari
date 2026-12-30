@@ -50,7 +50,7 @@ Setting `WithCollapsible(CollapsibleConfig{})` with zero values enables the feat
 
 ## Threshold-based collapse
 
-When a code block exceeds `LineThreshold` lines, it auto-collapses to a preview of the first `PreviewLines` lines. The last two preview lines fade out, and a button over the fade, such as "Show 24 more lines", reveals the full code. Once the block is open, a "Show less" button sits below the code.
+When a code block exceeds `LineThreshold` lines, it auto-collapses to a preview of the first `PreviewLines` lines. The last two preview lines fade out, and a button over the fade, such as "Show 24 more lines", reveals the full code. Once the block is open, a "Show less" button sits below the code. If closing the block leaves its top above the screen, the page moves back to it. When your site has a sticky header, set `scroll-padding-top` on `html` so the header does not cover the block.
 
 ````
 ```go title="server.go" collapseThreshold=20

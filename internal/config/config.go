@@ -290,6 +290,8 @@ type Config struct {
 	DarkMode                 DarkModeConfig
 	TabWidth                 int
 	MinContrast              float64
+	LightEditorFG            string
+	DarkEditorFG             string
 	LightEditorBG            string
 	DarkEditorBG             string
 	LightMarkerBGs           *MarkerEffectiveBGs
@@ -407,6 +409,8 @@ type ResolvedBlock struct {
 	FocusLines      []LineRange
 	// Per-block theme override state (populated when Theme is set)
 	ThemeOverrideStyle string              // inline --kz-ovl-*/--kz-ovd-* declarations for the wrapper
+	LightEditorFG      string              // editor text color (override light)
+	DarkEditorFG       string              // editor text color (override dark)
 	LightEditorBG      string              // editor BG for unmarked-line contrast (override light)
 	DarkEditorBG       string              // editor BG for unmarked-line contrast (override dark)
 	LightMarkerBGs     *MarkerEffectiveBGs // marker compositing against the override light BG

@@ -97,6 +97,9 @@ All available keys and their `en-US` defaults:
 | `theme.toggle` | Toggle theme | Theme toggle button tooltip |
 | `theme.toggle.announcement` | Theme toggled | Screen reader announcement on theme switch |
 | `output.label` | Output | Output panel header when no per-block `outputLabel` is set |
+| `marker.mark` | Highlighted | Read by screen readers where a run of highlighted lines starts |
+| `marker.ins` | Added | Read by screen readers where a run of inserted lines starts |
+| `marker.del` | Removed | Read by screen readers where a run of deleted lines starts |
 | `scroll.label` | %s, scrollable | Screen reader label of a code area or output panel that scrolls sideways (`%s` is the title, the language, or the output label) |
 
 ## Configuration

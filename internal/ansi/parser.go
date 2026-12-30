@@ -37,7 +37,7 @@ var ansiVarNames = [16]string{
 }
 
 func standardColorVar(idx int) string {
-	return "var(" + ansiVarNames[idx] + ")"
+	return namedColor(ansiVarNames[idx], standardColors[idx])
 }
 
 type state struct {
@@ -59,17 +59,17 @@ func (s *state) colors() (fg, bg string) {
 	if s.inverse {
 		fg, bg = bg, fg
 		if fg == "" {
-			fg = "var(--kz-editor-bg)"
+			fg = editorBGVar
 		}
 		if bg == "" {
-			bg = "var(--kz-editor-fg)"
+			bg = editorFGVar
 		}
 	}
 	if s.dim {
 		if fg == "" {
-			fg = "var(--kz-editor-fg)"
+			fg = editorFGVar
 		}
-		fg = "color-mix(in srgb, " + fg + " 60%, transparent)"
+		fg = dimPrefix + fg + dimSuffix
 	}
 	return fg, bg
 }
@@ -295,4 +295,3 @@ func clamp(v int) int {
 	}
 	return v
 }
-

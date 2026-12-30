@@ -34,7 +34,7 @@ func numberedLines(n int) string {
 	return strings.TrimSuffix(strings.Repeat("line\n", n), "\n")
 }
 
-var markedLine = regexp.MustCompile(`<div class="kz-line highlight mark[^"]*">.*?(?:<div class="kz-code"[^>]*>)(.*?)</div>`)
+var markedLine = regexp.MustCompile(`<div class="kz-line highlight mark[^"]*"[^>]*>.*?(?:<div class="kz-code"[^>]*>)(.*?)</div>`)
 
 func markedText(html string) string {
 	var out []string
@@ -123,7 +123,7 @@ func TestDiffWithLang_ChangedLinesExtendPreview(t *testing.T) {
 	if !strings.Contains(html, "(1 highlighted)") {
 		t.Errorf("the late added line must be counted:\n%s", html)
 	}
-	if regexp.MustCompile(`class="[^"]*kz-hidden[^"]*">(?:<div class="kz-code">)?[^/]*added<`).MatchString(html) {
+	if regexp.MustCompile(`class="[^"]*kz-hidden[^"]*"[^>]*>(?:<div class="kz-code">)?[^/]*added<`).MatchString(html) {
 		t.Errorf("the added line near the preview must be visible:\n%s", html)
 	}
 }

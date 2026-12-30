@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var diffMarkedLine = regexp.MustCompile(`class="kz-line highlight (ins|del|mark)[^"]*"><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(-?\d+)<`)
+var diffMarkedLine = regexp.MustCompile(`class="kz-line highlight (ins|del|mark)[^"]*"[^>]*><div class="kz-gutter"><div class="kz-ln" aria-hidden="true">(-?\d+)<`)
 
 // markedNumbers lists the marked lines as type and displayed number.
 func markedNumbers(html string) string {

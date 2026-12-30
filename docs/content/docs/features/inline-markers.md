@@ -6,7 +6,7 @@ sidebar:
   order: 5
 ---
 
-Inline markers highlight specific text within code lines. They match by literal string or regex pattern and render as `<mark>`, `<ins>`, or `<del>` elements with a colored background pill.
+Inline markers highlight specific text within code lines. They match by literal string or regex pattern and render as `<mark>`, `<ins>`, or `<del>` elements with a colored background pill. Inserted text is also underlined, and deleted text is struck through.
 
 ## Text markers
 

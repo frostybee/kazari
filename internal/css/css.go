@@ -108,6 +108,8 @@ func Generate(cfg *config.Config, light, dark theme.ThemeColors) string {
 	// Always included, like the bar rules above. Every rule is keyed to a class
 	// that only hover engines emit, so pages that mix engines stay styled.
 	sb.WriteString(readCSS("hover-buttons.css"))
+	// Last, so that it wins over the rules above.
+	sb.WriteString(readCSS("forced-colors.css"))
 
 	return finalizeCSS(sb.String(), cfg)
 }

@@ -32,6 +32,9 @@ type UIStrings struct {
 	ThemeToggleLabel         string
 	ThemeToggleAnnouncement  string
 	OutputLabel              string
+	MarkedLines              string // spoken where a run of highlighted lines starts
+	AddedLines               string // spoken where a run of inserted lines starts
+	RemovedLines             string // spoken where a run of deleted lines starts
 	ScrollLabel              string // name of a code area that scrolls sideways, with %s for the title or language
 }
 
@@ -63,6 +66,9 @@ var locales = map[string]UIStrings{
 		ThemeToggleLabel:         "Toggle theme",
 		ThemeToggleAnnouncement:  "Theme toggled",
 		OutputLabel:              "Output",
+		MarkedLines:              "Highlighted",
+		AddedLines:               "Added",
+		RemovedLines:             "Removed",
 		ScrollLabel:              "%s, scrollable",
 	},
 	"fr-FR": {
@@ -92,6 +98,9 @@ var locales = map[string]UIStrings{
 		ThemeToggleLabel:         "Basculer le thème",
 		ThemeToggleAnnouncement:  "Thème basculé",
 		OutputLabel:              "Sortie",
+		MarkedLines:              "En surbrillance",
+		AddedLines:               "Ajouté",
+		RemovedLines:             "Supprimé",
 		ScrollLabel:              "%s, défilable",
 	},
 	"ja-JP": {
@@ -121,6 +130,9 @@ var locales = map[string]UIStrings{
 		ThemeToggleLabel:         "テーマ切替",
 		ThemeToggleAnnouncement:  "テーマを切り替えました",
 		OutputLabel:              "出力",
+		MarkedLines:              "ハイライト",
+		AddedLines:               "追加",
+		RemovedLines:             "削除",
 		ScrollLabel:              "%s（スクロール可能）",
 	},
 }
@@ -203,6 +215,12 @@ func applyOverride(s *UIStrings, key, val string) {
 		s.ThemeToggleAnnouncement = val
 	case "output.label":
 		s.OutputLabel = val
+	case "marker.mark":
+		s.MarkedLines = val
+	case "marker.ins":
+		s.AddedLines = val
+	case "marker.del":
+		s.RemovedLines = val
 	case "scroll.label":
 		s.ScrollLabel = val
 	}

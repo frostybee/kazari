@@ -140,6 +140,8 @@ func (e *Engine) applyThemeOverride(resolved *config.ResolvedBlock) {
 	}
 
 	resolved.ThemeOverrideStyle = entry.style
+	resolved.LightEditorFG = entry.lightEditorFG
+	resolved.DarkEditorFG = entry.darkEditorFG
 	resolved.LightEditorBG = entry.lightEditorBG
 	resolved.DarkEditorBG = entry.darkEditorBG
 	resolved.LightMarkerBGs = entry.lightBGs
@@ -168,10 +170,12 @@ func (e *Engine) buildOverrideEntry(lightName, darkName string) overrideEntry {
 	}
 	if e.cfg.MinContrast > 0 {
 		if light.EditorBG != "" {
+			entry.lightEditorFG = light.EditorFG
 			entry.lightEditorBG = light.EditorBG
 			entry.lightBGs = config.ComputeMarkerBGs(light.EditorBG)
 		}
 		if dark.EditorBG != "" {
+			entry.darkEditorFG = dark.EditorFG
 			entry.darkEditorBG = dark.EditorBG
 			entry.darkBGs = config.ComputeMarkerBGs(dark.EditorBG)
 		}

@@ -122,7 +122,7 @@ func NewServer(opts ...Option) *Server {
 
 → The "Config" badge sits on blank line 2, above the three configuration calls. The "Added" badge sits on blank line 6, above the `return` statement, with insertion styling.
 
-Both double and single quotes work for labels. On labeled `ins`/`del` lines, the label badge replaces the `+`/`-` diff indicator.
+Both double and single quotes work for labels. On labeled `ins`/`del` lines, the label badge starts with the `+` or `-` sign.
 
 Compact numeric labels work well for step-by-step annotations:
 
@@ -230,6 +230,7 @@ See the [CSS Variables](/reference/css-variables/) reference for the complete li
 ## Edge cases
 
 - The left accent border uses `box-shadow: inset` rather than CSS `border-left` to avoid layout shift.
+- Screen readers hear a word where each run of marked lines starts: "Highlighted", "Added", or "Removed". The word is not visible, and is not part of selected or copied text. Translate it with the `marker.mark`, `marker.ins`, and `marker.del` [UI strings](/features/localization/).
 - The label badge uses the solid form of its marker's border color, so `--kz-mark-border`, `--kz-ins-border`, and `--kz-del-border` color the badge too.
 - Labeled lines have a stronger background than unlabeled lines of the same type (`--kz-label-mark-bg` vs `--kz-mark-bg`).
 - On highlighted lines, line numbers become more prominent (brighter color, higher opacity). See [Line Numbers](/features/line-numbers/) for details.

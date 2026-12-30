@@ -662,24 +662,11 @@ func TestThemeToggleCSS_CollapsibleGradient(t *testing.T) {
 	}
 }
 
-func TestGenerateVars_ANSIPaletteVars(t *testing.T) {
-	cfg := testConfig()
-	css := GenerateVars(cfg, lightColors, darkColors)
-
-	checks := []struct {
-		varName  string
-		expected string
-	}{
-		{"--kz-ansi-red", "#cc0000"},
-		{"--kz-ansi-green", "#4e9a06"},
-		{"--kz-ansi-bright-white", "#eeeeec"},
-		{"--kz-ansi-black", "#000000"},
-	}
-	for _, c := range checks {
-		needle := c.varName + ": " + c.expected
-		if !strings.Contains(css, needle) {
-			t.Errorf("CSS should contain %q", needle)
-		}
+// A default would win over the corrected color that each token falls back to.
+func TestGenerateVars_LeavesANSIColorsToTheSite(t *testing.T) {
+	css := GenerateVars(testConfig(), lightColors, darkColors)
+	if strings.Contains(css, "--kz-ansi-") {
+		t.Error("CSS must not set the --kz-ansi-* variables")
 	}
 }
 

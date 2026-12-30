@@ -44,6 +44,8 @@ type Engine struct {
 // overrideEntry caches the resolved state for one theme= override string.
 type overrideEntry struct {
 	style         string
+	lightEditorFG string
+	darkEditorFG  string
 	lightEditorBG string
 	darkEditorBG  string
 	lightBGs      *config.MarkerEffectiveBGs
@@ -88,10 +90,12 @@ func New(opts ...Option) *Engine {
 
 	if e.cfg.MinContrast > 0 {
 		if e.lightColors.EditorBG != "" {
+			e.cfg.LightEditorFG = e.lightColors.EditorFG
 			e.cfg.LightEditorBG = e.lightColors.EditorBG
 			e.cfg.LightMarkerBGs = config.ComputeMarkerBGs(e.lightColors.EditorBG)
 		}
 		if e.darkColors.EditorBG != "" {
+			e.cfg.DarkEditorFG = e.darkColors.EditorFG
 			e.cfg.DarkEditorBG = e.darkColors.EditorBG
 			e.cfg.DarkMarkerBGs = config.ComputeMarkerBGs(e.darkColors.EditorBG)
 		}

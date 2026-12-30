@@ -2796,7 +2796,7 @@ func TestRender_ANSI_BasicColor(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
 	}
-	if !strings.Contains(html, "--sl:var(--kz-ansi-red)") {
+	if !strings.Contains(html, "--sl:var(--kz-ansi-red,") {
 		t.Error("expected red color CSS var in --sl custom property")
 	}
 	if !strings.Contains(html, "hello") {
@@ -2823,7 +2823,7 @@ func TestRender_ANSI_NoHighlighter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
 	}
-	if !strings.Contains(html, "--sl:var(--kz-ansi-blue)") {
+	if !strings.Contains(html, "--sl:var(--kz-ansi-blue,") {
 		t.Error("ANSI rendering should work without a highlighter")
 	}
 }
@@ -2878,7 +2878,7 @@ func TestRenderWithMeta_ANSI(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderWithMeta() error: %v", err)
 	}
-	if !strings.Contains(html, "--sl:var(--kz-ansi-yellow)") {
+	if !strings.Contains(html, "--sl:var(--kz-ansi-yellow,") {
 		t.Error("expected yellow color")
 	}
 	if !strings.Contains(html, "Output") {
@@ -2897,10 +2897,10 @@ func TestRender_ANSI_DualColorsSame(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render() error: %v", err)
 	}
-	if !strings.Contains(html, "--sl:var(--kz-ansi-red)") {
+	if !strings.Contains(html, "--sl:var(--kz-ansi-red,") {
 		t.Error("expected light color")
 	}
-	if !strings.Contains(html, "--sd:var(--kz-ansi-red)") {
+	if !strings.Contains(html, "--sd:var(--kz-ansi-red,#cc0000)") {
 		t.Error("expected dark color to match light (ANSI colors are theme-independent)")
 	}
 }

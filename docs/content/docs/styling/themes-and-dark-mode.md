@@ -165,7 +165,7 @@ Default: `false`. Config file key: `themedSelection`.
 
 ## Minimum contrast
 
-`WithMinContrast` sets a WCAG contrast ratio floor for token foreground colors. Each color is measured on the background behind it: the editor background, or the marker background on a marked line.
+`WithMinContrast` sets a WCAG contrast ratio floor for token foreground colors. Each color is measured on the background behind it: the editor background, the marker background on a marked line, or the background color of the text itself in an `ansi` block.
 
 ```go
 kazari.WithMinContrast(4.5)

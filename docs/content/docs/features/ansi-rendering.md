@@ -108,7 +108,7 @@ Blink (`5`, `6`) and hidden text (`8`) have no effect. Other CSI sequences, such
 
 ## Color modes
 
-Standard 16 colors and bright colors (SGR 30-37, 40-47, 90-97, 100-107) resolve to CSS variable references (`var(--kz-ansi-red)`, etc.) rather than hardcoded hex values. This allows retheming by overriding the `--kz-ansi-*` variables without touching the HTML.
+Standard 16 colors and bright colors (SGR 30-37, 40-47, 90-97, 100-107) resolve to CSS variable references with a color to use when your site does not set the variable, such as `var(--kz-ansi-red,#cc0000)`. Set the `--kz-ansi-*` variables to retheme them without touching the HTML.
 
 256-color mode (SGR `38;5;N` / `48;5;N`) resolves differently by index range:
 
@@ -120,11 +120,17 @@ Standard 16 colors and bright colors (SGR 30-37, 40-47, 90-97, 100-107) resolve 
 
 Standard 16 colors are themeable via the CSS variables. 256-color and 24-bit true-color values use literal hex and are not themeable through CSS variables.
 
+## Contrast
+
+Kazari makes terminal text darker or lighter until it reaches [`minContrast`](/styling/themes-and-dark-mode/), separately for the light and the dark theme. Text is measured on its own background color when it has one, otherwise on the background of its line. For example, bright yellow becomes olive on a white background. Background colors do not change.
+
+Set `minContrast: 0` to keep the original colors. A `--kz-ansi-*` value that you set is used as it is.
+
 ## CSS variables
 
-The `--kz-ansi-*` variables define the standard 16-color palette. They are always emitted in `engine.CSS()` output regardless of configuration.
+The `--kz-ansi-*` variables replace the standard 16 colors. The stylesheet does not set them, so custom CSS that reads one needs a fallback, such as `var(--kz-ansi-red, #cc0000)`.
 
-| Variable | Default |
+| Variable | Color when unset, before the contrast correction |
 |---|---|
 | `--kz-ansi-black` | `#000000` |
 | `--kz-ansi-red` | `#cc0000` |
@@ -143,7 +149,7 @@ The `--kz-ansi-*` variables define the standard 16-color palette. They are alway
 | `--kz-ansi-bright-cyan` | `#34e2e2` |
 | `--kz-ansi-bright-white` | `#eeeeec` |
 
-The defaults match the GNOME Terminal / VGA palette. Override any variable by redeclaring it on `:root` or a more specific selector in your stylesheet:
+The colors match the GNOME Terminal palette. Set any variable on `:root` or a more specific selector in your stylesheet:
 
 ```css
 :root {
@@ -161,4 +167,4 @@ See the [CSS Variables](/reference/css-variables/) reference for the complete li
 - [Terminal comment stripping](/features/terminal-comment-stripping/) applies to ANSI blocks by default (terminal frame). Lines starting with `#` are stripped from the copy payload only, not from the display.
 - ANSI escape sequences contain raw ESC bytes (0x1B) that are invisible in most text editors. The Go API uses `\x1b[...m` escape literals; the Goldmark extension processes raw ESC bytes embedded in Markdown fence blocks at build time.
 - 256-color index 0-15 uses hardcoded hex values, not the `--kz-ansi-*` CSS variables. Only the standard 16 SGR colors (30-37, 40-47, 90-97, 100-107) use CSS variables.
-- The `--kz-ansi-*` variables are theme-independent. They are emitted once in the static CSS block and do not change between light and dark themes.
+- A `--kz-ansi-*` value on `:root` applies to both themes. To use a different color in dark mode, set the variable again under your dark mode selector.
