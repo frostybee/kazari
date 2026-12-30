@@ -66,6 +66,9 @@ func mapOptionsToBlockOpts(opts Options) *config.BlockOptions {
 		tb := int(*opts.TitleBar)
 		bo.TitleBar = &tb
 	}
+	if opts.CopyOnly {
+		bo.CopyOnly = &opts.CopyOnly
+	}
 	if opts.LineNumbers != nil {
 		bo.LineNumbers = opts.LineNumbers
 	}

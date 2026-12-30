@@ -473,6 +473,30 @@ func TestRender_FrameNone(t *testing.T) {
 	}
 }
 
+func TestRender_CopyOnly(t *testing.T) {
+	engine := newTestEngine(&mockHighlighter{})
+	frame := FrameNone
+	fromOptions, err := engine.Render("x", Options{Lang: "go", Frame: &frame, CopyOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fromMeta, err := engine.RenderWithMeta("x", "go frame=none copyOnly")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fromOptions != fromMeta {
+		t.Errorf("options and meta string differ:\n%s\n%s", fromOptions, fromMeta)
+	}
+	if strings.Contains(fromMeta, "kz-lang") || strings.Contains(fromMeta, "kz-wrap-btn") || !strings.Contains(fromMeta, "kz-copy-btn") {
+		t.Errorf("only the copy button should be left: %s", fromMeta)
+	}
+	for _, meta := range []string{"go", "go copyOnly=false"} {
+		if html, _ := engine.RenderWithMeta("x", meta); !strings.Contains(html, "kz-lang") || !strings.Contains(html, "kz-wrap-btn") {
+			t.Errorf("%s: the badge and buttons should stay", meta)
+		}
+	}
+}
+
 func TestRender_FrameNone_KeepsFileNameComment(t *testing.T) {
 	hl := &mockHighlighter{lightTokens: [][]Token{{{Content: "x", Color: "#000"}}}}
 	html, err := newTestEngine(hl).RenderWithMeta("// main.go\nx", "go frame=none")

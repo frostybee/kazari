@@ -25,6 +25,7 @@ A Go code block with a `main.go` title tab, lines 3-5 highlighted, and line numb
 | `title="..."` | Title shown in the frame title bar | `title="main.go"` |
 | `frame=` | Frame type: `code`, `terminal`, `none`, `auto` | `frame=terminal` |
 | `titleBar=` | Title bar visibility: `always`, `auto`, `never` | `titleBar=never` |
+| `copyOnly` | Leave out the language badge and every button except copy | `copyOnly` |
 | `theme="..."` | Override the theme for this block | `theme="dracula"` |
 | `showLineNumbers` | Enable line numbers | `showLineNumbers` |
 | `showLineNumbers=false` | Disable line numbers (overrides engine default) | `showLineNumbers=false` |

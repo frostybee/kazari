@@ -49,6 +49,8 @@ func TestExampleHugoSite(t *testing.T) {
 			`<span class="kz-lang-icon" data-lang="go"></span>`,
 			`<figure class="frame is-terminal" data-lang="bash"`,
 			`<figure class="frame kz-no-bar kz-no-frame" data-lang="bash"`,
+			// frame="none" copyonly="true" leaves one floating copy button.
+			`<div class="kz-toolbar kz-toolbar-float"><div class="kz-toolbar-left"></div><div class="kz-toolbar-right"><button class="kz-copy-btn"`,
 			// The mermaid fence must survive untouched for a diagram
 			// renderer to claim it.
 			`language-mermaid`,

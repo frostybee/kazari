@@ -24,7 +24,7 @@ outputPanel off, which keeps the separator as literal code; the test
 asserts the emitted meta string instead, and the example site under
 examples/hugo covers the rendered panel.
 
-```go {withoutput="true" outputlabel="Result" outputcollapsed="false"}
+```go {copyonly="true" withoutput="true" outputlabel="Result" outputcollapsed="false"}
 package main
 
 func main() {

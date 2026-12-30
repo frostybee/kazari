@@ -54,6 +54,7 @@ func TestHugoE2E(t *testing.T) {
 	builtMeta := html.UnescapeString(string(focusOutputBuilt))
 	for _, want := range []string{
 		`focus={4-6}`,
+		`copyOnly`,
 		`withOutput`,
 		`outputLabel="Result"`,
 		`outputCollapsed=false`,

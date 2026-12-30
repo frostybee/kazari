@@ -83,6 +83,16 @@ func main() {
 }
 ```
 
+## Keeping only the copy button
+
+`copyonly="true"` leaves out the language badge and every button except
+copy. The frame and the title stay. Add `frame="none"` to remove the frame
+as well.
+
+```go {frame="none" copyonly="true"}
+fmt.Println("only a copy button")
+```
+
 ## Terminal frames
 
 Shell languages get a terminal frame automatically, with no attribute

@@ -67,6 +67,7 @@ type Options struct {
     Theme           string
     Frame           *Frame
     TitleBar        *TitleBarMode
+    CopyOnly        bool
     LineNumbers     *bool
     StartLineNumber *int
     Wrap            *bool
@@ -84,6 +85,8 @@ type Options struct {
 ```
 
 Per-block configuration passed to `engine.Render()`. Pointer fields use nil to mean "inherit from engine defaults." Non-nil values override. For the string-based equivalent parsed from markdown fences, see [Meta String Syntax](/reference/meta-string-syntax/).
+
+`CopyOnly` leaves out the language badge and every toolbar button except copy. See [Only the copy button](/features/toolbar/#only-the-copy-button).
 
 Output panel fields: `WithOutput` enables the output panel for this block (nil inherits from engine). `OutputCollapsed` starts the panel collapsed (nil uses engine default). `OutputLabel` overrides the toggle label (empty uses locale default).
 

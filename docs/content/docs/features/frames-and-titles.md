@@ -84,6 +84,8 @@ fmt.Println("no frame")
 
 → A code block with its language badge and buttons, and no frame around it.
 
+To leave out the badge and every button except copy as well, use `frame=none copyOnly`. See [Only the copy button](/features/toolbar/#only-the-copy-button).
+
 ### Forcing a frame type
 
 An explicit `frame=` in the meta string always wins, even if it contradicts the language.
@@ -247,6 +249,7 @@ Both CSS rule sets are always included in the generated stylesheet regardless of
 | `frame=` | Meta string | `"auto"` | Set to `"code"`, `"terminal"`, `"none"`, or `"auto"` |
 | `title=` | Meta string | none | Title shown in the title bar |
 | `titleBar=` | Meta string | engine setting | Set to `"always"`, `"auto"`, or `"never"` |
+| `copyOnly` | Meta string | off | Leave out the language badge and every button except copy |
 | `WithTitleBar(mode)` | Go API | `TitleBarAuto` | When framed blocks draw the title bar |
 | `WithFrameDetection(bool)` | Go API | `true` | Enable or disable language-based auto-detection |
 | `WithFileNameExtraction(bool)` | Go API | `true` | Extract title from code comments |

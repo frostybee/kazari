@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Blocks with only a copy button:** `copyOnly` in the meta string, `Options.CopyOnly`, or `copyonly="true"` in a Hugo fence leaves out the language badge and every button except copy on one block. The frame and title stay. For Hugo, replace your site's copy of the render hook with the new `integrations/hugo/render-codeblock.html`.
+
 ### Changed
 
-- **`frame=none` hides only the frame:** These blocks now keep the language badge, the title, and every toolbar button, and follow `toolbarButtons` like other blocks. The title bar, terminal dots, border, and shadow stay hidden. Existing `frame=none` blocks become one row taller. Their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`, so check custom CSS that relied on the missing `.frame`. To show only the code, turn off `languageBadge` and the button options for the engine.
+- **`frame=none` hides only the frame:** These blocks now keep the language badge, the title, and every toolbar button, and follow `toolbarButtons` like other blocks. The title bar, terminal dots, border, and shadow stay hidden. Existing `frame=none` blocks become one row taller. Their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`, so check custom CSS that relied on the missing `.frame`. To keep only the copy button, use `frame=none copyOnly`.
 
 ### Fixed
 

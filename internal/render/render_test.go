@@ -1048,6 +1048,79 @@ func TestRenderBlock_ClassicToolbar(t *testing.T) {
 	}
 }
 
+// --- Copy only blocks ---
+
+func TestRenderBlock_CopyOnly(t *testing.T) {
+	unwanted := []string{
+		"kz-lang", "kz-toolbar-more", "kz-wrap-btn", "kz-fs-btn", "kz-font-controls",
+		"kz-ln-btn", "kz-theme-toggle-btn", "kz-collapse-toggle",
+	}
+	for _, buttons := range []int{config.ToolbarButtonsHover, config.ToolbarButtonsAlways} {
+		for _, frame := range []int{config.FrameCode, config.FrameTerminal, config.FrameNone} {
+			for _, title := range []string{"", "main.go"} {
+				cfg := defaultCfg()
+				cfg.ToolbarButtons = buttons
+				cfg.LineNumbersButton, cfg.ThemeToggle, cfg.DarkTheme = true, true, "dark"
+				cfg.FileIcons, cfg.LangIconMode = true, config.LangIconAndText
+				r := resolved()
+				r.CopyOnly, r.Frame, r.Title, r.TitleBar = true, frame, title, config.TitleBarAuto
+				r.LineNumbers, r.CollapseThreshold, r.OutputText = true, true, "done"
+				out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+
+				for _, class := range unwanted {
+					if strings.Contains(out, class) {
+						t.Errorf("buttons %d, frame %d, title %q: unexpected %q", buttons, frame, title, class)
+					}
+				}
+				wants := []string{"kz-copy-btn", `data-lang="go"`, "kz-collapse-bar", "kz-output", "kz-ln"}
+				if title != "" {
+					wants = append(wants, `<span class="kz-title">main.go</span>`)
+					if frame != config.FrameTerminal {
+						wants = append(wants, "kz-file-icon")
+					}
+				}
+				if frame == config.FrameTerminal {
+					wants = append(wants, "kz-terminal-dots")
+				}
+				for _, want := range wants {
+					if !strings.Contains(out, want) {
+						t.Errorf("buttons %d, frame %d, title %q: missing %q", buttons, frame, title, want)
+					}
+				}
+				wantFloat := title == "" && frame != config.FrameTerminal
+				if got := strings.Contains(out, "kz-toolbar-float"); got != wantFloat {
+					t.Errorf("buttons %d, frame %d, title %q: float = %v, want %v", buttons, frame, title, got, wantFloat)
+				}
+			}
+		}
+	}
+}
+
+func TestRenderBlock_CopyOnly_TitleBarAlways(t *testing.T) {
+	r := resolved()
+	r.CopyOnly, r.TitleBar = true, config.TitleBarAlways
+	out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, defaultCfg())
+	want := `<div class="kz-toolbar"><div class="kz-toolbar-left"></div><div class="kz-toolbar-right"><button class="kz-copy-btn"`
+	if strings.Contains(out, "kz-no-bar") || !strings.Contains(out, want) {
+		t.Errorf("the bar should stay with only the copy button: %s", out)
+	}
+}
+
+func TestRenderBlock_CopyOnly_CopyButtonOff(t *testing.T) {
+	cfg := defaultCfg()
+	cfg.CopyButton = false
+	for _, frame := range []int{config.FrameCode, config.FrameTerminal, config.FrameNone} {
+		r := resolved()
+		r.CopyOnly, r.Frame = true, frame
+		out := RenderBlock([]TokenLine{simpleLine("hello", "#aaa")}, r, cfg)
+		for _, class := range []string{"<button", "kz-terminal-actions", "kz-toolbar-more"} {
+			if strings.Contains(out, class) {
+				t.Errorf("frame %d: unexpected %q", frame, class)
+			}
+		}
+	}
+}
+
 // --- Line numbers button ---
 
 func TestRenderBlock_LineNumbersButton(t *testing.T) {

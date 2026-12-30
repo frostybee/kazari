@@ -197,6 +197,9 @@ func setBoolean(tok string, opts *config.BlockOptions) bool {
 	switch name {
 	case "showLineNumbers":
 		target = &opts.LineNumbers
+	case "copyOnly":
+		target = &opts.CopyOnly
+		canTurnOff = false
 	case "wrap":
 		target = &opts.Wrap
 		canTurnOff = false

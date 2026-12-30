@@ -8,7 +8,7 @@ sidebar:
 
 The toolbar sits at the top of the frame and holds action buttons for interacting with the code block. By default only the copy button is visible, and the others appear on hover or keyboard focus. Six components are available: copy button, fullscreen button, wrap toggle, line numbers button, theme toggle, and language badge.
 
-All toolbar buttons are engine-level options set via `kazari.New()`. There are no meta string toggles for individual buttons.
+All toolbar buttons are engine-level options set via `kazari.New()`. The meta string has no toggles for individual buttons, but [`copyOnly`](#only-the-copy-button) removes all of them except copy from one block.
 
 ## Copy button
 
@@ -156,6 +156,32 @@ toolbarButtons: always
 Hidden buttons keep their space, so nothing moves when they appear. Touch devices show every button, because they have no hover state. Fullscreen also shows every button.
 
 The mode applies to the whole engine and has no meta string option. It works with every title bar setting. To control the bar behind the buttons, see [Title bar visibility](/features/frames-and-titles/#title-bar-visibility).
+
+## Only the copy button
+
+Add `copyOnly` to the meta string to leave out the language badge and every button except copy on one block:
+
+````
+```go copyOnly
+fmt.Println("only a copy button")
+```
+````
+
+```go copyOnly
+fmt.Println("only a copy button")
+```
+
+→ A framed block with one copy button in the top-right corner, visible without hovering.
+
+In Go, set `CopyOnly` on the options:
+
+```go
+html, err := engine.Render(code, kazari.Options{Lang: "go", CopyOnly: true})
+```
+
+The frame, title, file icon, line numbers, output panel, and the expand bar under a collapsed block stay. To remove the frame as well, use `frame=none copyOnly`.
+
+`copyOnly` is off by default and has no engine or config file setting. It does not bring the copy button back when `WithCopyButton(false)` is set.
 
 ## Collapse chevron
 

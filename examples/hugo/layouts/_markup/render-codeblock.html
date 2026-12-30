@@ -21,6 +21,8 @@ template sees them; values keep their case. Recognized keys:
     title              title="main.go"
     titlebar           titlebar="always", "auto", or "never", controlling
                        whether the block draws its title bar
+    copyonly           copyonly="true" leaves out the language badge and
+                       every button except copy
     mark               marked line ranges, comma separated: mark="3-5,9"
     ins / del          inserted or deleted line ranges: ins="6-7" del="9"
     add / rem          spellings of ins and del: add="6-7" rem="9"
@@ -59,9 +61,14 @@ at all. Extend this file locally if you need them.
 */ -}}
 {{- $type := .Type -}}
 {{- $meta := $type -}}
-{{- $known := slice "title" "titlebar" "mark" "ins" "del" "add" "rem" "focus" "collapse" "nocollapse" "collapsestyle" "collapsethreshold" "showlinenumbers" "startlinenumber" "wrap" "preserveindent" "hangingindent" "withoutput" "outputcollapsed" "outputlabel" -}}
+{{- $known := slice "title" "titlebar" "copyonly" "mark" "ins" "del" "add" "rem" "focus" "collapse" "nocollapse" "collapsestyle" "collapsethreshold" "showlinenumbers" "startlinenumber" "wrap" "preserveindent" "hangingindent" "withoutput" "outputcollapsed" "outputlabel" -}}
 {{- with .Attributes.title -}}{{- $meta = printf "%s title=%q" $meta (printf "%v" .) -}}{{- end -}}
 {{- with .Attributes.titlebar -}}{{- $meta = printf "%s titleBar=%q" $meta (printf "%v" .) -}}{{- end -}}
+{{- with .Attributes.copyonly -}}
+  {{- if eq (printf "%v" .) "true" -}}
+    {{- $meta = printf "%s copyOnly" $meta -}}
+  {{- end -}}
+{{- end -}}
 {{- with .Attributes.mark -}}{{- $meta = printf "%s {%s}" $meta (replace (printf "%v" .) " " ",") -}}{{- end -}}
 {{- with .Attributes.ins -}}{{- $meta = printf "%s ins={%s}" $meta (replace (printf "%v" .) " " ",") -}}{{- end -}}
 {{- with .Attributes.del -}}{{- $meta = printf "%s del={%s}" $meta (replace (printf "%v" .) " " ",") -}}{{- end -}}

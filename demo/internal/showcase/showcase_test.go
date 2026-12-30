@@ -60,8 +60,8 @@ func TestBuildCatalogParityAndCompleteness(t *testing.T) {
 	if len(nuri.Page.Categories) != 11 {
 		t.Fatalf("category count = %d, want 11", len(nuri.Page.Categories))
 	}
-	if len(nuriIDs) != 57 {
-		t.Fatalf("example count = %d, want 57", len(nuriIDs))
+	if len(nuriIDs) != 58 {
+		t.Fatalf("example count = %d, want 58", len(nuriIDs))
 	}
 
 	seen := make(map[string]bool, len(nuriIDs))

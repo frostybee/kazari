@@ -333,6 +333,7 @@ type BlockOptions struct {
 	Theme           string
 	Frame           *int   // nil = use default
 	TitleBar        *int   // nil = use engine default
+	CopyOnly        *bool  // nil = show the badge and every button
 	LineNumbers     *bool  // nil = use default
 	StartLineNumber *int   // nil = use default (1)
 	Wrap            *bool  // nil = use default
@@ -355,6 +356,7 @@ type ResolvedBlock struct {
 	DiffLang        string
 	Frame           int
 	TitleBar        int
+	CopyOnly        bool // no language badge and no button except copy
 	LineNumbers     bool
 	StartLineNumber int
 	Wrap            bool
@@ -436,6 +438,9 @@ func (c *Config) Resolve(lang string, blockOpts *BlockOptions) *ResolvedBlock {
 		}
 		if blockOpts.TitleBar != nil {
 			resolved.TitleBar = *blockOpts.TitleBar
+		}
+		if blockOpts.CopyOnly != nil {
+			resolved.CopyOnly = *blockOpts.CopyOnly
 		}
 		if blockOpts.LineNumbers != nil {
 			resolved.LineNumbers = *blockOpts.LineNumbers

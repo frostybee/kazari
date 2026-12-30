@@ -154,6 +154,7 @@ type Options struct {
 	TitleBar        *TitleBarMode // nil = use engine default
 	LineNumbers     *bool  // nil = use default
 	StartLineNumber *int   // nil = use default (1); limited to 1 billion, positive or negative
+	CopyOnly        bool   // true = leave out the language badge and every button except copy
 	Wrap            *bool  // nil = use default
 	PreserveIndent  *bool  // nil = use default
 	HangingIndent   *int   // nil = use default

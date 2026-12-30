@@ -31,7 +31,7 @@ const themeToggleLightSVG = `<svg class="kz-theme-toggle-light-icon" aria-hidden
 const themeToggleDarkSVG = `<svg class="kz-theme-toggle-dark-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
 
 func renderToolbar(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {
-	showLang := cfg.LanguageBadge && resolved.Lang != ""
+	showLang := cfg.LanguageBadge && resolved.Lang != "" && !resolved.CopyOnly
 	toolbarClass := "kz-toolbar"
 	if !showsTitleBar(resolved) && !showLang && resolved.Title == "" {
 		toolbarClass += " kz-toolbar-float"
@@ -66,12 +66,15 @@ func renderToolbar(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *con
 
 // renderButtons writes the action buttons of an editor toolbar or a terminal
 // header. Copy comes first by default. In hover mode it comes last, so it holds
-// the corner while the buttons beside it are hidden.
+// the corner while the buttons beside it are hidden. A copyOnly block gets no
+// other button.
 func renderButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config, withCollapseToggle bool) {
 	var more strings.Builder
-	renderSecondaryButtons(&more, resolved, cfg)
-	if withCollapseToggle && resolved.CollapseThreshold {
-		renderCollapseToggle(&more, resolved, cfg)
+	if !resolved.CopyOnly {
+		renderSecondaryButtons(&more, resolved, cfg)
+		if withCollapseToggle && resolved.CollapseThreshold {
+			renderCollapseToggle(&more, resolved, cfg)
+		}
 	}
 
 	if cfg.ToolbarButtons == config.ToolbarButtonsHover {
@@ -88,6 +91,15 @@ func renderButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *con
 		renderCopyButton(sb, resolved.RawCode, cfg)
 	}
 	sb.WriteString(more.String())
+}
+
+// hasSecondaryButtons reports whether a terminal header needs a container for
+// buttons other than copy.
+func hasSecondaryButtons(resolved *config.ResolvedBlock, cfg *config.Config) bool {
+	if resolved.CopyOnly {
+		return false
+	}
+	return cfg.WrapButton || showsLineNumbersButton(resolved, cfg) || cfg.FullscreenButton || (cfg.ThemeToggle && cfg.DarkTheme != "")
 }
 
 func renderSecondaryButtons(sb *strings.Builder, resolved *config.ResolvedBlock, cfg *config.Config) {

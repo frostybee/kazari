@@ -536,10 +536,10 @@ func TestParse_QuotedNumbers(t *testing.T) {
 func TestParse_BooleanValues(t *testing.T) {
 	for _, value := range []string{"", "=true", `="true"`} {
 		opts := Parse("go showLineNumbers" + value + " wrap" + value + " preserveIndent" + value +
-			" withOutput" + value + " outputCollapsed" + value).BlockOptions
+			" withOutput" + value + " outputCollapsed" + value + " copyOnly" + value).BlockOptions
 		for name, got := range map[string]*bool{
 			"showLineNumbers": opts.LineNumbers, "wrap": opts.Wrap, "preserveIndent": opts.PreserveIndent,
-			"withOutput": opts.WithOutput, "outputCollapsed": opts.OutputCollapsed,
+			"withOutput": opts.WithOutput, "outputCollapsed": opts.OutputCollapsed, "copyOnly": opts.CopyOnly,
 		} {
 			if got == nil || !*got {
 				t.Errorf("%s%s = %v, want true", name, value, got)
@@ -548,7 +548,7 @@ func TestParse_BooleanValues(t *testing.T) {
 	}
 	for _, value := range []string{"=false", `='false'`} {
 		opts := Parse("go showLineNumbers" + value + " preserveIndent" + value + " outputCollapsed" + value +
-			" wrap" + value + " withOutput" + value).BlockOptions
+			" wrap" + value + " withOutput" + value + " copyOnly" + value).BlockOptions
 		for name, got := range map[string]*bool{
 			"showLineNumbers": opts.LineNumbers, "preserveIndent": opts.PreserveIndent, "outputCollapsed": opts.OutputCollapsed,
 		} {
@@ -556,8 +556,8 @@ func TestParse_BooleanValues(t *testing.T) {
 				t.Errorf("%s%s = %v, want false", name, value, got)
 			}
 		}
-		if opts.Wrap != nil || opts.WithOutput != nil {
-			t.Errorf("wrap%s and withOutput%s must keep the engine setting", value, value)
+		if opts.Wrap != nil || opts.WithOutput != nil || opts.CopyOnly != nil {
+			t.Errorf("wrap%s, withOutput%s and copyOnly%s must keep the engine setting", value, value, value)
 		}
 	}
 }
