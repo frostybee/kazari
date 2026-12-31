@@ -27,9 +27,9 @@ Nuri and Chroma give you colored tokens, but not a finished code block. Kazari b
 **Using Hugo or another static site generator?** `kazari process ./public` upgrades the code blocks in your built HTML with no theme or pipeline changes. See the [Hugo guide](https://frostybee.github.io/kazari/docs/cli/hugo-integration/) and the [live example](https://frostybee.github.io/kazari/examples/hugo/).
 
 <p align="center">
-  <img src="kazari-block.png" alt="Dark mode Go code block titled diff.go, with one highlighted line, three removed lines, three added lines, line numbers, and copy, word wrap, and fullscreen buttons" width="700">
+  <img src="kazari-block.png" alt="Dark mode PHP code block titled UserController.php, with line numbers, a copy button, and three labeled ranges: highlighted, removed, and added lines" width="700">
   <br>
-  <em>A framed, syntax-highlighted code block rendered by Kazari with diff markers, line highlights, line numbers, copy, word wrap, and fullscreen buttons.</em>
+  <em>A framed, syntax-highlighted code block rendered by Kazari with labeled line ranges, line highlights, diff markers, line numbers, and a copy button.</em>
 </p>
 
 ## Features
