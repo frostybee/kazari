@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://frostybee.github.io/kazari/"><strong>Documentation</strong></a> ·
+  <a href="https://frostybee.github.io/kazari/demo/showcase.html">Showcase</a> ·
   <a href="https://frostybee.github.io/kazari/docs/styling/theme-gallery/">Theme gallery</a> ·
   <a href="https://frostybee.github.io/kazari/docs/cli/hugo-integration/">Hugo guide</a> ·
   <a href="https://frostybee.github.io/kazari/examples/hugo/">Live example</a> ·
@@ -30,6 +31,8 @@ Nuri and Chroma give you colored tokens, but not a finished code block. Kazari b
   <img src="kazari-block.png" alt="Dark mode PHP code block titled UserController.php, with line numbers, a copy button, and three labeled ranges: highlighted, removed, and added lines" width="700">
   <br>
   <em>A framed, syntax-highlighted code block rendered by Kazari with labeled line ranges, line highlights, diff markers, line numbers, and a copy button.</em>
+  <br>
+  <a href="https://frostybee.github.io/kazari/demo/showcase.html">See more examples in the live showcase</a>
 </p>
 
 ## Features
