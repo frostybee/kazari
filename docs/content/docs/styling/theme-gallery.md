@@ -4,6 +4,11 @@ description: "Visual reference of all 65 bundled syntax highlighting themes."
 tags: [theming, highlighter]
 sidebar:
   order: 4
+# The gallery is for comparing colors, so its blocks show no toolbar buttons.
+# The minimum height keeps the title bar from shrinking without them.
+head:
+  - tag: style
+    content: ".sarde-markdown-content .kazari-block .kz-toolbar-right { display: none; } .sarde-markdown-content .kazari-block .kz-toolbar-left { min-height: 1.75rem; }"
 ---
 
 Nuri ships 65 VS Code themes. Each block below renders the same Go snippet in a single theme so you can compare colors across families. The theme name matches the string you pass to `WithThemes()` or the `theme=` meta token.
