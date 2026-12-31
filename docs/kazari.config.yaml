@@ -1,4 +1,4 @@
-# Kazari Configuration - All Features Enabled
+# Kazari configuration for the docs site
 
 # Syntax highlighting themes
 themes:
@@ -10,11 +10,11 @@ darkMode:
   kind: selector
   selector: '[data-theme="dark"]'
 
-# Toolbar buttons
+# Toolbar buttons. Copy is the only one shown, to keep the code blocks calm to read.
 copyButton: true
-fullscreenButton: true
-wrapButton: true
-themeToggleButton: true
+fullscreenButton: false
+wrapButton: false
+themeToggleButton: false
 languageBadge: true
 languageIconMode: iconAndText
 fileIcons: true
