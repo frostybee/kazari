@@ -254,6 +254,7 @@ document.addEventListener('click', function(e) {
 | `.kazari-block` | `data-lines` | Line count (e.g., `"15"`) |
 | `.frame` | `data-lang` | Language identifier (e.g., `"javascript"`) |
 | `pre` | `data-language` | Language identifier |
+| `.kz-line` | `data-kz-mark` | Word that screen readers hear where a run of marked lines starts |
 | `pre` | `data-kz-scroll-label` | `aria-label` that the script sets while the code is wider than its block |
 | `.kz-copy-btn` | `data-code` | Source code (newlines as `\x7f`) |
 | `.kz-copy-btn` | `data-copied` | Success message text |

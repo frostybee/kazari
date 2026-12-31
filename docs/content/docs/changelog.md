@@ -9,6 +9,39 @@ Every released version of Kazari and what changed in it. Entries follow [Keep a 
 
 The canonical copy lives in [`CHANGELOG.md`](https://github.com/frostybee/kazari/blob/main/CHANGELOG.md) at the repository root. Downloadable archives and release notes are on the [GitHub releases page](https://github.com/frostybee/kazari/releases).
 
+## v1.4.0
+
+Released 2026-12-30.
+
+### Added
+
+- **Blocks with only a copy button:** `copyOnly` in the meta string, `Options.CopyOnly`, or `copyonly="true"` in a Hugo fence leaves out the language badge and every button except copy on one block. The frame and title stay. For Hugo, replace your site's copy of the render hook with the new `integrations/hugo/render-codeblock.html`. See [Only the Copy Button](/docs/features/toolbar/#only-the-copy-button).
+
+### Changed
+
+- **`frame=none` hides only the frame:** These blocks now keep the language badge, the title, and every toolbar button, and follow `toolbarButtons` like other blocks. The title bar, terminal dots, border, and shadow stay hidden. Existing `frame=none` blocks become one row taller. Their HTML now has a `<figure class="frame kz-no-bar kz-no-frame">`, so check custom CSS that relied on the missing `.frame`. To keep only the copy button, use `frame=none copyOnly`. See [No Frame](/docs/features/frames-and-titles/#no-frame).
+- **Readable line numbers and diff signs:** Line numbers and the `+` and `-` signs now reach a contrast of 4.5:1 with every bundled theme, in light and dark. Most of them become darker or lighter than before. Colors you set with `--kz-ln-fg`, `--kz-ins-indicator-color`, or `--kz-del-indicator-color` still win, and `minContrast: 0` keeps the theme's own colors. The two sign variables no longer have a default value, so custom CSS that reads them needs a fallback. The default of `--kz-ln-highlight-opacity` is now `0.9`.
+- **Readable range labels:** The badge of a labeled range is now a solid color with dark or white text, whichever is easier to read. It uses the solid form of `--kz-mark-border`, `--kz-ins-border`, or `--kz-del-border`. `--kz-label-fg` still sets the text color, but no longer has a default value. See [Labeled Ranges](/docs/features/line-markers/#labeled-ranges).
+- **Readable terminal colors:** Text in `ansi` blocks now reaches `minContrast` in light and dark, also on its own background color. Many of the 16 named colors change, such as bright yellow on a white background, which becomes olive. The `--kz-ansi-*` variables still set these colors but no longer have a default value, so custom CSS that reads them needs a fallback. `minContrast: 0` keeps the original colors. See [ANSI Rendering](/docs/features/ansi-rendering/#contrast).
+- **Lighter dimming of unfocused lines:** `--kz-focus-dimmed-opacity` is now `0.7` instead of `0.35`, and the whole block shows at full opacity while it is hovered or has keyboard focus. To restore the previous dimming, set the variable to `0.35`. See [Focus Lines](/docs/features/focus-lines/).
+- **Added and removed words:** Inline `ins` markers are now underlined and `del` markers are struck through, so they differ by more than color. To remove the lines, set `text-decoration: none` on `.kazari-block ins` and `.kazari-block del`.
+- **Signs on labeled ranges:** The label of an `ins` or `del` range now starts with `+` or `-`. Before, the label replaced the sign.
+- **Darker green after copying:** `--kz-copy-success-bg` and `--kz-copy-success-border` are now `#15803d`, so the white check mark is easier to see.
+- **`JS()` is never empty:** It always contains the script that lets the keyboard scroll long lines. A page that left the script out because all buttons were off needs it for that.
+
+### Fixed
+
+- **Scrolling long lines with the keyboard:** A code area or output panel that is wider than its block can now be reached with Tab and scrolled with the arrow keys. It has a visible focus ring, and a label for screen readers with the title or language. Blocks that fit are not extra tab stops. Change the label with the `scroll.label` UI string key. See [Localization](/docs/features/localization/#ui-string-keys).
+- **Closing a `collapse={N-M}` section again:** With the default `github` style, the row disappeared when a section opened. The section could not be closed, and keyboard focus was lost. The row now stays as a slim line with a collapse icon. See [Collapse Styles](/docs/features/collapsible-sections/#collapse-styles).
+- **Names of open sections:** Screen readers now announce the text of an open section, such as "5 collapsed lines", in every collapse style.
+- **Windows high contrast mode:** Only the selected code group tab is underlined. Marked and focused lines have a bar, and range labels, marked words, tooltips, and the collapse icons are visible.
+- **Marked lines in screen readers:** Each run of marked lines now starts with "Highlighted", "Added", or "Removed". The word is not visible or copied. It comes from a new `data-kz-mark` attribute on the line and is drawn with `::before`, so check custom CSS that uses `.kz-line::before`. Change it with the `marker.mark`, `marker.ins`, and `marker.del` UI string keys.
+- **Position after "Show less":** Closing a long block no longer leaves the reader far below it. If the top of the block is above the screen, the page moves to it. `scroll-padding-top` on the page is respected.
+- **Contrast of the Output label:** The label of the output panel is no longer faded.
+- **Contrast on labeled lines:** The code on the first line of a labeled range is now measured against the stronger background of that line, so it meets `minContrast` too.
+- **Themes without a text color:** A block with `theme=` set to a theme such as Chroma's `github` lost all colors of that theme. It now gets a dark or light text color that suits the background.
+- **File names on `frame=none` blocks:** A first line such as `// main.go` was removed from the code without being shown anywhere. It now appears as the title.
+
 ## v1.3.1
 
 Released 2026-12-29.

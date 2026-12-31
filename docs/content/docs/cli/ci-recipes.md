@@ -42,7 +42,7 @@ For Jekyll the output directory is `_site`, for Eleventy `_site` or `dist`, for 
 `@latest` pulls whatever version exists at build time, which can break a pipeline without a code change. Pinning to a version tag keeps builds reproducible.
 
 ```bash
-go run github.com/frostybee/kazari/cmd/kazari@v1.3.1 process --config kazari.config.yaml ./public
+go run github.com/frostybee/kazari/cmd/kazari@v1.4.0 process --config kazari.config.yaml ./public
 ```
 
 ## Verify idempotency
