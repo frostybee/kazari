@@ -90,9 +90,12 @@ var exampleDescriptions = map[string]string{
 	"terminal-auto":         "Automatically presents shell languages in a terminal-style frame instead of an editor frame.",
 	"terminal-title":        "Adds a descriptive session or command label to the terminal title bar.",
 	"terminal-minimal":      "Uses a compact engine-level dot style for a quieter terminal title bar.",
-	"classic-toolbar":       "Draws the title bar on every framed block and keeps every button visible, with copy first.",
-	"no-frame":              "Removes the surrounding window chrome and keeps the language badge and the buttons.",
+	"no-frame":              "Removes the whole frame: the border, the shadow, any terminal dots, and the title bar. The language badge, any title, and the buttons stay. To remove only the title bar, use titleBar=never.",
 	"copy-only":             "Leaves out the language badge and every button except copy. Add frame=none to drop the frame too.",
+	"title-bar-auto":        "Draws the title bar only on blocks with a title and on terminals. This block has no title, so the language badge and the buttons sit above the code without a title bar.",
+	"title-bar-always":      "Keeps the title bar on a block that has no title.",
+	"title-bar-never":       "Removes only the title bar from a block that has a title. The title and the buttons stay, and so do the border and the shadow, which frame=none removes too.",
+	"toolbar-buttons-always": "Keeps every toolbar button in view instead of waiting for the pointer or the keyboard.",
 	"line-numbers":          "Adds a numbered gutter so readers can reference specific lines precisely.",
 	"line-numbers-start":    "Continues numbering from the source file's original location when showing an excerpt.",
 	"line-numbers-button":   "Adds a toolbar button that lets readers hide the line numbers and bring them back.",
@@ -191,16 +194,15 @@ func main() {
 }`
 
 	dotsEngine := b.engine(kazari.WithTerminalDotStyle(kazari.DotsMinimal))
-	classicEngine := b.engine(
-		kazari.WithTitleBar(kazari.TitleBarAlways),
-		kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways),
-	)
+	alwaysButtonsEngine := b.engine(kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways))
 	frameNone := kazari.FrameNone
+	titleBarAlways := kazari.TitleBarAlways
+	titleBarNever := kazari.TitleBarNever
 
 	frames := Category{
 		ID:          "frames",
 		Title:       "Frames",
-		Description: "Editor, terminal, and unframed presentation styles.",
+		Description: "A frame is the whole box around the code, with its border, shadow, and terminal dots, and the title bar is only the strip along its top. The examples show editor, terminal, and unframed styles.",
 		Examples: []Example{
 			{
 				ID:       "editor-explicit-title",
@@ -262,23 +264,6 @@ func main() {
 html, err := engine.Render(code, kazari.Options{Lang: "bash", Title: "Minimal dots"})`)},
 			},
 			{
-				ID:          "classic-toolbar",
-				Title:       "Classic Toolbar (always visible)",
-				NavTitle:    "Classic toolbar",
-				Description: "Both options are configured at engine level.",
-				HTML: joinHTML(
-					b.render(classicEngine, noFrameCode, kazari.Options{Lang: "go"}),
-					b.render(classicEngine, goCode, kazari.Options{Lang: "go", Title: "main.go"}),
-					b.render(classicEngine, bashCode, kazari.Options{Lang: "bash"}),
-				),
-				Recipes: []Recipe{recipe("Go", `engine := kazari.New(
-	kazari.WithHighlighter(highlighter),
-	kazari.WithTitleBar(kazari.TitleBarAlways),
-	kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways),
-)
-html, err := engine.Render(code, kazari.Options{Lang: "go"})`)},
-			},
-			{
 				ID:       "no-frame",
 				Title:    "No Frame",
 				NavTitle: "No frame",
@@ -298,6 +283,53 @@ html, err := engine.Render(code, kazari.Options{Lang: "go", Frame: &frame})`),
 					recipe("Meta", `go copyOnly`),
 					recipe("Go", `html, err := engine.Render(code, kazari.Options{Lang: "go", CopyOnly: true})`),
 				},
+			},
+			{
+				ID:       "title-bar-auto",
+				Title:    "Title Bar (automatic)",
+				NavTitle: "Automatic title bar",
+				HTML:     b.render(engine, goCode, kazari.Options{Lang: "go"}),
+				Recipes: []Recipe{
+					recipe("Meta", `go`),
+					recipe("Go", `html, err := engine.Render(code, kazari.Options{Lang: "go"})`),
+				},
+			},
+			{
+				ID:       "title-bar-always",
+				Title:    "Title Bar (always)",
+				NavTitle: "Always a title bar",
+				HTML:     b.render(engine, goCode, kazari.Options{Lang: "go", TitleBar: &titleBarAlways}),
+				Recipes: []Recipe{
+					recipe("Meta", `go titleBar=always`),
+					recipe("Go", `titleBar := kazari.TitleBarAlways
+html, err := engine.Render(code, kazari.Options{Lang: "go", TitleBar: &titleBar})`),
+				},
+			},
+			{
+				ID:       "title-bar-never",
+				Title:    "Title Bar (never)",
+				NavTitle: "Never a title bar",
+				HTML:     b.render(engine, goCode, kazari.Options{Lang: "go", Title: "main.go", TitleBar: &titleBarNever}),
+				Recipes: []Recipe{
+					recipe("Meta", `go title="main.go" titleBar=never`),
+					recipe("Go", `titleBar := kazari.TitleBarNever
+html, err := engine.Render(code, kazari.Options{
+	Lang:     "go",
+	Title:    "main.go",
+	TitleBar: &titleBar,
+})`),
+				},
+			},
+			{
+				ID:       "toolbar-buttons-always",
+				Title:    "Toolbar Buttons (always visible)",
+				NavTitle: "Always visible buttons",
+				HTML:     b.render(alwaysButtonsEngine, goCode, kazari.Options{Lang: "go", Title: "main.go"}),
+				Recipes: []Recipe{recipe("Go", `engine := kazari.New(
+	kazari.WithHighlighter(highlighter),
+	kazari.WithToolbarButtons(kazari.ToolbarButtonsAlways),
+)
+html, err := engine.Render(code, kazari.Options{Lang: "go", Title: "main.go"})`)},
 			},
 		},
 	}
