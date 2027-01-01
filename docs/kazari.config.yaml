@@ -10,11 +10,12 @@ darkMode:
   kind: selector
   selector: '[data-theme="dark"]'
 
-# Toolbar buttons. Copy is the only one shown, to keep the code blocks calm to read.
+# Toolbar buttons. Copy is always visible, the others appear on hover.
+toolbarButtons: hover
 copyButton: true
-fullscreenButton: false
-wrapButton: false
-themeToggleButton: false
+fullscreenButton: true
+wrapButton: true
+themeToggleButton: true
 languageBadge: true
 languageIconMode: iconAndText
 fileIcons: true
