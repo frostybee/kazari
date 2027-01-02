@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2027-01-01
+
 ### Fixed
 
 - **Line number alignment:** Line numbers are now right-aligned, and the gutter line no longer moves at line 10 or on long lines, on pages with a `* { box-sizing: border-box }` reset.
@@ -213,7 +215,8 @@ The changelog is maintained by hand. To cut a release:
 4. Tag the release: `git tag -a vX.Y.Z -m "vX.Y.Z"` and push it with `git push origin vX.Y.Z`.
 5. Publish the GitHub release with the notes from this file: `gh release create vX.Y.Z --notes-file <section>`.
 
-[Unreleased]: https://github.com/frostybee/kazari/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/frostybee/kazari/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/frostybee/kazari/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/frostybee/kazari/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/frostybee/kazari/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/frostybee/kazari/compare/v1.2.2...v1.3.0

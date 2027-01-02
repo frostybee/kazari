@@ -9,6 +9,14 @@ Every released version of Kazari and what changed in it. Entries follow [Keep a 
 
 The canonical copy lives in [`CHANGELOG.md`](https://github.com/frostybee/kazari/blob/main/CHANGELOG.md) at the repository root. Downloadable archives and release notes are on the [GitHub releases page](https://github.com/frostybee/kazari/releases).
 
+## v1.4.1
+
+Released 2027-01-01.
+
+### Fixed
+
+- **Line number alignment:** Line numbers are now right-aligned, and the gutter line no longer moves at line 10 or on long lines, on pages with a `* { box-sizing: border-box }` reset. See [Line Numbers](/docs/features/line-numbers/#gutter-width).
+
 ## v1.4.0
 
 Released 2026-12-30.
