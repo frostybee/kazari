@@ -347,6 +347,18 @@ func TestGenerate_DisplayFixRules(t *testing.T) {
 	}
 }
 
+// The generated CSS sits in a cascade layer, so a page's own
+// `* { box-sizing: border-box }` wins over a normal declaration.
+func TestStatic_LineNumberWidthSurvivesBorderBoxReset(t *testing.T) {
+	for _, selector := range []string{".kazari-block .kz-gutter {", ".kazari-block .kz-gutter .kz-ln {"} {
+		_, rule, _ := strings.Cut(readCSS("line-numbers.css"), selector)
+		rule, _, _ = strings.Cut(rule, "}")
+		if !strings.Contains(rule, "box-sizing: content-box !important;") {
+			t.Errorf("a page reset can shrink %s %s", selector, rule)
+		}
+	}
+}
+
 // The tabs wrapper is a .kazari-block that is never collapsed itself, so it
 // must not open the collapsed blocks inside it.
 func TestGenerate_CodeGroupDoesNotOpenCollapsedBlocks(t *testing.T) {
